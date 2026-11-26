@@ -1,0 +1,58 @@
+/* Un solo color por estado, en una variable: el borde, la etiqueta, el número y la barra
+   lo toman de aquí, así que cambiar de estado es cambiar una línea. */
+.contador {
+  --color-estado: #64748b;
+
+  padding: 1.5rem;
+  border: 1px solid #cbd5e1;
+  border-left: 0.4rem solid var(--color-estado);
+  border-radius: 0.85rem;
+  background: #fff;
+  box-shadow: 0 4px 18px #0f172a0c;
+  transition: border-color 0.2s;
+}
+
+/* Los colores de dia8.md: gris esperando, verde contando, amarillo en pausa, rojo acabado.
+   Destruido casi no se llega a ver (pasa al salir del DOM), pero si se ve, apagado. */
+.contador[data-estado="ESPERANDO"] { --color-estado: #64748b; }
+.contador[data-estado="CONTANDO"]  { --color-estado: #16a34a; }
+.contador[data-estado="PAUSADO"]   { --color-estado: #ca8a04; }
+.contador[data-estado="ACABADO"]   { --color-estado: #dc2626; }
+.contador[data-estado="DESTRUIDO"] { --color-estado: #94a3b8; }
+
+.cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.titulo {
+  margin: 0 0 1rem;
+  font-size: 1.2rem;
+}
+
+.estado {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--color-estado);
+}
+
+.valor {
+  display: block;
+  font-size: 3.5rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-estado);
+}
+
+.progreso {
+  width: 100%;
+  accent-color: var(--color-estado);
+}
+
+.nota {
+  margin: 0.3rem 0 1rem;
+  color: #64748b;
+}

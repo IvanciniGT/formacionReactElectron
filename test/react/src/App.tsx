@@ -1,6 +1,7 @@
 // La página: el contador y los mandos para provocar cada momento de su ciclo de vida.
 import estilos from "./App.module.css";
 import { Contador } from "./componentes/contador/Contador";
+import { ContadorMaquinaEstados } from "./componentes/contador_maquina_estados/ContadorMaquinaEstados";
 import { useApp } from "./useApp";
 
 export function App() {
@@ -36,6 +37,19 @@ export function App() {
           {app.ultimoReinicio === undefined
             ? "todavía no ha llegado"
             : `se reinició cuando iba por ${app.ultimoReinicio}`}
+        </p>
+      </section>
+
+      <section className={estilos.demo} aria-label="Contador con máquina de estados">
+        <ContadorMaquinaEstados
+          titulo="Contador con máquina de estados"
+          limiteMaximo={20}
+          incremento={3}
+          intervaloDeIncrementoMs={500}
+          {...app.eventosMaquina}
+        />
+        <p className={estilos.evento}>
+          Último evento: {app.ultimoEventoMaquina ?? "todavía no ha llegado ninguno"}
         </p>
       </section>
 

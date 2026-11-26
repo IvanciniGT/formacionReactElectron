@@ -13,6 +13,7 @@ export function useApp() {
   // Lo que se le pone al contador como key: si cambia, para React es otro componente.
   const [identidad, setIdentidad] = useState(0);
   const [ultimoReinicio, setUltimoReinicio] = useState<number>();
+  const [ultimoEventoMaquina, setUltimoEventoMaquina] = useState<string>();
 
   return {
     titulo,
@@ -25,6 +26,18 @@ export function useApp() {
     // El evento del contador: qué hacer cuando avisa lo decide la página, no el contador.
     alReiniciar: (cantidadQueHabia: number) => {
       setUltimoReinicio(cantidadQueHabia);
+    },
+
+    // Los eventos del contador con máquina de estados. La página solo los anota, para ver
+    // que llegan y en qué orden.
+    ultimoEventoMaquina,
+    eventosMaquina: {
+      onConteoIniciado:          () => setUltimoEventoMaquina("ConteoIniciado"),
+      onValorActualIncrementado: (valor: number) => setUltimoEventoMaquina(`ValorActualIncrementado(${valor})`),
+      onConteoPausado:           () => setUltimoEventoMaquina("ConteoPausado"),
+      onConteoReanudado:         () => setUltimoEventoMaquina("ConteoReanudado"),
+      onConteoFinalizado:        () => setUltimoEventoMaquina("ConteoFinalizado"),
+      onConteoReiniciado:        () => setUltimoEventoMaquina("ConteoReiniciado"),
     },
 
     // Cambia un atributo que solo se pinta: se vuelve a renderizar y nada más.
