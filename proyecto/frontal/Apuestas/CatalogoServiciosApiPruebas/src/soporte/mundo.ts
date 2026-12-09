@@ -33,7 +33,13 @@ export async function idDeEvento(
   mundo: MundoCatalogo,
   nombre: string,
 ): Promise<string> {
-  const { eventos } = await mundo.servicio.listarEventos({ tamano: 100 });
+  // En todo el catálogo, no solo en la ventana por defecto (del último mes al próximo):
+  // las fechas de los datos de prueba no dependen del día en que se ejecute.
+  const { eventos } = await mundo.servicio.listarEventos({
+    tamano: 100,
+    desde: new Date("2000-01-01T00:00:00Z"),
+    hasta: new Date("2100-01-01T00:00:00Z"),
+  });
   const evento = eventos.find((e) => e.nombre === nombre);
   if (!evento) throw new Error(`No se ve ningún evento «${nombre}».`);
   return evento.id;

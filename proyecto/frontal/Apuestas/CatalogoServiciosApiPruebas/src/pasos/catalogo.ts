@@ -14,9 +14,50 @@ export function registrarPasosCatalogo({
     expect(this.servicio).not.to.equal(undefined);
   });
 
+  Dado(
+    "que en el backend son las {string}",
+    async function (this: MundoCatalogo, instante: string) {
+      await this.entorno.fijarHora(new Date(instante));
+    },
+  );
+
   Cuando("pido la lista de eventos", async function (this: MundoCatalogo) {
     this.pagina = await this.servicio.listarEventos();
   });
+
+  Cuando(
+    "pido la lista de eventos desde {string}",
+    async function (this: MundoCatalogo, desde: string) {
+      this.pagina = await this.servicio.listarEventos({
+        desde: new Date(desde),
+      });
+    },
+  );
+
+  Entonces(
+    "la lista dice que en el backend eran las {string}",
+    function (this: MundoCatalogo, instante: string) {
+      expect(this.pagina?.instante.toISOString()).to.equal(
+        new Date(instante).toISOString(),
+      );
+    },
+  );
+
+  Entonces(
+    "{string} está en estado {string}",
+    function (this: MundoCatalogo, nombre: string, estado: string) {
+      expect(
+        this.pagina?.eventos.find((e) => e.nombre === nombre)?.estado,
+      ).to.equal(estado);
+    },
+  );
+
+  Entonces(
+    "veo que el evento está en estado {string}",
+    function (this: MundoCatalogo, estado: string) {
+      expect(this.evento?.estado).to.equal(estado);
+    },
+  );
 
   Entonces(
     "veo estos eventos, en este orden:",
@@ -98,11 +139,22 @@ export function registrarPasosCatalogo({
   );
 
   Entonces(
-    "veo el mercado {string} sin poder apostar en él",
-    function (this: MundoCatalogo, descripcion: string) {
+    "veo el mercado {string} {string}, sin poder apostar en él",
+    function (this: MundoCatalogo, descripcion: string, estado: string) {
       const mercado = this.mercados?.find((m) => m.descripcion === descripcion);
-      expect(mercado?.estado).to.equal("suspendido");
+      expect(mercado?.estado).to.equal(estado);
       expect(mercado?.seAdmitenApuestas).to.equal(false);
+    },
+  );
+
+  // «?» es que todavía no se sabe (null).
+  Entonces(
+    "las selecciones de {string} acabaron así:",
+    function (this: MundoCatalogo, descripcion: string, tabla: DataTable) {
+      const mercado = this.mercados?.find((m) => m.descripcion === descripcion);
+      expect(
+        mercado?.selecciones.map((s) => [s.descripcion, s.resultado ?? "?"]),
+      ).to.deep.equal(tabla.raw());
     },
   );
 

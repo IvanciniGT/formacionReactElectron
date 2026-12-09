@@ -111,10 +111,22 @@ describe("comprobarExhaustivo", () => {
 
   it("trata todos los casos de la unión", () => {
     expect(
-      describir({ tipo: "cuotas", marca: "1", cuotas: [], mercados: [] }),
+      describir({
+        tipo: "cuotas",
+        marca: "1",
+        instante: new Date(0),
+        cuotas: [],
+        mercados: [],
+      }),
     ).to.equal("0 cuotas");
     expect(
-      describir({ tipo: "estado", marca: "2", estado: "finalizado" }),
+      describir({
+        tipo: "estado",
+        marca: "2",
+        instante: new Date(0),
+        estado: "finalizado",
+        nuevoComienzo: null,
+      }),
     ).to.equal("finalizado");
     expect(describir({ tipo: "recargar" })).to.equal("recargar");
   });

@@ -4,7 +4,6 @@
 import type {
   Evento,
   EventoDetalle,
-  EstadoEventoFinal,
   FiltroEventos,
   Mercado,
 } from "@apuestas-deportivas/catalogo-servicios-api";
@@ -27,9 +26,6 @@ export interface EstadoEvento {
   detalle?: EventoDetalle;
   carga: EstadoCarga;
   error?: string;
-  // Si ha terminado mientras se veía (finalizado, aplazado, cancelado): llega en tiempo real
-  // y el evento deja de verse.
-  final?: EstadoEventoFinal;
 
   // El grupo abierto (su clave) y sus mercados, con sus selecciones.
   grupo?: string;

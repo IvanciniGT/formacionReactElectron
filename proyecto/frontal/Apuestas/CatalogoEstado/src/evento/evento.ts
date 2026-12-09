@@ -38,20 +38,21 @@ function aplicarCuotas(
         seleccion.tendencia = tendencia;
       }
 
-  for (const { mercadoId, estado: estadoMercado } of cambio.mercados) {
-    if (estadoMercado === null) {
-      // Ya no se ve (cerrado o anulado): se quita de la pantalla.
-      estado.mercados = estado.mercados.filter((m) => m.id !== mercadoId);
-      if (estado.detalle?.mercadoPrincipal?.id === mercadoId)
-        estado.detalle.mercadoPrincipal = null;
-      continue;
-    }
+  for (const {
+    mercadoId,
+    estado: estadoMercado,
+    resultados,
+  } of cambio.mercados)
     for (const mercado of mercados.filter((m) => m.id === mercadoId)) {
       mercado.estado = estadoMercado;
       // La misma regla que la implementación al traducir lo del servidor.
       mercado.seAdmitenApuestas = estadoMercado === "abierto";
+      // Llegan todos los que se saben, no solo los nuevos: el resto, sin saber.
+      for (const seleccion of mercado.selecciones)
+        seleccion.resultado =
+          resultados.find((r) => r.seleccionId === seleccion.id)?.resultado ??
+          null;
     }
-  }
 }
 
 export const evento = createSlice({
@@ -98,7 +99,7 @@ export const evento = createSlice({
       estado.enVivo = true;
       delete estado.errorEnVivo;
     },
-    // Sin motivo: terminó porque tocaba (el evento dejó de verse, o se recarga).
+    // Sin motivo: terminó porque tocaba (el evento finalizó o se canceló, o se recarga).
     enVivoTerminado(
       estado,
       { payload: motivo }: PayloadAction<string | undefined>,
@@ -116,17 +117,12 @@ export const evento = createSlice({
         case "cuotas":
           aplicarCuotas(estado, cambio);
           break;
+        // El evento se sigue viendo en todos sus estados: el detalle dice en cuál está y,
+        // si se aplaza a otra fecha, cuál.
         case "estado":
-          if (
-            cambio.estado === "finalizado" ||
-            cambio.estado === "aplazado" ||
-            cambio.estado === "cancelado"
-          ) {
-            estado.final = cambio.estado;
-          } else {
-            estado.detalle.estado = cambio.estado;
-            estado.detalle.enDirecto = cambio.estado === "enJuego";
-          }
+          estado.detalle.estado = cambio.estado;
+          estado.detalle.nuevoComienzo = cambio.nuevoComienzo;
+          estado.detalle.enDirecto = cambio.estado === "enJuego";
           break;
       }
     },

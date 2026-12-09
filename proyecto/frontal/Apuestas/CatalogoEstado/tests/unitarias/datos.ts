@@ -18,6 +18,7 @@ export function mercado(id: string, cuota = 2): Mercado {
         cuota,
         cuotaInicial: cuota,
         tendencia: "igual",
+        resultado: null,
       },
       {
         id: `${id}-2`,
@@ -25,16 +26,21 @@ export function mercado(id: string, cuota = 2): Mercado {
         cuota,
         cuotaInicial: cuota,
         tendencia: "igual",
+        resultado: null,
       },
     ],
   };
 }
+
+// Lo que dice el servidor que era la hora cuando contestó.
+export const INSTANTE = new Date("2030-05-11T15:00:00Z");
 
 export function detalle(id = "e1"): EventoDetalle {
   return {
     id,
     nombre: `Evento ${id}`,
     comienzo: new Date("2030-05-11T16:00:00Z"),
+    nuevoComienzo: null,
     tipo: { id: "t", nombre: "Fútbol" },
     estado: "programado",
     enDirecto: false,
@@ -43,5 +49,6 @@ export function detalle(id = "e1"): EventoDetalle {
       { clave: "principales", nombre: "Principales", numeroMercados: 2 },
     ],
     marca: "10",
+    instante: INSTANTE,
   };
 }

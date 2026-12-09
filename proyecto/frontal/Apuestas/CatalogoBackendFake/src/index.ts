@@ -10,6 +10,9 @@ import { atenderHttp } from "./servidor/http.js";
 import { montarHub } from "./servidor/signalr.js";
 
 export { Catalogo, CatalogoError } from "./catalogo/catalogo.js";
+// La hora a la que tienen sentido los datos por defecto (los del TCK, de mayo de 2030):
+// con la de la máquina, el listado por defecto (del último mes al próximo) saldría vacío.
+export { HORA_DATOS_DE_PRUEBA } from "@apuestas-deportivas/catalogo-servicios-api-pruebas";
 export type { DatosCatalogo } from "./catalogo/datos.js";
 
 export interface OpcionesBackendFake {
@@ -18,6 +21,8 @@ export interface OpcionesBackendFake {
   readonly datos?: DatosCatalogo;
   // Cada cuánto se mueve una cuota al azar. 0: nunca (las pruebas mueven lo que quieren).
   readonly moverCuotasCadaMs?: number;
+  // La hora del servidor. Por defecto, la de la máquina.
+  readonly reloj?: () => Date;
 }
 
 export interface BackendFake {
@@ -36,6 +41,8 @@ export async function arrancarBackendFake(
 ): Promise<BackendFake> {
   const catalogo = new Catalogo(
     opciones.datos ?? leerDatos(RUTA_DATOS_EJEMPLO),
+    undefined,
+    opciones.reloj,
   );
   const servidor = createServer((peticion, respuesta) => {
     atenderHttp(catalogo, peticion, respuesta);

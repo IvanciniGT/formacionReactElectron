@@ -2,6 +2,7 @@ import type {
   DatosDePrueba,
   EntornoDePruebas,
   EstadoEventoDePrueba,
+  EstadoMercadoDePrueba,
 } from "@apuestas-deportivas/catalogo-servicios-api-pruebas";
 import { arrancarBackendFake, type BackendFake } from "../index.js";
 
@@ -58,7 +59,7 @@ export class EntornoFake implements EntornoDePruebas {
   cambiarEstadoMercado(
     evento: string,
     mercado: string,
-    estado: "abierto" | "suspendido" | "cerrado",
+    estado: EstadoMercadoDePrueba,
   ): Promise<void> {
     const { catalogo } = this.backend;
     catalogo.cambiarEstadoMercado(
@@ -68,11 +69,38 @@ export class EntornoFake implements EntornoDePruebas {
     return Promise.resolve();
   }
 
+  resolverMercado(
+    evento: string,
+    mercado: string,
+    ganadoras: readonly string[],
+  ): Promise<void> {
+    const { catalogo } = this.backend;
+    const eventoId = this.idDe(evento);
+    catalogo.resolverMercado(
+      catalogo.buscarMercadoPorDescripcion(eventoId, mercado),
+      ganadoras.map(
+        (g) => catalogo.buscarSeleccionPorDescripcion(eventoId, g).seleccionId,
+      ),
+    );
+    return Promise.resolve();
+  }
+
   cambiarEstadoEvento(
     evento: string,
     estado: EstadoEventoDePrueba,
+    nuevaFechaHora?: Date,
   ): Promise<void> {
-    this.backend.catalogo.cambiarEstadoEvento(this.idDe(evento), estado);
+    this.backend.catalogo.cambiarEstadoEvento(
+      this.idDe(evento),
+      estado,
+      nuevaFechaHora?.toISOString(),
+    );
+    return Promise.resolve();
+  }
+
+  // Parado: en una prueba, que el reloj avance solo haría que nada se pudiera comparar.
+  fijarHora(instante: Date): Promise<void> {
+    this.backend.catalogo.cambiarReloj(() => instante);
     return Promise.resolve();
   }
 

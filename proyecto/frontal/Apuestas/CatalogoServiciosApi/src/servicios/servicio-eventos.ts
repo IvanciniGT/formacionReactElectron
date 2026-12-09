@@ -31,13 +31,13 @@ export interface ServicioEventos {
   listarEventos(filtro?: FiltroEventos): Promise<PaginaEventos>;
 
   /**
-   * @throws EventoNoEncontradoError si no existe o no se puede ver.
+   * @throws EventoNoEncontradoError si no existe.
    * @throws ServicioNoDisponibleError
    */
   obtenerEvento(eventoId: Id): Promise<EventoDetalle>;
 
   /**
-   * @throws EventoNoEncontradoError si el evento no existe o no se puede ver.
+   * @throws EventoNoEncontradoError si el evento no existe.
    * @throws PeticionIncorrectaError si la clave del grupo no es válida.
    * @throws ServicioNoDisponibleError
    */
@@ -46,10 +46,11 @@ export interface ServicioEventos {
   /**
    * Los cambios del evento desde la marca indicada: la de la respuesta con la que se
    * cargó. Si se pierde la conexión, se recupera sola sin perder cambios. Termina cuando
-   * el evento deja de verse, o tras un «recargar». Con mercados, solo los de esos mercados.
+   * el evento finaliza o se cancela, o tras un «recargar»; uno aplazado sigue, porque puede
+   * recibir su fecha nueva. Con mercados, solo los de esos mercados.
    *
    * No lanza nada al llamarlo: los errores terminan el Observable (su error).
-   * - EventoNoEncontradoError: el evento no existe o ya no se ve.
+   * - EventoNoEncontradoError: el evento no existe.
    * - PeticionIncorrectaError: la suscripción no cumple el contrato (más de 100 mercados).
    * - SuscripcionDuplicadaError: ya hay una suscripción abierta a ese evento.
    * - DemasiadasSuscripcionesError: ya se siguen todos los eventos que admite el servidor.

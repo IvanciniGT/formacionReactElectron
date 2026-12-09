@@ -1,0 +1,129 @@
+/* El aspecto depende del estado de la píldora y de nada más: se elige por su nombre, el
+   data-estado que pone el componente, como en el contador. Un color por estado, en una
+   variable: el fondo, el borde y el texto lo toman de ahí. Los valores por defecto se
+   cambian desde la aplicación sin tocar este fichero (--catalogo-…). */
+
+.pildora {
+  --color-pildora: var(--catalogo-texto-suave, #5b6474);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-pildora) 35%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-pildora) 10%, transparent);
+  color: var(--color-pildora);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Sin datos todavía: no ocupa sitio. */
+.pildora[data-estado="SIN_DATOS"],
+.pildora[data-estado="DESTRUIDO"] {
+  display: none;
+}
+
+/* Se ha buscado y no está: se dice, pero sin llamar la atención. */
+.pildora[data-estado="NO_ENCONTRADO"] {
+  --color-pildora: var(--catalogo-texto-suave, #5b6474);
+
+  border-style: dashed;
+  background: none;
+  font-weight: 500;
+}
+
+.pildora[data-estado="OTRO_MES"],
+.pildora[data-estado="ESTE_MES"],
+.pildora[data-estado="ESTA_SEMANA"],
+.pildora[data-estado="MANANA"] {
+  --color-pildora: var(--catalogo-texto-suave, #5b6474);
+
+  border-color: transparent;
+  background: none;
+  padding-inline: 0;
+  font-weight: 500;
+}
+
+/* Hoy, pero a más de 6 horas: como lo lejano, algo más marcado. */
+.pildora[data-estado="HOY"] {
+  --color-pildora: var(--catalogo-texto, #1f2633);
+
+  border-color: transparent;
+  background: none;
+  padding-inline: 0;
+}
+
+/* Lo que está a punto de empezar se resalta frente a lo lejano (dia9.md). */
+.pildora[data-estado="CUENTA_ATRAS_HORAS"],
+.pildora[data-estado="CUENTA_ATRAS_MINUTOS"] {
+  --color-pildora: var(--catalogo-cercano, #0b5d4b);
+
+  font-weight: 700;
+}
+
+.pildora[data-estado="ULTIMO_MINUTO"] {
+  --color-pildora: var(--catalogo-cercano, #0b5d4b);
+
+  font-weight: 700;
+  animation: latido 1.5s ease-in-out infinite;
+}
+
+.pildora[data-estado="DEBERIA_EMPEZAR"],
+.pildora[data-estado="CON_RETRASO"] {
+  --color-pildora: var(--catalogo-aviso, #b26a00);
+}
+
+.pildora[data-estado="EN_JUEGO"] {
+  --color-pildora: var(--catalogo-directo, #c62828);
+
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Un punto que late: está pasando ahora. */
+.pildora[data-estado="EN_JUEGO"]::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: currentcolor;
+  animation: latido 1.5s ease-in-out infinite;
+}
+
+.pildora[data-estado="INTERRUMPIDO"] {
+  --color-pildora: var(--catalogo-aviso, #b26a00);
+}
+
+.pildora[data-estado="FINALIZADO"] {
+  --color-pildora: var(--catalogo-texto-suave, #5b6474);
+}
+
+.pildora[data-estado="APLAZADO"],
+.pildora[data-estado="APLAZADO_HASTA_OTRO_MES"],
+.pildora[data-estado="APLAZADO_HASTA_ESTE_MES"],
+.pildora[data-estado="APLAZADO_HASTA_ESTA_SEMANA"],
+.pildora[data-estado="APLAZADO_HASTA_MANANA"],
+.pildora[data-estado="APLAZADO_HASTA_HOY"] {
+  --color-pildora: var(--catalogo-aplazado, #6b4fa0);
+}
+
+.pildora[data-estado="CANCELADO"] {
+  --color-pildora: var(--catalogo-texto-suave, #5b6474);
+
+  text-decoration: line-through;
+}
+
+@keyframes latido {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pildora[data-estado="ULTIMO_MINUTO"],
+  .pildora[data-estado="EN_JUEGO"]::before {
+    animation: none;
+  }
+}

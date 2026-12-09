@@ -35,8 +35,11 @@ info:
     Es público, como el catálogo REST: se puede ver sin haber iniciado sesión.
 
     **Validaciones.** Los esquemas son los de `openapi.yaml`, con sus restricciones y su
-    `x-invariante`. Lo propio de este canal (la suscripción y los estados con los que un
-    evento deja de verse) está en este fichero, con el mismo criterio.
+    `x-invariante`. Lo propio de este canal (la suscripción y el cambio de estado de un
+    evento) está en este fichero, con el mismo criterio.
+
+    **Cada mensaje del servidor trae su `instante`**, como las respuestas REST: la hora del
+    servidor cuando lo mandó.
 
 defaultContentType: application/json
 
@@ -77,7 +80,7 @@ operations:
       abierto en el detalle. Si se suscribe otra vez al mismo evento, la nueva suscripción
       sustituye a la anterior (por ejemplo, para cambiar los mercados al abrir otro grupo).
 
-      La invocación falla (`HubException`) si el evento no existe o no es visible, si la
+      La invocación falla (`HubException`) si el evento no existe, si la
       conexión ya tiene 50 suscripciones o si la suscripción no cumple su esquema (más de
       100 mercados). SignalR solo transmite un texto de error, así que el mensaje **empieza
       por un código**, de los de `CodigoProblema` de `openapi.yaml`: **los mismos que en
@@ -85,11 +88,11 @@ operations:
 
       | Código | Cuándo |
       |---|---|
-      | `EventoNoEncontrado` | El evento no existe o ya no se ve |
+      | `EventoNoEncontrado` | El evento no existe |
       | `DemasiadasSuscripciones` | La conexión ya sigue 50 eventos |
       | `ParametroNoValido` | La suscripción no cumple su esquema |
 
-      Por ejemplo: `EventoNoEncontrado: no hay ningún evento visible con id …`. El cliente
+      Por ejemplo: `EventoNoEncontrado: no hay ningún evento con id …`. El cliente
       de SignalR puede anteponerle su propio texto (`… HubException: EventoNoEncontrado: …`):
       el código se busca dentro del mensaje, no solo al principio.
     messages:
@@ -174,6 +177,7 @@ components:
           payload:
             eventoId: 3f2b8c1d-9e4a-4b7c-8d2e-1a5f6c9b0e21
             marca: '48216'
+            instante: '2026-11-08T19:13:02Z'
             cuotas:
               - seleccionId: 9b1e4c7a-2f3d-4a8e-b5c6-0d9f8e7a6b51
                 mercadoId: 5c9e2a7b-1d3f-4e8a-b6c4-9f0d2e8a1b31
@@ -182,6 +186,21 @@ components:
             mercados:
               - mercadoId: 5c9e2a7b-1d3f-4e8a-b6c4-9f0d2e8a1b32
                 estado: suspendido
+        - name: seCierraUnMercado
+          summary: Acaba el partido, se cierra un mercado y ya se sabe quién ha ganado
+          payload:
+            eventoId: 3f2b8c1d-9e4a-4b7c-8d2e-1a5f6c9b0e21
+            marca: '48220'
+            instante: '2026-11-08T21:01:10Z'
+            cuotas: []
+            mercados:
+              - mercadoId: 5c9e2a7b-1d3f-4e8a-b6c4-9f0d2e8a1b32
+                estado: cerrado
+                resultados:
+                  - seleccionId: 9b1e4c7a-2f3d-4a8e-b5c6-0d9f8e7a6b61
+                    resultado: ganadora
+                  - seleccionId: 9b1e4c7a-2f3d-4a8e-b5c6-0d9f8e7a6b62
+                    resultado: perdedora
       payload:
         allOf:
           - type: object
@@ -201,12 +220,22 @@ components:
             eventoId: 3f2b8c1d-9e4a-4b7c-8d2e-1a5f6c9b0e21
             estado: enJuego
             marca: '48230'
+            instante: '2026-11-08T20:00:04Z'
         - name: termina
-          summary: 'Termina: deja de verse y la suscripción se cancela sola'
+          summary: 'Termina: ya no cambiará, y la suscripción se cancela sola'
           payload:
             eventoId: 3f2b8c1d-9e4a-4b7c-8d2e-1a5f6c9b0e21
             estado: finalizado
             marca: '48390'
+            instante: '2026-11-08T21:52:30Z'
+        - name: aplazaConFecha
+          summary: 'Se aplaza y ya se sabe cuándo se jugará: la suscripción sigue'
+          payload:
+            eventoId: 3f2b8c1d-9e4a-4b7c-8d2e-1a5f6c9b0e21
+            estado: aplazado
+            nuevaFechaHora: '2026-11-15T18:30:00Z'
+            marca: '48231'
+            instante: '2026-11-08T20:05:12Z'
       payload:
         $ref: "#/components/schemas/CambioDeEvento"
 
@@ -244,26 +273,28 @@ components:
             garantizar que no se pierde ningún cambio.
         mercados:
           type: array
-          description: Solo estos mercados (los del grupo abierto). Sin él, todos los visibles del evento.
+          description: Solo estos mercados (los del grupo abierto). Sin él, todos los del evento.
           items:
             $ref: "./openapi.yaml#/components/schemas/Id"
           maxItems: 100
 
-    # El catálogo REST solo enseña eventos programados, en juego o interrumpidos. Aquí
-    # llegan además los estados con los que un evento deja de verse, para que el frontal
-    # sepa qué decirle al jugador. Después de uno de ellos, la suscripción se cancela sola.
-    EstadoEventoNotificado:
-      type: string
-      enum: [programado, enJuego, interrumpido, finalizado, aplazado, cancelado]
-      x-invariante: Estado<EstadoEvento> (Comun.Invariantes)
-
+    # Los mismos estados que en REST. Después de finalizado o cancelado la suscripción se
+    # cancela sola: el evento ya no va a cambiar. Después de aplazado, no: puede llegar la
+    # fecha nueva, o volver a programado.
     CambioDeEvento:
       type: object
-      required: [eventoId, estado, marca]
+      required: [eventoId, estado, marca, instante]
       properties:
         eventoId:
           $ref: "./openapi.yaml#/components/schemas/Id"
         estado:
-          $ref: "#/components/schemas/EstadoEventoNotificado"
+          $ref: "./openapi.yaml#/components/schemas/EstadoEvento"
+        nuevaFechaHora:
+          type: string
+          format: date-time
+          description: Solo con `aplazado`, si ya se sabe cuándo se jugará, en UTC.
+          x-invariante: FechaHora (Comun.Invariantes)
         marca:
           $ref: "./openapi.yaml#/components/schemas/Marca"
+        instante:
+          $ref: "./openapi.yaml#/components/schemas/Instante"

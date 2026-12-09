@@ -28,10 +28,11 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["tests/preparacion.ts"],
-    include: ["tests/**/*.test.tsx"],
+    include: ["tests/**/*.test.{ts,tsx}"],
     coverage: {
       provider: "v8",
-      include: ["src/**"],
+      // Solo el código: en src también hay README e imágenes de cada componente.
+      include: ["src/**/*.{ts,tsx}"],
       reportsDirectory: "artifacts/cobertura",
       reporter: ["text", "html", "cobertura", "lcov"],
       // Los mismos umbrales que el resto del frontal (configuracion-frontal/c8.json).

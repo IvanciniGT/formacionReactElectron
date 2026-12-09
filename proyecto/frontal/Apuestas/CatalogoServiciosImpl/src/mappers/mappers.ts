@@ -37,6 +37,7 @@ export function aSeleccion(s: SeleccionServidor): Seleccion {
     cuota: s.cuota,
     cuotaInicial: s.cuotaInicial,
     tendencia: s.tendencia,
+    resultado: s.resultado,
   };
 }
 
@@ -57,6 +58,8 @@ export function aEvento(e: EventoResumenServidor): Evento {
     id: e.id,
     nombre: e.nombre,
     comienzo: new Date(e.fechaHora),
+    nuevoComienzo:
+      e.nuevaFechaHora === undefined ? null : new Date(e.nuevaFechaHora),
     tipo: aTipoEvento(e.tipo),
     estado: e.estado,
     enDirecto: e.estado === "enJuego",
@@ -73,6 +76,7 @@ export function aEventoDetalle(e: EventoDetalleServidor): EventoDetalle {
       numeroMercados: g.numeroMercados,
     })),
     marca: e.marca,
+    instante: new Date(e.instante),
   };
 }
 
@@ -84,32 +88,51 @@ export function aPaginaEventos(p: PaginaEventosServidor): PaginaEventos {
     total: p.total,
     hayMas: p.pagina * p.tamano < p.total,
     marca: p.marca,
+    instante: new Date(p.instante),
   };
 }
 
 export function aMercadosDeGrupo(m: MercadosDeGrupoServidor): MercadosDeGrupo {
-  return { mercados: m.mercados.map(aMercado), marca: m.marca };
+  return {
+    mercados: m.mercados.map(aMercado),
+    marca: m.marca,
+    instante: new Date(m.instante),
+  };
 }
 
 export function aCambioDeCuotas(c: CambiosServidor): CambioEnEvento {
   return {
     tipo: "cuotas",
     marca: c.marca,
+    instante: new Date(c.instante),
     cuotas: c.cuotas.map((cuota) => ({
       seleccionId: cuota.seleccionId,
       mercadoId: cuota.mercadoId,
       cuota: cuota.cuota,
       tendencia: cuota.tendencia,
     })),
+    // Sin resultados nuevos, el servidor puede omitirlos: aquí siempre hay lista, aunque sea
+    // vacía, para que quien la recorra no tenga que preguntar.
     mercados: c.mercados.map((m) => ({
       mercadoId: m.mercadoId,
-      estado: m.estado ?? null,
+      estado: m.estado,
+      resultados: (m.resultados ?? []).map((r) => ({
+        seleccionId: r.seleccionId,
+        resultado: r.resultado,
+      })),
     })),
   };
 }
 
 export function aCambioDeEstado(c: CambioDeEventoServidor): CambioEnEvento {
-  return { tipo: "estado", marca: c.marca, estado: c.estado };
+  return {
+    tipo: "estado",
+    marca: c.marca,
+    instante: new Date(c.instante),
+    estado: c.estado,
+    nuevoComienzo:
+      c.nuevaFechaHora === undefined ? null : new Date(c.nuevaFechaHora),
+  };
 }
 
 // Del frontal al servidor: el filtro, como parámetros de la URL. Lo que no se indica no

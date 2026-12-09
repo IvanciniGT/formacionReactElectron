@@ -54,6 +54,12 @@ PANTALLA
         Formato:
             - ClaseCSS en base al ESTADO
 
+    OPCION 1
+    <pildora-estado-conectada idEvento="E1"></pildora-estado-conectada>
+
+    OPCION 2
+    <pildora-estado fecha="2024-12-10T20:30:00" estado="proximo" potencialFechaNueva="2024-12-10T21:00:00"></pildora-estado>
+
 
         HOY ES 10 de diciembre a las 20:00          ESTO LLEGA
         Empieza el evento A el día 10 a las 20:30   ESTO LLEGA
@@ -261,9 +267,7 @@ COMPONENTE SELECCION
                                         Ganado = Si apuesta && Resultado correcto
 
 
-
-
-
+FALTARIAN EVENTOS en nuestros componente: onSeleccionado....
 
 
 

@@ -23,8 +23,11 @@ Todos los cambios de este proyecto, en formato
 - Pruebas de sistema: las del TCK (caja negra) y las propias (caja blanca), contra el backend fake (`npm run sistema`).
 - Pruebas de integración: las del TCK contra un backend desplegado (`URL_BACKEND=… npm run integracion`).
 - `sistema` e `integracion` funcionan también en Windows: el entorno lo elige el perfil de cucumber y `tsx` se registra desde `config/tsx.mjs`, sin variables en los scripts.
+- Mapea `instante` de cada respuesta y de cada mensaje del hub, y `nuevaFechaHora` a `nuevoComienzo`.
+- Traduce el resultado de cada selección y los resultados de los cambios de mercado; si el servidor los omite, una lista vacía.
 
 ### Changed
 - La barra final de la URL base se quita sin expresión regular: `/\/+$/` tarda el cuadrado de lo que mide con muchas barras seguidas.
 - Mocha, la cobertura y SonarQube vienen de `configuracion-frontal`: `config/mocharc.cjs`, `config/c8rc.json` solo con lo que se cubre, y sin `sonar-project.properties`.
 - Instalación desde la raíz del proyecto (npm workspaces). ESLint, Prettier y las opciones base de TypeScript vienen de `@apuestas-deportivas/configuracion-frontal`; las dependencias propias, por versión y no por `file:`.
+- **BREAKING** La suscripción a los cambios ya no termina con «aplazado»: solo con «finalizado» o «cancelado».

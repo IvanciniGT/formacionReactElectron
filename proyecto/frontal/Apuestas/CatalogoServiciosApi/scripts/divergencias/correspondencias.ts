@@ -38,14 +38,14 @@ export const CORRESPONDENCIAS: readonly Correspondencia[] = [
     frontal: "Evento",
     servidor: "EventoResumenServidor",
     esquema: "EventoResumen",
-    renombrados: { comienzo: "fechaHora" },
+    renombrados: { comienzo: "fechaHora", nuevoComienzo: "nuevaFechaHora" },
     soloFrontal: { enDirecto: EN_DIRECTO },
   },
   {
     frontal: "EventoDetalle",
     servidor: "EventoDetalleServidor",
     // Sin esquema: sus límites son los que hereda de Evento, que ya se comparan arriba.
-    renombrados: { comienzo: "fechaHora" },
+    renombrados: { comienzo: "fechaHora", nuevoComienzo: "nuevaFechaHora" },
     soloFrontal: { enDirecto: EN_DIRECTO },
   },
   {
@@ -79,6 +79,7 @@ export const CORRESPONDENCIAS: readonly Correspondencia[] = [
     frontal: "CambioEnEvento",
     variante: "estado",
     servidor: "CambioDeEventoServidor",
+    renombrados: { nuevoComienzo: "nuevaFechaHora" },
     soloFrontal: { tipo: DISCRIMINANTE },
     ignorados: { eventoId: DEL_EVENTO },
   },

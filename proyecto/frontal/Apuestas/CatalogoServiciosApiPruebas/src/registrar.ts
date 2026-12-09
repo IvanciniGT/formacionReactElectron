@@ -45,6 +45,11 @@ export const DATOS_DE_PRUEBA = JSON.parse(
   readFileSync(new URL("../datos/catalogo.json", import.meta.url), "utf8"),
 ) as DatosDePrueba;
 
+// Una hora en la que los datos de prueba tienen sentido: una hora antes del clásico, con
+// el Atlético - Sevilla en juego. Con la hora real, el listado por defecto (del último mes
+// al próximo) no tendría ninguno.
+export const HORA_DATOS_DE_PRUEBA = new Date("2030-05-11T18:00:00Z");
+
 export function registrarPruebas({
   cucumber,
   crearEntorno,

@@ -57,8 +57,9 @@ export interface DependenciasServicioEventos {
   readonly registrador?: Registrador;
 }
 
-// Después de estos estados el evento deja de verse y el servidor cancela la suscripción.
-const ESTADOS_FINALES = new Set(["finalizado", "aplazado", "cancelado"]);
+// Después de estos estados el evento ya no cambia y el servidor cancela la suscripción.
+// Después de aplazado, no: puede llegar la fecha nueva (asyncapi.yaml).
+const ESTADOS_FINALES = new Set(["finalizado", "cancelado"]);
 
 interface Suscripcion {
   readonly eventoId: Id;

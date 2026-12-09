@@ -1,0 +1,201 @@
+/* El aspecto depende del estado del botón, el data-estado que pone el componente, como en
+   la píldora y el contador. Además, la tendencia de la cuota (data-tendencia) y si el
+   jugador tiene dinero en ella (data-apostada), que se combinan con cualquier estado. Los
+   colores, variables con un valor por defecto (--catalogo-…) que la aplicación puede
+   cambiar. */
+
+.seleccion {
+  --color-seleccion: var(--catalogo-texto, #1d2433);
+  --fondo-seleccion: var(--catalogo-fondo-cuota, #eef1f5);
+
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  min-width: 4.5rem;
+  padding: 0.375rem 0.75rem;
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  background: var(--fondo-seleccion);
+  color: var(--color-seleccion);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.seleccion:enabled:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--catalogo-elegida, #1d4ed8) 40%,
+    transparent
+  );
+}
+
+.seleccion:focus-visible {
+  outline: 2px solid var(--catalogo-elegida, #1d4ed8);
+  outline-offset: 2px;
+}
+
+.seleccion:disabled {
+  cursor: default;
+}
+
+.descripcion {
+  color: var(--catalogo-texto-suave, #5b6474);
+  font-size: 0.8125rem;
+}
+
+.cuota {
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.etiqueta {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* La tendencia: una flecha y el color de la cuota. */
+.seleccion[data-tendencia="sube"] .cuota {
+  color: var(--catalogo-sube, #1b7f3b);
+}
+
+.seleccion[data-tendencia="baja"] .cuota {
+  color: var(--catalogo-baja, #c62828);
+}
+
+.seleccion[data-tendencia="sube"] .cuota::after {
+  content: " ▲";
+  font-size: 0.75em;
+}
+
+.seleccion[data-tendencia="baja"] .cuota::after {
+  content: " ▼";
+  font-size: 0.75em;
+}
+
+/* La cuota acaba de cambiar delante del jugador: un destello. */
+.cuota[data-cambiada="true"] {
+  border-radius: 0.25rem;
+  animation: destello 1.2s ease-out;
+}
+
+@keyframes destello {
+  from {
+    background: color-mix(in srgb, currentcolor 25%, transparent);
+  }
+}
+
+/* Elegida: en el boleto. */
+.seleccion[data-estado="ELEGIDA"],
+.seleccion[data-estado="SUSPENDIDA_ELEGIDA"] {
+  --fondo-seleccion: var(--catalogo-elegida, #1d4ed8);
+  --color-seleccion: #fff;
+}
+
+.seleccion[data-estado="ELEGIDA"] .descripcion,
+.seleccion[data-estado="SUSPENDIDA_ELEGIDA"] .descripcion,
+.seleccion[data-estado="ELEGIDA"] .cuota,
+.seleccion[data-estado="SUSPENDIDA_ELEGIDA"] .cuota {
+  color: inherit;
+}
+
+/* No se puede elegir: apagada. */
+.seleccion[data-estado="BLOQUEADA"],
+.seleccion[data-estado="SUSPENDIDA"],
+.seleccion[data-estado="SUSPENDIDA_ELEGIDA"],
+.seleccion[data-estado="PENDIENTE"] {
+  opacity: 0.55;
+}
+
+.seleccion[data-estado="BLOQUEADA"] {
+  border-style: dashed;
+  border-color: var(--catalogo-borde, #d0d4da);
+  background: none;
+}
+
+.seleccion[data-estado="SUSPENDIDA"] .cuota,
+.seleccion[data-estado="SUSPENDIDA_ELEGIDA"] .cuota,
+.seleccion[data-estado="PENDIENTE"] .cuota {
+  color: inherit;
+}
+
+.seleccion[data-estado="SUSPENDIDA"] .cuota::after,
+.seleccion[data-estado="SUSPENDIDA_ELEGIDA"] .cuota::after,
+.seleccion[data-estado="PENDIENTE"] .cuota::after,
+.seleccion[data-estado="GANADORA"] .cuota::after,
+.seleccion[data-estado="PERDEDORA"] .cuota::after,
+.seleccion[data-estado="ANULADA"] .cuota::after {
+  content: none;
+}
+
+/* Cómo acabó. */
+.seleccion[data-estado="GANADORA"] {
+  --fondo-seleccion: color-mix(
+    in srgb,
+    var(--catalogo-sube, #1b7f3b) 14%,
+    transparent
+  );
+  --color-seleccion: var(--catalogo-sube, #1b7f3b);
+
+  border-color: var(--catalogo-sube, #1b7f3b);
+}
+
+.seleccion[data-estado="GANADORA"] .cuota {
+  color: inherit;
+}
+
+.seleccion[data-estado="PERDEDORA"] {
+  --color-seleccion: var(--catalogo-texto-suave, #5b6474);
+
+  background: none;
+  opacity: 0.7;
+}
+
+.seleccion[data-estado="PERDEDORA"] .cuota,
+.seleccion[data-estado="ANULADA"] .cuota {
+  color: inherit;
+  text-decoration: line-through;
+}
+
+.seleccion[data-estado="ANULADA"] {
+  --color-seleccion: var(--catalogo-aviso, #b26a00);
+
+  border-style: dashed;
+  border-color: currentcolor;
+  background: none;
+}
+
+/* Con dinero del jugador: una marca, en cualquier estado. */
+.seleccion[data-apostada="true"] {
+  box-shadow: 0 0 0 2px var(--catalogo-apostada, #7c3aed);
+}
+
+.apostada {
+  position: absolute;
+  top: -0.6rem;
+  right: -0.4rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--catalogo-apostada, #7c3aed);
+  color: #fff;
+  font-size: 0.625rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seleccion {
+    transition: none;
+  }
+
+  .cuota[data-cambiada="true"] {
+    animation: none;
+  }
+}

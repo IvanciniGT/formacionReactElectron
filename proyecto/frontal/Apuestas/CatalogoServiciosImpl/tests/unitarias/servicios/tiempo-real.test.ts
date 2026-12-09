@@ -14,6 +14,7 @@ import {
   esperar,
   expect,
   ID_EVENTO,
+  INSTANTE,
 } from "../ayudas.js";
 
 const OTRO_EVENTO = "22222222-2222-4222-8222-222222222222";
@@ -21,6 +22,7 @@ const OTRO_EVENTO = "22222222-2222-4222-8222-222222222222";
 const cambiosDe = (eventoId: string, marca: string) => ({
   eventoId,
   marca,
+  instante: INSTANTE,
   cuotas: [
     { seleccionId: "s", mercadoId: "m", cuota: 1.95, tendencia: "baja" },
   ],
@@ -94,6 +96,7 @@ describe("ServicioEventosHttp · tiempo real", () => {
       {
         tipo: "cuotas",
         marca: "9",
+        instante: new Date(INSTANTE),
         cuotas: [
           { seleccionId: "s", mercadoId: "m", cuota: 1.95, tendencia: "baja" },
         ],
@@ -191,12 +194,19 @@ describe("ServicioEventosHttp · tiempo real", () => {
       eventoId: ID_EVENTO,
       estado: "interrumpido",
       marca: "15",
+      instante: INSTANTE,
     });
     conexion.reconectar();
     await esperar();
 
     expect(recibidos).to.deep.equal([
-      { tipo: "estado", marca: "15", estado: "interrumpido" },
+      {
+        tipo: "estado",
+        marca: "15",
+        instante: new Date(INSTANTE),
+        estado: "interrumpido",
+        nuevoComienzo: null,
+      },
     ]);
     expect(completado).to.equal(false);
     expect(conexion.invocaciones("Suscribir").at(-1)).to.deep.equal({
@@ -205,7 +215,7 @@ describe("ServicioEventosHttp · tiempo real", () => {
     });
   });
 
-  for (const estado of ["finalizado", "aplazado", "cancelado"]) {
+  for (const estado of ["finalizado", "cancelado"]) {
     it(`si el evento pasa a ${estado}, se entrega y la suscripción termina sin cancelar`, async () => {
       const suscripcion = suscribir();
       await esperar();
@@ -214,18 +224,46 @@ describe("ServicioEventosHttp · tiempo real", () => {
         eventoId: ID_EVENTO,
         estado,
         marca: "20",
+        instante: INSTANTE,
       });
       conexion.emitir("Cambios", cambiosDe(ID_EVENTO, "21"));
       suscripcion.unsubscribe();
 
       expect(recibidos).to.deep.equal([
-        { tipo: "estado", marca: "20", estado },
+        {
+          tipo: "estado",
+          marca: "20",
+          instante: new Date(INSTANTE),
+          estado,
+          nuevoComienzo: null,
+        },
       ]);
       expect(completado).to.equal(true);
       // El servidor ya la canceló: no hay que pedírselo.
       expect(conexion.invocaciones("Cancelar")).to.deep.equal([]);
     });
   }
+
+  it("si el evento se aplaza, se entrega con su fecha nueva y la suscripción sigue", async () => {
+    suscribir();
+    await esperar();
+
+    conexion.emitir("CambioDeEvento", {
+      eventoId: ID_EVENTO,
+      estado: "aplazado",
+      nuevaFechaHora: "2030-05-18T19:00:00Z",
+      marca: "20",
+      instante: INSTANTE,
+    });
+    conexion.emitir("Cambios", cambiosDe(ID_EVENTO, "21"));
+
+    expect(recibidos[0]).to.deep.include({
+      estado: "aplazado",
+      nuevoComienzo: new Date("2030-05-18T19:00:00Z"),
+    });
+    expect(recibidos).to.have.length(2);
+    expect(completado).to.equal(false);
+  });
 
   it("Recargar se entrega y la suscripción termina", async () => {
     suscribir();
@@ -243,6 +281,7 @@ describe("ServicioEventosHttp · tiempo real", () => {
       eventoId: OTRO_EVENTO,
       estado: "finalizado",
       marca: "1",
+      instante: INSTANTE,
     });
     conexion.emitir("Recargar", { eventoId: OTRO_EVENTO });
 
@@ -431,6 +470,7 @@ describe("ServicioEventosHttp · tiempo real", () => {
         eventoId: ID_EVENTO,
         estado: "interrumpido",
         marca: "9",
+        instante: INSTANTE,
       });
       conexion.invocar.rejects(new Error("EventoNoEncontrado: ya no"));
       conexion.reconectar();

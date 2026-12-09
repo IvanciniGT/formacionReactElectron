@@ -4,6 +4,7 @@ import sinon from "sinon";
 import type { ConfiguracionServicioEventos } from "@apuestas-deportivas/catalogo-servicios-api";
 import type { ConexionTiempoReal } from "../../src/index.js";
 import type {
+  EstadoMercadoServidor,
   EventoDetalleServidor,
   MercadoServidor,
 } from "@apuestas-deportivas/catalogo-modelos-servidor";
@@ -34,7 +35,7 @@ export function respuesta(cuerpo: unknown, status = 200): Response {
 }
 
 export function mercado(
-  estado: "abierto" | "suspendido" = "abierto",
+  estado: EstadoMercadoServidor = "abierto",
 ): MercadoServidor {
   return {
     id: "m-1x2",
@@ -49,10 +50,14 @@ export function mercado(
         cuota: 2.1,
         cuotaInicial: 2.4,
         tendencia: "baja",
+        resultado: null,
       },
     ],
   };
 }
+
+// La hora del servidor en las respuestas de prueba: una hora antes del partido.
+export const INSTANTE = "2030-05-11T18:00:00Z";
 
 export function eventoDetalle(): EventoDetalleServidor {
   return {
@@ -64,6 +69,7 @@ export function eventoDetalle(): EventoDetalleServidor {
     mercadoPrincipal: mercado(),
     grupos: [{ clave: "goles", nombre: "Goles", numeroMercados: 2 }],
     marca: "7",
+    instante: INSTANTE,
   };
 }
 

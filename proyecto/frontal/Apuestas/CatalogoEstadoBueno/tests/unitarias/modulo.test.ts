@@ -12,7 +12,10 @@ const esperar = () => new Promise((resolver) => setTimeout(resolver));
 
 const servicio = {
   listarEventos: () =>
-    Promise.resolve({ eventos: [{ id: "e1" }] } as unknown as PaginaEventos),
+    Promise.resolve({
+      eventos: [{ id: "e1" }],
+      instante: new Date(),
+    } as unknown as PaginaEventos),
 } as unknown as ServicioEventos;
 
 describe("el slice, inyectado en un store", () => {

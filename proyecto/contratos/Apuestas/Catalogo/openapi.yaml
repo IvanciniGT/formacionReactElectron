@@ -8,8 +8,14 @@ info:
     y las cuotas vigentes. **Solo lectura.** Dar de alta eventos, cambiar cuotas o
     suspender mercados es de otro actor, el operador, y va en otro contrato.
 
-    El jugador solo ve lo que se puede apostar o está a punto de poderse: eventos
-    programados, en juego o interrumpidos, y mercados abiertos o suspendidos.
+    El jugador ve los eventos en cualquier estado: los que se pueden apostar (programados,
+    en juego o interrumpidos) y los que ya no (finalizados, aplazados o cancelados), para
+    saber qué ha pasado con ellos. Lo mismo con los mercados: también los cerrados y los
+    anulados, y en cada selección su resultado en cuanto se sabe (quién ganó).
+
+    **Cada respuesta trae su `instante`**: la hora del servidor cuando la generó. Con ella
+    el frontal sabe cuánto va su reloj por delante o por detrás del servidor, y cuenta el
+    tiempo (lo que falta para que empiece un evento) con la hora buena.
 
     **Las cuotas cambian constantemente.** Cada respuesta trae las de ese momento y una
     `marca`. Para mantenerlas al día, el frontal se suscribe al evento por WebSocket
@@ -70,10 +76,14 @@ paths:
     get:
       tags: [Catálogo]
       operationId: listarEventos
-      summary: Los eventos visibles, con su mercado principal.
+      summary: Los eventos, con su mercado principal.
       description: |
         Ordenados por fecha y hora de comienzo. Cada evento trae su mercado principal
         (en un partido, el 1X2) con sus cuotas, que es lo que se enseña en un listado.
+
+        Vienen en todos sus estados, salvo que se filtre por uno. Sin `desde` ni `hasta`,
+        los que empiezan entre 30 días antes y 30 días después del `instante` de la
+        respuesta: el último mes y el próximo.
       parameters:
         - name: tipo
           in: query
@@ -87,13 +97,13 @@ paths:
             $ref: "#/components/schemas/EstadoEvento"
         - name: desde
           in: query
-          description: Solo los que empiezan a partir de este momento.
+          description: Solo los que empiezan a partir de este momento. Por defecto, 30 días antes del `instante`.
           schema:
             type: string
             format: date-time
         - name: hasta
           in: query
-          description: Solo los que empiezan antes de este momento.
+          description: Solo los que empiezan antes de este momento. Por defecto, 30 días después del `instante`.
           schema:
             type: string
             format: date-time
@@ -111,6 +121,7 @@ paths:
                   summary: La primera página, de un solo evento, de 3 que hay
                   value:
                     marca: '48213'
+                    instante: '2026-11-08T19:12:03Z'
                     pagina: 1
                     tamano: 1
                     total: 3
@@ -134,16 +145,19 @@ paths:
                               cuota: 2.10
                               cuotaInicial: 2.25
                               tendencia: baja
+                              resultado: null
                             - id: 9b1e4c7a-2f3d-4a8e-b5c6-0d9f8e7a6b52
                               descripcion: Empate
                               cuota: 3.40
                               cuotaInicial: 3.40
                               tendencia: igual
+                              resultado: null
                             - id: 9b1e4c7a-2f3d-4a8e-b5c6-0d9f8e7a6b53
                               descripcion: Gana el Barcelona
                               cuota: 3.20
                               cuotaInicial: 3.00
                               tendencia: sube
+                              resultado: null
         "400":
           $ref: "#/components/responses/PeticionIncorrecta"
 
@@ -188,17 +202,21 @@ paths:
                           cuota: 2.10
                           cuotaInicial: 2.25
                           tendencia: baja
+                          resultado: null
                         - id: 9b1e4c7a-2f3d-4a8e-b5c6-0d9f8e7a6b52
                           descripcion: Empate
                           cuota: 3.40
                           cuotaInicial: 3.40
                           tendencia: igual
+                          resultado: null
                         - id: 9b1e4c7a-2f3d-4a8e-b5c6-0d9f8e7a6b53
                           descripcion: Gana el Barcelona
                           cuota: 3.20
                           cuotaInicial: 3.00
                           tendencia: sube
+                          resultado: null
                     marca: '48213'
+                    instante: '2026-11-08T19:12:03Z'
                     grupos:
                       - clave: principales
                         nombre: Principales
@@ -224,7 +242,7 @@ paths:
             $ref: "#/components/schemas/ClaveGrupo"
       responses:
         "200":
-          description: Los mercados visibles de ese grupo, en el orden en que se enseñan.
+          description: Los mercados de ese grupo, en el orden en que se enseñan.
           content:
             application/json:
               schema:
@@ -234,6 +252,7 @@ paths:
                   summary: 'El grupo «goles»: un mercado, suspendido'
                   value:
                     marca: '48215'
+                    instante: '2026-11-08T19:12:41Z'
                     mercados:
                       - id: 5c9e2a7b-1d3f-4e8a-b6c4-9f0d2e8a1b32
                         tipo: masMenos
@@ -246,11 +265,13 @@ paths:
                             cuota: 1.80
                             cuotaInicial: 1.85
                             tendencia: baja
+                            resultado: null
                           - id: 9b1e4c7a-2f3d-4a8e-b5c6-0d9f8e7a6b62
                             descripcion: Menos de 2,5
                             cuota: 2.05
                             cuotaInicial: 1.95
                             tendencia: sube
+                            resultado: null
         "400":
           $ref: "#/components/responses/PeticionIncorrecta"
         "404":
@@ -277,7 +298,7 @@ paths:
         - $ref: "#/components/parameters/EventoId"
         - name: mercados
           in: query
-          description: Solo estos mercados (los que el jugador tiene en pantalla). Sin él, todos los visibles.
+          description: Solo estos mercados (los que el jugador tiene en pantalla). Sin él, todos los del evento.
           style: form
           explode: false
           schema:
@@ -302,6 +323,7 @@ paths:
                   summary: 'Desde la marca 48213: una cuota ha bajado y un mercado se ha suspendido'
                   value:
                     marca: '48216'
+                    instante: '2026-11-08T19:13:02Z'
                     cuotas:
                       - seleccionId: 9b1e4c7a-2f3d-4a8e-b5c6-0d9f8e7a6b51
                         mercadoId: 5c9e2a7b-1d3f-4e8a-b6c4-9f0d2e8a1b31
@@ -311,13 +333,19 @@ paths:
                       - mercadoId: 5c9e2a7b-1d3f-4e8a-b6c4-9f0d2e8a1b32
                         estado: suspendido
                 mercadoCerrado:
-                  summary: 'Un mercado se ha cerrado: estado null, hay que quitarlo de la pantalla'
+                  summary: 'Un mercado se ha cerrado, y ya se sabe qué selección ha ganado'
                   value:
                     marca: '48220'
+                    instante: '2026-11-08T21:01:10Z'
                     cuotas: []
                     mercados:
                       - mercadoId: 5c9e2a7b-1d3f-4e8a-b6c4-9f0d2e8a1b32
-                        estado: null
+                        estado: cerrado
+                        resultados:
+                          - seleccionId: 9b1e4c7a-2f3d-4a8e-b5c6-0d9f8e7a6b61
+                            resultado: ganadora
+                          - seleccionId: 9b1e4c7a-2f3d-4a8e-b5c6-0d9f8e7a6b62
+                            resultado: perdedora
         "400":
           $ref: "#/components/responses/PeticionIncorrecta"
         "404":
@@ -388,7 +416,7 @@ components:
             $ref: "#/components/schemas/Problema"
           examples:
             noEncontrado:
-              summary: Un evento que no existe o ya no se ve
+              summary: Un evento que no existe
               value:
                 type: urn:apuestas-deportivas:problema:EventoNoEncontrado
                 codigo: EventoNoEncontrado
@@ -426,18 +454,27 @@ components:
       description: Hacia dónde se movió la cuota en su último cambio.
       enum: [sube, baja, igual]
 
-    # Solo los estados que puede ver un jugador. Aplazado, cancelado o finalizado no se
-    # enseñan en el catálogo.
+    # Programado, en juego e interrumpido se pueden apostar; finalizado, aplazado y
+    # cancelado ya no, pero se enseñan para que el jugador sepa qué ha pasado. Aplazado no es
+    # definitivo: puede volver a programado, con fecha nueva.
     EstadoEvento:
       type: string
-      enum: [programado, enJuego, interrumpido]
+      enum: [programado, enJuego, interrumpido, finalizado, aplazado, cancelado]
       x-invariante: Estado<EstadoEvento> (Comun.Invariantes)
 
-    # Un mercado suspendido se ve, pero no se puede apostar en él.
+    # Solo en uno abierto se puede apostar. Suspendido es pasajero (vuelve a abierto); cerrado
+    # y anulado son definitivos, y se siguen enseñando para que el jugador vea qué pasó: el
+    # cerrado, con el resultado de cada selección en cuanto se sabe; el anulado, con todas
+    # anuladas (se devuelve lo apostado).
     EstadoMercado:
       type: string
-      enum: [abierto, suspendido]
+      enum: [abierto, suspendido, cerrado, anulado]
       x-invariante: Estado<EstadoMercado> (Comun.Invariantes)
+
+    # Null mientras no se sabe. Anulada: no cuenta, se devuelve lo apostado a ella.
+    ResultadoSeleccion:
+      type: string
+      enum: [ganadora, perdedora, anulada]
 
     ClaveGrupo:
       type: string
@@ -449,6 +486,13 @@ components:
     # Una para todo el catálogo, que solo avanza: así vale igual para una página de
     # eventos que para un evento solo, y una suscripción puede empezar justo donde acabó
     # la respuesta REST, sin perder ningún cambio entre una cosa y otra.
+    # La hora del servidor, no la del frontal: con ella el frontal calcula cuánto se desvía
+    # su reloj, en el momento de recibirla (un dato guardado un rato ya no vale para eso).
+    Instante:
+      type: string
+      format: date-time
+      description: La hora del servidor cuando generó la respuesta o el mensaje, en UTC.
+
     Marca:
       type: string
       description: Opaca. El frontal la guarda y la devuelve tal cual; no tiene que entenderla.
@@ -470,7 +514,7 @@ components:
 
     Seleccion:
       type: object
-      required: [id, descripcion, cuota, cuotaInicial, tendencia]
+      required: [id, descripcion, cuota, cuotaInicial, tendencia, resultado]
       properties:
         id:
           $ref: "#/components/schemas/Id"
@@ -488,6 +532,11 @@ components:
           description: La de apertura del mercado. No cambia nunca.
         tendencia:
           $ref: "#/components/schemas/Tendencia"
+        resultado:
+          description: Null hasta que el mercado se cierra (o se anula) y se sabe.
+          oneOf:
+            - $ref: "#/components/schemas/ResultadoSeleccion"
+            - type: "null"
 
     Mercado:
       type: object
@@ -552,6 +601,13 @@ components:
           $ref: "#/components/schemas/TipoEvento"
         estado:
           $ref: "#/components/schemas/EstadoEvento"
+        nuevaFechaHora:
+          type: string
+          format: date-time
+          description: |
+            Solo en un evento aplazado, y solo si ya se sabe: cuándo se jugará, en UTC.
+            `fechaHora` sigue siendo la original.
+          x-invariante: FechaHora (Comun.Invariantes)
         mercadoPrincipal:
           description: El mercado que se enseña en un listado (en un partido, el 1X2). Puede no haberlo todavía.
           oneOf:
@@ -563,7 +619,7 @@ components:
       allOf:
         - $ref: "#/components/schemas/EventoResumen"
         - type: object
-          required: [grupos, marca]
+          required: [grupos, marca, instante]
           properties:
             grupos:
               type: array
@@ -572,11 +628,15 @@ components:
             marca:
               $ref: "#/components/schemas/Marca"
               description: Para suscribirse a los cambios desde justo este momento.
+            instante:
+              $ref: "#/components/schemas/Instante"
 
     MercadosDeGrupo:
       type: object
-      required: [marca, mercados]
+      required: [marca, instante, mercados]
       properties:
+        instante:
+          $ref: "#/components/schemas/Instante"
         marca:
           $ref: "#/components/schemas/Marca"
           description: Para suscribirse a los cambios desde justo este momento.
@@ -587,8 +647,10 @@ components:
 
     PaginaEventos:
       type: object
-      required: [elementos, pagina, tamano, total, marca]
+      required: [elementos, pagina, tamano, total, marca, instante]
       properties:
+        instante:
+          $ref: "#/components/schemas/Instante"
         marca:
           $ref: "#/components/schemas/Marca"
           description: Para suscribirse a los cambios de estos eventos desde justo este momento.
@@ -627,15 +689,33 @@ components:
         mercadoId:
           $ref: "#/components/schemas/Id"
         estado:
-          description: El estado nuevo. Si es null, el mercado ya no es visible (se ha cerrado o anulado) y hay que quitarlo de la pantalla.
-          oneOf:
-            - $ref: "#/components/schemas/EstadoMercado"
-            - type: "null"
+          $ref: "#/components/schemas/EstadoMercado"
+          description: El estado nuevo (o el mismo, si lo que cambia son los resultados).
+        resultados:
+          description: |
+            Los resultados que ya se saben de las selecciones del mercado: todos, no solo los
+            nuevos, como el estado, que también es el actual. Así da igual cuántas veces
+            llegue un cambio. Pueden llegar con el cierre o más tarde, en otro cambio con el
+            mismo estado. Sin ninguno todavía, vacío o ausente.
+          type: array
+          items:
+            $ref: "#/components/schemas/CambioDeResultado"
+
+    CambioDeResultado:
+      type: object
+      required: [seleccionId, resultado]
+      properties:
+        seleccionId:
+          $ref: "#/components/schemas/Id"
+        resultado:
+          $ref: "#/components/schemas/ResultadoSeleccion"
 
     CambiosDeCuotas:
       type: object
-      required: [marca, cuotas, mercados]
+      required: [marca, instante, cuotas, mercados]
       properties:
+        instante:
+          $ref: "#/components/schemas/Instante"
         marca:
           $ref: "#/components/schemas/Marca"
         cuotas:
@@ -658,7 +738,7 @@ components:
         | Código | Cuándo | REST | Hub |
         |---|---|---|---|
         | `ParametroNoValido` | Un parámetro no cumple el contrato. Reintentar lo mismo no sirve | `400`, con `parametro` | Al suscribirse |
-        | `EventoNoEncontrado` | El evento no existe o ya no se ve | `404`, con `eventoId` | Al suscribirse |
+        | `EventoNoEncontrado` | El evento no existe | `404`, con `eventoId` | Al suscribirse |
         | `MarcaCaducada` | La marca es tan antigua que ya no se pueden calcular los cambios | `410` | No: el hub manda `Recargar` |
         | `DemasiadasSuscripciones` | La conexión ya sigue 50 eventos | No | Al suscribirse |
 

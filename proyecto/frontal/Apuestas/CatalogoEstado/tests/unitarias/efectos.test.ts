@@ -12,7 +12,7 @@ import {
   grupoAbierto,
 } from "../../src/evento/evento.js";
 import { crearStore } from "../../src/store.js";
-import { detalle, mercado } from "./datos.js";
+import { INSTANTE, detalle, mercado } from "./datos.js";
 
 // Que terminen los efectos que estén en marcha.
 const esperar = () => new Promise((resolver) => setTimeout(resolver));
@@ -67,7 +67,13 @@ describe("efectos", () => {
     expect(llamadas.cambios).to.deep.equal(["e1@10"]);
     expect(store.getState().evento.enVivo).to.equal(true);
 
-    cambios.next({ tipo: "estado", marca: "11", estado: "enJuego" });
+    cambios.next({
+      tipo: "estado",
+      marca: "11",
+      instante: INSTANTE,
+      estado: "enJuego",
+      nuevoComienzo: null,
+    });
     expect(store.getState().evento.detalle?.estado).to.equal("enJuego");
   });
 

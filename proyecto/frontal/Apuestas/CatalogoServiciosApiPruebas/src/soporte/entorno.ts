@@ -17,20 +17,38 @@ export interface EntornoDePruebas {
   // Provocar cambios. Por nombre, no por id: la prueba no sabe cómo identifica las cosas
   // el backend. Los nombres son únicos dentro de cada evento en los datos del TCK.
   cambiarCuota(evento: string, seleccion: string, cuota: number): Promise<void>;
+  // Anularlo deja todas sus selecciones anuladas, como dice el contrato.
   cambiarEstadoMercado(
     evento: string,
     mercado: string,
-    estado: "abierto" | "suspendido" | "cerrado",
+    estado: EstadoMercadoDePrueba,
   ): Promise<void>;
+  // Lo cierra, si no lo estaba, y da su resultado: ganan esas selecciones, pierden las demás.
+  resolverMercado(
+    evento: string,
+    mercado: string,
+    ganadoras: readonly string[],
+  ): Promise<void>;
+  // nuevaFechaHora: solo con «aplazado», cuándo se jugará.
   cambiarEstadoEvento(
     evento: string,
     estado: EstadoEventoDePrueba,
+    nuevaFechaHora?: Date,
   ): Promise<void>;
+
+  // Para la hora del backend en ese instante: la que dan los «instante» y la que centra el
+  // listado por defecto. Los datos de prueba son de fechas concretas (HORA_DATOS_DE_PRUEBA).
+  fijarHora(instante: Date): Promise<void>;
 
   // Resuelve cuando el backend ya tiene registrada la suscripción a ese evento. Sin esto,
   // un cambio provocado justo después de suscribirse podría escaparse.
   suscripcionRegistrada(evento: string): Promise<void>;
 }
+
+export type EstadoMercadoDePrueba =
+  "abierto" | "suspendido" | "cerrado" | "anulado";
+
+export type ResultadoDePrueba = "ganadora" | "perdedora" | "anulada";
 
 export type EstadoEventoDePrueba =
   | "programado"
@@ -56,12 +74,14 @@ export interface DatosDePrueba {
       readonly tipo: string;
       readonly grupo: string;
       readonly descripcion: string;
-      readonly estado: "abierto" | "suspendido" | "cerrado";
+      readonly estado: EstadoMercadoDePrueba;
       readonly principal?: boolean;
       readonly selecciones: readonly {
         readonly id: string;
         readonly descripcion: string;
         readonly cuota: number;
+        // Solo en un mercado cerrado o anulado del que ya se sabe.
+        readonly resultado?: ResultadoDePrueba;
       }[];
     }[];
   }[];

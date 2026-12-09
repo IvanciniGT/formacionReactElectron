@@ -5,11 +5,19 @@
 import { createAction } from "@reduxjs/toolkit";
 import type {
   CambioEnEvento,
-  Evento,
   EventoDetalle,
   FiltroEventos,
   Mercado,
+  PaginaEventos,
 } from "@apuestas-deportivas/catalogo-servicios-api";
+
+// Cuánto va el reloj del servidor por delante del navegador. En el prepare de las acciones
+// que traen datos del servidor, y no en el reducer: el reducer tiene que ser puro, y el
+// prepare se ejecuta al despachar, que es justo al recibir. Más tarde ya no valdría: el
+// «instante» es de cuando se mandó, no de ahora.
+function desfaseReloj(instante: Date): number {
+  return instante.getTime() - Date.now();
+}
 
 // Las del listado
 export const cambiarFiltro = createAction<FiltroEventos>(
@@ -18,8 +26,14 @@ export const cambiarFiltro = createAction<FiltroEventos>(
 export const solicitarListadoEventos = createAction(
   "catalogo/solicitarListadoEventos",
 );
-export const recibirListadoEventos = createAction<readonly Evento[]>(
+export const recibirListadoEventos = createAction(
   "catalogo/recibirListadoEventos",
+  (pagina: Pick<PaginaEventos, "eventos" | "instante">) => ({
+    payload: {
+      eventos: pagina.eventos,
+      desfaseRelojMs: desfaseReloj(pagina.instante),
+    },
+  }),
 );
 export const recibirErrorListadoEventos = createAction<string>(
   "catalogo/recibirErrorListadoEventos",
@@ -31,8 +45,11 @@ export type CambioAplicable = Exclude<CambioEnEvento, { tipo: "recargar" }>;
 
 // Las del evento abierto
 export const solicitarEvento = createAction<string>("evento/solicitarEvento");
-export const recibirEvento = createAction<EventoDetalle>(
+export const recibirEvento = createAction(
   "evento/recibirEvento",
+  (detalle: EventoDetalle) => ({
+    payload: { detalle, desfaseRelojMs: desfaseReloj(detalle.instante) },
+  }),
 );
 export const recibirErrorEvento = createAction<string>(
   "evento/recibirErrorEvento",
@@ -48,14 +65,17 @@ export const recibirErrorMercados = createAction<string>(
   "evento/recibirErrorMercados",
 );
 
-// Las del tiempo real. terminarEnVivo sin motivo: terminó porque tocaba (el evento dejó de
-// verse, o se recarga).
+// Las del tiempo real. terminarEnVivo sin motivo: terminó porque tocaba (el evento ya no
+// va a cambiar, o se recarga).
 export const iniciarEnVivo = createAction("evento/iniciarEnVivo");
 export const terminarEnVivo = createAction<string | undefined>(
   "evento/terminarEnVivo",
 );
-export const recibirCambio = createAction<CambioAplicable>(
+export const recibirCambio = createAction(
   "evento/recibirCambio",
+  (cambio: CambioAplicable) => ({
+    payload: { cambio, desfaseRelojMs: desfaseReloj(cambio.instante) },
+  }),
 );
 
 // Todas las acciones del slice juntas, para consultarlas o tiparlas: AccionCatalogo es

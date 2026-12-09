@@ -13,7 +13,13 @@ import {
 } from "../../src/acciones.js";
 import { seleccionarCatalogo } from "../../src/selectores.js";
 import { crearStore } from "../store-de-prueba.js";
-import { detalle, mercado } from "./datos.js";
+import {
+  adelantado,
+  detalle,
+  DIEZ_MINUTOS,
+  MARGEN_MS,
+  mercado,
+} from "./datos.js";
 
 // Que terminen los efectos que estén en marcha.
 const esperar = () => new Promise((resolver) => setTimeout(resolver));
@@ -26,6 +32,7 @@ function servicioFalso() {
     listarEventos: (filtro?: { tipo?: string }) =>
       Promise.resolve({
         eventos: [{ id: filtro?.tipo ?? "todos" }],
+        instante: adelantado(),
       } as unknown as PaginaEventos),
     obtenerEvento: (id: string) => {
       llamadas.obtenerEvento++;
@@ -51,6 +58,10 @@ describe("efectos", () => {
     expect(
       seleccionarCatalogo(store.getState()).listado.eventos.map((e) => e.id),
     ).to.deep.equal(["todos"]);
+    // Con el desfase del reloj del servidor, calculado al recibir.
+    expect(
+      seleccionarCatalogo(store.getState()).listado.desfaseRelojMs,
+    ).to.be.within(DIEZ_MINUTOS - MARGEN_MS, DIEZ_MINUTOS);
 
     store.dispatch(cambiarFiltro({ tipo: "futbol" }));
     await esperar();
@@ -68,7 +79,13 @@ describe("efectos", () => {
     expect(llamadas.cambios).to.deep.equal(["e1@10"]);
     expect(seleccionarCatalogo(store.getState()).evento.enVivo).to.equal(true);
 
-    cambios.next({ tipo: "estado", marca: "11", estado: "enJuego" });
+    cambios.next({
+      tipo: "estado",
+      marca: "11",
+      instante: new Date(),
+      estado: "enJuego",
+      nuevoComienzo: null,
+    });
     expect(
       seleccionarCatalogo(store.getState()).evento.detalle?.estado,
     ).to.equal("enJuego");
@@ -230,7 +247,10 @@ describe("efectos", () => {
       listarEventos: (filtro?: { tipo?: string }) =>
         new Promise((resolver) => {
           soltar.push(() => {
-            resolver({ eventos: [{ id: filtro?.tipo ?? "todos" }] });
+            resolver({
+              eventos: [{ id: filtro?.tipo ?? "todos" }],
+              instante: new Date(),
+            });
           });
         }),
       listarMercados: (_id: string, grupo: string) =>

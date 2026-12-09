@@ -4,4 +4,12 @@ export const RUTAS = [
   { ruta: "/listado-eventos-item", titulo: "ListadoEventosItem" },
   { ruta: "/listado-eventos", titulo: "ListadoEventos" },
   { ruta: "/listado-eventos-conectado", titulo: "ListadoEventosConectado" },
+  { ruta: "/pildora-estado-evento", titulo: "PildoraEstadoEvento" },
+  {
+    ruta: "/pildora-estado-evento-conectada",
+    titulo: "PildoraEstadoEventoConectada",
+  },
+  { ruta: "/boton-seleccion", titulo: "BotonSeleccion" },
+  { ruta: "/tarjeta-mercado", titulo: "TarjetaMercado" },
+  { ruta: "/tarjeta-mercado-conectada", titulo: "TarjetaMercadoConectada" },
 ] as const;

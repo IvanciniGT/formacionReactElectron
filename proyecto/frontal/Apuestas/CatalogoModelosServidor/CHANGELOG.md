@@ -17,7 +17,12 @@ contrato que cambie un esquema es una versión nueva de este paquete.
 - `LIMITES_SERVIDOR`: los límites de cada campo según el contrato, por esquema.
 - `ESQUEMAS_SERVIDOR` (`./esquemas`): los esquemas combinados, para inicializar los modelos del frontal.
 
+- `InstanteServidor`: la hora del servidor que traen las respuestas y los mensajes del hub (contrato: `instante`).
+- `ResultadoSeleccionServidor` y `CambioDeResultadoServidor`: el resultado de cada selección (contrato: `resultado`, `resultados`).
+
 ### Changed
+- **BREAKING** `EstadoMercadoServidor` incluye `cerrado` y `anulado`, y `CambioDeMercadoServidor.estado` ya no admite `null` (contrato).
+- **BREAKING** Sin `EstadoEventoNotificadoServidor`: el contrato lo une con `EstadoEvento`, que ya tiene los seis estados.
 - Mocha, la cobertura y SonarQube vienen de `configuracion-frontal`: `config/mocharc.cjs`, `config/c8rc.json` solo con lo que se cubre, y sin `sonar-project.properties`.
 - Instalación desde la raíz del proyecto (npm workspaces). ESLint, Prettier y las opciones base de TypeScript vienen de `@apuestas-deportivas/configuracion-frontal`; las dependencias propias, por versión y no por `file:`.
 

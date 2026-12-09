@@ -4,7 +4,6 @@
 import type {
   Evento,
   EventoDetalle,
-  EstadoEventoFinal,
   FiltroEventos,
   Mercado,
 } from "@apuestas-deportivas/catalogo-servicios-api";
@@ -16,6 +15,9 @@ export type EstadoCarga = "inactivo" | "cargando" | "listo" | "error";
 export interface EstadoListado {
   filtro: FiltroEventos;
   eventos: Evento[];
+  // Cuánto iba el reloj del servidor por delante del navegador al recibir los eventos: con
+  // él, quien cuente el tiempo hasta que empiecen lo hace con la hora del servidor.
+  desfaseRelojMs: number;
   carga: EstadoCarga;
   error?: string;
 }
@@ -23,6 +25,7 @@ export interface EstadoListado {
 export const inicialListado: EstadoListado = {
   filtro: {},
   eventos: [],
+  desfaseRelojMs: 0,
   carga: "inactivo",
 };
 
@@ -31,11 +34,10 @@ export const inicialListado: EstadoListado = {
 export interface EstadoEvento {
   id?: string;
   detalle?: EventoDetalle;
+  // Como el del listado, pero del último dato del evento (la carga o el último cambio).
+  desfaseRelojMs: number;
   carga: EstadoCarga;
   error?: string;
-  // Si ha terminado mientras se veía (finalizado, aplazado, cancelado): llega en tiempo real
-  // y el evento deja de verse.
-  final?: EstadoEventoFinal;
 
   // El grupo abierto (su clave) y sus mercados, con sus selecciones.
   grupo?: string;
@@ -49,6 +51,7 @@ export interface EstadoEvento {
 }
 
 export const inicialEvento: EstadoEvento = {
+  desfaseRelojMs: 0,
   carga: "inactivo",
   mercados: [],
   cargaMercados: "inactivo",

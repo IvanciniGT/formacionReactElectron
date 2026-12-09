@@ -1,0 +1,164 @@
+- generic [ref=e3]:
+  - navigation [ref=e4]:
+    - heading "Componentes" [level=1] [ref=e5]
+    - link "Inicio" [ref=e6] [cursor=pointer]:
+      - /url: /
+    - link "ListadoEventosItem" [ref=e7] [cursor=pointer]:
+      - /url: /listado-eventos-item
+    - link "ListadoEventos" [ref=e8] [cursor=pointer]:
+      - /url: /listado-eventos
+    - link "ListadoEventosConectado" [ref=e9] [cursor=pointer]:
+      - /url: /listado-eventos-conectado
+    - link "PildoraEstadoEvento" [ref=e10] [cursor=pointer]:
+      - /url: /pildora-estado-evento
+    - link "PildoraEstadoEventoConectada" [ref=e11] [cursor=pointer]:
+      - /url: /pildora-estado-evento-conectada
+    - link "BotonSeleccion" [ref=e12] [cursor=pointer]:
+      - /url: /boton-seleccion
+    - link "TarjetaMercado" [ref=e13] [cursor=pointer]:
+      - /url: /tarjeta-mercado
+    - link "TarjetaMercadoConectada" [ref=e14] [cursor=pointer]:
+      - /url: /tarjeta-mercado-conectada
+  - main [ref=e15]:
+    - heading "BotonSeleccion" [level=2] [ref=e16]
+    - paragraph [ref=e17]: "Una selección de un mercado: su cuota y hacia dónde se movió, si se puede elegir, si está en el boleto y cómo acabó. Un estado por cada aspecto distinto; «Tu apuesta» va aparte y se combina con cualquiera."
+    - heading "Todos los casos" [level=3] [ref=e18]
+    - table [ref=e19]:
+      - rowgroup [ref=e20]:
+        - row [ref=e21]:
+          - rowheader "LIBRE" [ref=e22]
+          - cell [ref=e23]:
+            - button "Sí 2,50" [ref=e24] [cursor=pointer]:
+              - generic [ref=e25]: Sí
+              - generic [ref=e26]: 2,50
+          - 'cell "Mercado abierto: se puede elegir" [ref=e27]'
+        - row [ref=e28]:
+          - rowheader "LIBRE (sube)" [ref=e29]
+          - cell [ref=e30]:
+            - button "Sí 2,75 ▲" [ref=e31] [cursor=pointer]:
+              - generic [ref=e32]: Sí
+              - generic [ref=e33]: 2,75 ▲
+          - cell "La cuota ha subido en su último cambio" [ref=e34]
+        - row [ref=e35]:
+          - rowheader "LIBRE (baja)" [ref=e36]
+          - cell [ref=e37]:
+            - button "Sí 2,20 ▼" [ref=e38] [cursor=pointer]:
+              - generic [ref=e39]: Sí
+              - generic [ref=e40]: 2,20 ▼
+          - cell "La cuota ha bajado en su último cambio" [ref=e41]
+        - row [ref=e42]:
+          - rowheader "ELEGIDA" [ref=e43]
+          - cell [ref=e44]:
+            - button "Sí 2,50" [pressed] [ref=e45] [cursor=pointer]:
+              - generic [ref=e46]: Sí
+              - generic [ref=e47]: 2,50
+          - cell "Está en el boleto; pulsar la quita" [ref=e48]
+        - row [ref=e49]:
+          - rowheader "BLOQUEADA" [ref=e50]
+          - cell [ref=e51]:
+            - button "Sí 2,50" [disabled] [ref=e52]:
+              - generic [ref=e53]: Sí
+              - generic [ref=e54]: 2,50
+          - cell "Elegirla completaría todas las del mercado" [ref=e55]
+        - row [ref=e56]:
+          - rowheader "SUSPENDIDA" [ref=e57]
+          - cell [ref=e58]:
+            - button "Sí 2,50 Suspendida" [disabled] [ref=e59]:
+              - generic [ref=e60]: Sí
+              - generic [ref=e61]: 2,50
+              - generic [ref=e62]: Suspendida
+          - 'cell "Mercado suspendido: ahora no se apuesta" [ref=e63]'
+        - row [ref=e64]:
+          - rowheader "SUSPENDIDA_ELEGIDA" [ref=e65]
+          - cell [ref=e66]:
+            - button "Sí 2,50 Suspendida" [pressed] [ref=e67] [cursor=pointer]:
+              - generic [ref=e68]: Sí
+              - generic [ref=e69]: 2,50
+              - generic [ref=e70]: Suspendida
+          - 'cell "Suspendido, y estaba en el boleto: se puede quitar" [ref=e71]'
+        - row [ref=e72]:
+          - rowheader "PENDIENTE" [ref=e73]
+          - cell [ref=e74]:
+            - button "Sí 2,50 Pendiente" [disabled] [ref=e75]:
+              - generic [ref=e76]: Sí
+              - generic [ref=e77]: 2,50
+              - generic [ref=e78]: Pendiente
+          - 'cell "Mercado cerrado: falta el resultado" [ref=e79]'
+        - row [ref=e80]:
+          - rowheader "GANADORA" [ref=e81]
+          - cell [ref=e82]:
+            - button "Sí 2,50 Ganadora" [disabled] [ref=e83]:
+              - generic [ref=e84]: Sí
+              - generic [ref=e85]: 2,50
+              - generic [ref=e86]: Ganadora
+          - cell "Ha ganado" [ref=e87]
+        - row [ref=e88]:
+          - rowheader "PERDEDORA" [ref=e89]
+          - cell [ref=e90]:
+            - button "Sí 2,50 Perdedora" [disabled] [ref=e91]:
+              - generic [ref=e92]: Sí
+              - generic [ref=e93]: 2,50
+              - generic [ref=e94]: Perdedora
+          - cell "Ha perdido" [ref=e95]
+        - row [ref=e96]:
+          - rowheader "ANULADA" [ref=e97]
+          - cell [ref=e98]:
+            - button "Sí 2,50 Anulada" [disabled] [ref=e99]:
+              - generic [ref=e100]: Sí
+              - generic [ref=e101]: 2,50
+              - generic [ref=e102]: Anulada
+          - 'cell "Mercado anulado: se devuelve lo apostado" [ref=e103]'
+        - row [ref=e104]:
+          - rowheader "ELEGIDA + Tu apuesta" [ref=e105]
+          - cell [ref=e106]:
+            - button "Sí 2,50 Tu apuesta" [pressed] [ref=e107] [cursor=pointer]:
+              - generic [ref=e108]: Sí
+              - generic [ref=e109]: 2,50
+              - generic [ref=e110]: Tu apuesta
+          - cell "Ya tiene dinero, y está otra vez en el boleto" [ref=e111]
+        - row [ref=e112]:
+          - rowheader "GANADORA + Tu apuesta" [ref=e113]
+          - cell [ref=e114]:
+            - button "Sí 2,50 Ganadora Tu apuesta" [disabled] [ref=e115]:
+              - generic [ref=e116]: Sí
+              - generic [ref=e117]: 2,50
+              - generic [ref=e118]: Ganadora
+              - generic [ref=e119]: Tu apuesta
+          - cell "Tu apuesta ha ganado" [ref=e120]
+        - row [ref=e121]:
+          - rowheader "PERDEDORA + Tu apuesta" [ref=e122]
+          - cell [ref=e123]:
+            - button "Sí 2,50 Perdedora Tu apuesta" [disabled] [ref=e124]:
+              - generic [ref=e125]: Sí
+              - generic [ref=e126]: 2,50
+              - generic [ref=e127]: Perdedora
+              - generic [ref=e128]: Tu apuesta
+          - cell "Tu apuesta ha perdido" [ref=e129]
+    - 'heading "Laboratorio: tú haces de catálogo y de boleto" [level=3] [ref=e130]'
+    - generic [ref=e131]:
+      - button "Sí 2,50" [ref=e133] [cursor=pointer]:
+        - generic [ref=e134]: Sí
+        - generic [ref=e135]: 2,50
+      - group "Estado del mercado" [ref=e136]:
+        - button "abierto" [pressed] [ref=e138]
+        - button "suspendido" [ref=e139]
+        - button "cerrado" [ref=e140]
+        - button "anulado" [ref=e141]
+      - group "Resultado de la selección" [ref=e142]:
+        - button "sin saber (null)" [pressed] [ref=e144]
+        - button "ganadora" [ref=e145]
+        - button "perdedora" [ref=e146]
+        - button "anulada" [ref=e147]
+      - group "Cuota" [ref=e148]:
+        - button "Sube" [ref=e150]
+        - button "Baja" [ref=e151]
+      - group "El jugador" [ref=e152]:
+        - button "elegida" [ref=e154]
+        - button "apostable" [pressed] [ref=e155]
+        - button "apostada" [ref=e156]
+      - button "Volver a montar (otra key)" [ref=e157]
+      - generic [ref=e158]:
+        - term [ref=e159]: props
+        - definition [ref=e160]: "{\"cuota\":2.5,\"tendencia\":\"igual\",\"resultado\":null,\"estadoMercado\":\"abierto\",\"elegida\":false,\"apostable\":true,\"apostada\":false}"
+        - term [ref=e161]: avisos
+        - definition [ref=e162]: —

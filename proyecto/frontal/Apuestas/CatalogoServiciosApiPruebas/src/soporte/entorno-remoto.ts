@@ -25,7 +25,15 @@ export class EntornoRemoto implements EntornoDePruebas {
     return this.noSePuede();
   }
 
+  resolverMercado(): Promise<void> {
+    return this.noSePuede();
+  }
+
   cambiarEstadoEvento(): Promise<void> {
+    return this.noSePuede();
+  }
+
+  fijarHora(): Promise<void> {
     return this.noSePuede();
   }
 

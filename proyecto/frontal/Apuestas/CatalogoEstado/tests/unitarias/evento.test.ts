@@ -7,8 +7,9 @@ import {
   grupoAbierto,
   mercadosCargados,
 } from "../../src/evento/evento.js";
+import type { EstadoEvento as EstadoEventoCambio } from "@apuestas-deportivas/catalogo-servicios-api";
 import type { EstadoEvento } from "../../src/estado.js";
-import { detalle, mercado } from "./datos.js";
+import { INSTANTE, detalle, mercado } from "./datos.js";
 
 // Un reducer es una función: estado y evento entran, estado nuevo sale. Sin store.
 const tras = (...acciones: Parameters<typeof evento.reducer>[1][]) =>
@@ -38,6 +39,7 @@ describe("evento", () => {
       cambioRecibido({
         tipo: "cuotas",
         marca: "11",
+        instante: INSTANTE,
         cuotas: [
           {
             mercadoId: "m1",
@@ -61,38 +63,67 @@ describe("evento", () => {
     expect(estado.detalle?.marca).to.equal("11");
   });
 
-  it("un mercado suspendido no admite apuestas; uno que ya no se ve, desaparece", () => {
+  it("un mercado suspendido no admite apuestas; uno cerrado se queda, con sus resultados", () => {
     const estado = tras(
       ...abierto,
       cambioRecibido({
         tipo: "cuotas",
         marca: "11",
+        instante: INSTANTE,
         cuotas: [],
         mercados: [
-          { mercadoId: "m2", estado: "suspendido" },
-          { mercadoId: "m1", estado: null },
+          { mercadoId: "m2", estado: "suspendido", resultados: [] },
+          {
+            mercadoId: "m1",
+            estado: "cerrado",
+            resultados: [{ seleccionId: "m1-1", resultado: "ganadora" }],
+          },
         ],
       }),
     );
     expect(
-      estado.mercados.map((m) => [m.id, m.seAdmitenApuestas]),
-    ).to.deep.equal([["m2", false]]);
-    expect(estado.detalle?.mercadoPrincipal).to.equal(null);
+      estado.mercados.map((m) => [m.id, m.estado, m.seAdmitenApuestas]),
+    ).to.deep.equal([
+      ["m1", "cerrado", false],
+      ["m2", "suspendido", false],
+    ]);
+    expect(
+      estado.detalle?.mercadoPrincipal?.selecciones.map((s) => s.resultado),
+    ).to.deep.equal(["ganadora", null]);
   });
 
-  it("el estado del evento: en juego está en directo; uno final se apunta aparte", () => {
-    const enJuego = tras(
-      ...abierto,
-      cambioRecibido({ tipo: "estado", marca: "11", estado: "enJuego" }),
-    );
-    expect(enJuego.detalle).to.include({ estado: "enJuego", enDirecto: true });
+  it("el estado del evento: en juego está en directo; los demás se quedan en el detalle", () => {
+    const cambio = (
+      estado: EstadoEventoCambio,
+      nuevoComienzo: Date | null = null,
+    ) =>
+      cambioRecibido({
+        tipo: "estado",
+        marca: "11",
+        instante: INSTANTE,
+        estado,
+        nuevoComienzo,
+      });
+    expect(tras(...abierto, cambio("enJuego")).detalle).to.include({
+      estado: "enJuego",
+      enDirecto: true,
+    });
 
-    const final = tras(
+    const finalizado = tras(
       ...abierto,
-      cambioRecibido({ tipo: "estado", marca: "12", estado: "finalizado" }),
+      cambio("enJuego"),
+      cambio("finalizado"),
     );
-    expect(final.final).to.equal("finalizado");
-    expect(final.detalle?.estado).to.equal("programado");
+    expect(finalizado.detalle).to.include({
+      estado: "finalizado",
+      enDirecto: false,
+    });
+
+    const nueva = new Date("2030-05-18T16:00:00Z");
+    const aplazado = tras(...abierto, cambio("aplazado", nueva));
+    expect(aplazado.detalle?.estado).to.equal("aplazado");
+    expect(aplazado.detalle?.nuevoComienzo).to.deep.equal(nueva);
+    expect(aplazado.detalle?.comienzo).to.deep.equal(detalle().comienzo);
   });
 
   it("al volver a pedir el mismo evento (recarga) se conserva el grupo; otro, no", () => {
@@ -102,7 +133,13 @@ describe("evento", () => {
 
   it("un cambio sin evento cargado no hace nada", () => {
     const estado = tras(
-      cambioRecibido({ tipo: "estado", marca: "1", estado: "enJuego" }),
+      cambioRecibido({
+        tipo: "estado",
+        marca: "1",
+        instante: INSTANTE,
+        estado: "enJuego",
+        nuevoComienzo: null,
+      }),
     );
     expect(estado.detalle).to.equal(undefined);
   });
@@ -116,6 +153,7 @@ describe("evento", () => {
       cambioRecibido({
         tipo: "cuotas",
         marca: "11",
+        instante: INSTANTE,
         cuotas: [
           { mercadoId: "m1", seleccionId: "m1-2", cuota: 4, tendencia: "sube" },
         ],

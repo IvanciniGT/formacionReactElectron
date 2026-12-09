@@ -112,9 +112,34 @@ export function registrarPasosTiempoReal({
   );
 
   Cuando(
+    "se cierra el mercado {string} y gana {string}",
+    async function (this: MundoCatalogo, mercado: string, ganadora: string) {
+      await this.entorno.resolverMercado(EVENTO, mercado, [ganadora]);
+    },
+  );
+
+  Cuando(
+    "se anula el mercado {string}",
+    async function (this: MundoCatalogo, mercado: string) {
+      await this.entorno.cambiarEstadoMercado(EVENTO, mercado, "anulado");
+    },
+  );
+
+  Cuando(
     "el evento pasa a {string}",
     async function (this: MundoCatalogo, estado: string) {
       await this.entorno.cambiarEstadoEvento(EVENTO, estado as "finalizado");
+    },
+  );
+
+  Cuando(
+    "el evento se aplaza al {string}",
+    async function (this: MundoCatalogo, fecha: string) {
+      await this.entorno.cambiarEstadoEvento(
+        EVENTO,
+        "aplazado",
+        new Date(fecha),
+      );
     },
   );
 
@@ -157,19 +182,37 @@ export function registrarPasosTiempoReal({
   );
 
   Entonces(
-    "veo que el mercado {string} está suspendido",
-    async function (this: MundoCatalogo, mercado: string) {
+    "veo que el mercado {string} está {word}",
+    async function (this: MundoCatalogo, mercado: string, estado: string) {
       const id = await idDeMercado(this, mercado);
       await esperarA(
         () =>
           this.recibidos.some(
             (c) =>
               c.tipo === "cuotas" &&
-              c.mercados.some(
-                (m) => m.mercadoId === id && m.estado === "suspendido",
+              c.mercados.some((m) => m.mercadoId === id && m.estado === estado),
+          ),
+        `que el mercado «${mercado}» pase a ${estado}`,
+      );
+    },
+  );
+
+  Entonces(
+    "veo que {string} ha acabado {word}",
+    async function (this: MundoCatalogo, seleccion: string, resultado: string) {
+      const id = await idDeSeleccion(this, seleccion);
+      await esperarA(
+        () =>
+          this.recibidos.some(
+            (c) =>
+              c.tipo === "cuotas" &&
+              c.mercados.some((m) =>
+                m.resultados.some(
+                  (r) => r.seleccionId === id && r.resultado === resultado,
+                ),
               ),
           ),
-        `que el mercado «${mercado}» se suspenda`,
+        `que «${seleccion}» acabe ${resultado}`,
       );
     },
   );
@@ -184,6 +227,44 @@ export function registrarPasosTiempoReal({
           ),
         `que el evento pase a ${estado}`,
       );
+    },
+  );
+
+  Entonces(
+    "veo que el evento se aplaza al {string}",
+    async function (this: MundoCatalogo, fecha: string) {
+      await esperarA(
+        () =>
+          this.recibidos.some(
+            (c) =>
+              c.tipo === "estado" &&
+              c.estado === "aplazado" &&
+              c.nuevoComienzo?.toISOString() === new Date(fecha).toISOString(),
+          ),
+        `que el evento se aplace al ${fecha}`,
+      );
+    },
+  );
+
+  Entonces(
+    "cada cambio dice que en el backend eran las {string}",
+    function (this: MundoCatalogo, instante: string) {
+      const instantes = this.recibidos.flatMap((c) =>
+        c.tipo === "recargar" ? [] : [c.instante.toISOString()],
+      );
+      expect(instantes).to.not.deep.equal([]);
+      expect(new Set(instantes)).to.deep.equal(
+        new Set([new Date(instante).toISOString()]),
+      );
+    },
+  );
+
+  Entonces(
+    "la suscripción sigue abierta",
+    async function (this: MundoCatalogo) {
+      // Como en «no recibo nada más»: un margen para que, si fuera a terminar, terminase.
+      await new Promise((resolver) => setTimeout(resolver, 300));
+      expect(this.terminada).to.equal(false);
     },
   );
 

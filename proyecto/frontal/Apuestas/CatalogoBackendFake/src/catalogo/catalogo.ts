@@ -1,12 +1,12 @@
 import type {
+  CambioDeMercadoServidor,
   CambiosDeCuotasServidor,
-  EstadoEventoServidor,
-  EstadoMercadoServidor,
   EventoDetalleServidor,
   EventoResumenServidor,
   MercadoServidor,
   MercadosDeGrupoServidor,
   PaginaEventosServidor,
+  ResultadoSeleccionServidor,
   TendenciaServidor,
   TipoEventoServidor,
 } from "@apuestas-deportivas/catalogo-modelos-servidor";
@@ -16,16 +16,15 @@ import type {
   EstadoMercadoDatos,
 } from "./datos.js";
 
-// Lo que el jugador puede ver, según el contrato.
-const EVENTOS_VISIBLES: readonly EstadoEventoDatos[] = [
+// El jugador ve los eventos en cualquier estado; pero las cuotas solo se mueven solas en
+// los que todavía se pueden apostar.
+const EVENTOS_APOSTABLES: readonly EstadoEventoDatos[] = [
   "programado",
   "enJuego",
   "interrumpido",
 ];
-const MERCADOS_VISIBLES: readonly EstadoMercadoDatos[] = [
-  "abierto",
-  "suspendido",
-];
+// Sin desde ni hasta, el listado va de 30 días antes a 30 días después (openapi.yaml).
+const VENTANA_POR_DEFECTO_MS = 30 * 24 * 60 * 60 * 1000;
 
 export interface FiltroEventos {
   readonly tipo?: string;
@@ -56,6 +55,7 @@ export type Cambio =
       readonly eventoId: string;
       readonly tipo: "evento";
       readonly estado: EstadoEventoDatos;
+      readonly nuevaFechaHora: string | undefined;
     };
 
 interface Seleccion {
@@ -64,6 +64,7 @@ interface Seleccion {
   cuota: number;
   readonly cuotaInicial: number;
   tendencia: TendenciaServidor;
+  resultado: ResultadoSeleccionServidor | null;
 }
 
 interface Mercado {
@@ -83,6 +84,8 @@ interface Evento {
   readonly tipo: TipoEventoServidor;
   readonly comienzo: string;
   estado: EstadoEventoDatos;
+  // Solo en un aplazado, si se sabe cuándo se jugará.
+  nuevaFechaHora: string | undefined;
   readonly mercados: Mercado[];
 }
 
@@ -118,6 +121,9 @@ export class Catalogo {
     // Cuántos cambios se guardan para poder responder «desde una marca». Una marca más
     // antigua obliga al frontal a recargar.
     private readonly cambiosRetenidos = 1000,
+    // La hora del servidor: la de cada «instante» y la que centra el listado por defecto.
+    // Las pruebas la fijan, porque sus datos son de fechas concretas.
+    private reloj: () => Date = () => new Date(),
   ) {
     this.nombresGrupos = datos.grupos;
     this.tipos = datos.tipos;
@@ -132,6 +138,7 @@ export class Catalogo {
         tipo,
         comienzo: e.comienzo,
         estado: e.estado,
+        nuevaFechaHora: undefined,
         mercados: [],
       };
       for (const m of e.mercados) {
@@ -149,6 +156,7 @@ export class Catalogo {
             cuota: s.cuota,
             cuotaInicial: s.cuota,
             tendencia: "igual",
+            resultado: s.resultado ?? null,
           })),
         };
         evento.mercados.push(mercado);
@@ -164,6 +172,14 @@ export class Catalogo {
     return String(this.ultimaMarca);
   }
 
+  get instante(): string {
+    return this.reloj().toISOString();
+  }
+
+  cambiarReloj(reloj: () => Date): void {
+    this.reloj = reloj;
+  }
+
   alCambiar(oyente: (cambio: Cambio) => void): () => void {
     this.oyentes.add(oyente);
     return () => this.oyentes.delete(oyente);
@@ -173,18 +189,20 @@ export class Catalogo {
 
   listarTipos(): TipoEventoServidor[] {
     const conEventos = new Set(
-      [...this.eventos.values()].filter(esVisible).map((e) => e.tipo.id),
+      [...this.eventos.values()].map((e) => e.tipo.id),
     );
     return this.tipos.filter((t) => conEventos.has(t.id));
   }
 
   listarEventos(filtro: FiltroEventos): PaginaEventosServidor {
+    const ahora = this.reloj().getTime();
+    const desde = filtro.desde ?? new Date(ahora - VENTANA_POR_DEFECTO_MS);
+    const hasta = filtro.hasta ?? new Date(ahora + VENTANA_POR_DEFECTO_MS);
     const todos = [...this.eventos.values()]
-      .filter(esVisible)
       .filter((e) => filtro.tipo === undefined || e.tipo.id === filtro.tipo)
       .filter((e) => filtro.estado === undefined || e.estado === filtro.estado)
-      .filter((e) => !filtro.desde || new Date(e.comienzo) >= filtro.desde)
-      .filter((e) => !filtro.hasta || new Date(e.comienzo) < filtro.hasta)
+      .filter((e) => new Date(e.comienzo) >= desde)
+      .filter((e) => new Date(e.comienzo) < hasta)
       .sort((a, b) => a.comienzo.localeCompare(b.comienzo));
     const inicio = (filtro.pagina - 1) * filtro.tamano;
     return {
@@ -195,13 +213,14 @@ export class Catalogo {
       tamano: filtro.tamano,
       total: todos.length,
       marca: this.marca,
+      instante: this.instante,
     };
   }
 
   obtenerEvento(eventoId: string): EventoDetalleServidor {
-    const evento = this.eventoVisible(eventoId);
+    const evento = this.buscarEvento(eventoId);
     const grupos = new Map<string, number>();
-    for (const m of mercadosVisibles(evento))
+    for (const m of evento.mercados)
       grupos.set(m.grupo, (grupos.get(m.grupo) ?? 0) + 1);
     return {
       ...this.resumen(evento),
@@ -211,16 +230,16 @@ export class Catalogo {
         numeroMercados,
       })),
       marca: this.marca,
+      instante: this.instante,
     };
   }
 
   listarMercados(eventoId: string, grupo: string): MercadosDeGrupoServidor {
-    const evento = this.eventoVisible(eventoId);
+    const evento = this.buscarEvento(eventoId);
     return {
       marca: this.marca,
-      mercados: mercadosVisibles(evento)
-        .filter((m) => m.grupo === grupo)
-        .map(aMercado),
+      instante: this.instante,
+      mercados: evento.mercados.filter((m) => m.grupo === grupo).map(aMercado),
     };
   }
 
@@ -231,7 +250,7 @@ export class Catalogo {
     desde: number,
     mercados?: ReadonlySet<string>,
   ): CambiosDeCuotasServidor | undefined {
-    const evento = this.eventoVisible(eventoId);
+    const evento = this.buscarEvento(eventoId);
     const primeraRetenida = this.registro[0]?.marca ?? this.ultimaMarca + 1;
     if (desde < primeraRetenida - 1) return undefined;
     const cuotas = new Set<string>();
@@ -246,13 +265,13 @@ export class Catalogo {
     return this.describirCambios(cuotas, deMercados);
   }
 
-  // El estado actual de todas las cuotas y los mercados visibles del evento (o de los
+  // El estado actual de todas las cuotas y los mercados del evento (o de los
   // pedidos), en el formato de los cambios. Es lo que devuelve /cuotas sin «desde».
   describirCambiosActuales(
     eventoId: string,
     mercados?: ReadonlySet<string>,
   ): CambiosDeCuotasServidor {
-    const pedidos = mercadosVisibles(this.eventoVisible(eventoId)).filter(
+    const pedidos = this.buscarEvento(eventoId).mercados.filter(
       (m) => !mercados || mercados.has(m.id),
     );
     return this.describirCambios(
@@ -267,6 +286,7 @@ export class Catalogo {
   ): CambiosDeCuotasServidor {
     return {
       marca: this.marca,
+      instante: this.instante,
       cuotas: [...seleccionIds].map((id) => {
         const { seleccion, mercado } = this.buscarSeleccion(id);
         return {
@@ -276,10 +296,9 @@ export class Catalogo {
           tendencia: seleccion.tendencia,
         };
       }),
-      mercados: [...mercadoIds].map((id) => {
-        const estado = this.buscarMercado(id).estado;
-        return { mercadoId: id, estado: estado === "cerrado" ? null : estado };
-      }),
+      mercados: [...mercadoIds].map((id) =>
+        describirMercado(this.buscarMercado(id)),
+      ),
     };
   }
 
@@ -305,21 +324,50 @@ export class Catalogo {
     });
   }
 
+  // Anularlo anula todas sus selecciones (contrato). Reabrirlo borra los resultados: en un
+  // mercado en el que se puede apostar no puede haber nada decidido. Cerrarlo no decide
+  // nada todavía: eso es resolverMercado.
   cambiarEstadoMercado(mercadoId: string, estado: EstadoMercadoDatos): void {
     const mercado = this.buscarMercado(mercadoId);
     mercado.estado = estado;
+    if (estado === "anulado")
+      for (const s of mercado.selecciones) s.resultado = "anulada";
+    if (estado === "abierto" || estado === "suspendido")
+      for (const s of mercado.selecciones) s.resultado = null;
     this.apuntar({ eventoId: mercado.eventoId, tipo: "mercado", mercadoId });
   }
 
-  cambiarEstadoEvento(eventoId: string, estado: EstadoEventoDatos): void {
-    const evento = this.eventos.get(eventoId);
-    if (!evento)
+  // Lo cierra, si no lo estaba, y da el resultado: ganan esas, pierden las demás.
+  resolverMercado(mercadoId: string, ganadoras: readonly string[]): void {
+    const mercado = this.buscarMercado(mercadoId);
+    const ids = new Set(mercado.selecciones.map((s) => s.id));
+    const ajena = ganadoras.find((id) => !ids.has(id));
+    if (ajena !== undefined)
       throw new CatalogoError(
-        "EventoNoEncontrado",
-        `no existe el evento ${eventoId}`,
+        "SeleccionNoEncontrada",
+        `la selección ${ajena} no es del mercado ${mercadoId}`,
       );
+    mercado.estado = "cerrado";
+    for (const s of mercado.selecciones)
+      s.resultado = ganadoras.includes(s.id) ? "ganadora" : "perdedora";
+    this.apuntar({ eventoId: mercado.eventoId, tipo: "mercado", mercadoId });
+  }
+
+  // La fecha nueva solo cuenta con «aplazado»; con cualquier otro estado se olvida.
+  cambiarEstadoEvento(
+    eventoId: string,
+    estado: EstadoEventoDatos,
+    nuevaFechaHora?: string,
+  ): void {
+    const evento = this.buscarEvento(eventoId);
     evento.estado = estado;
-    this.apuntar({ eventoId, tipo: "evento", estado });
+    evento.nuevaFechaHora = estado === "aplazado" ? nuevaFechaHora : undefined;
+    this.apuntar({
+      eventoId,
+      tipo: "evento",
+      estado,
+      nuevaFechaHora: evento.nuevaFechaHora,
+    });
   }
 
   // Para las pruebas a mano: mueve un poco una cuota cualquiera de un mercado abierto.
@@ -327,7 +375,7 @@ export class Catalogo {
     const candidatas = [...this.selecciones.values()].filter(
       ({ mercado }) =>
         mercado.estado === "abierto" &&
-        esVisible(this.eventos.get(mercado.eventoId)),
+        esApostable(this.eventos.get(mercado.eventoId)),
     );
     const elegida = candidatas[Math.floor(azar() * candidatas.length)];
     if (!elegida) return;
@@ -372,8 +420,8 @@ export class Catalogo {
     );
   }
 
-  esEventoVisible(eventoId: string): boolean {
-    return esVisible(this.eventos.get(eventoId));
+  existeEvento(eventoId: string): boolean {
+    return this.eventos.has(eventoId);
   }
 
   private apuntar(cambio: DistributiveOmit<Cambio, "marca">): void {
@@ -385,23 +433,26 @@ export class Catalogo {
   }
 
   private resumen(e: Evento): EventoResumenServidor {
-    const principal = mercadosVisibles(e).find((m) => m.principal);
+    const principal = e.mercados.find((m) => m.principal);
     return {
       id: e.id,
       nombre: e.nombre,
       fechaHora: e.comienzo,
       tipo: e.tipo,
-      estado: e.estado as EstadoEventoServidor,
+      estado: e.estado,
+      ...(e.nuevaFechaHora === undefined
+        ? {}
+        : { nuevaFechaHora: e.nuevaFechaHora }),
       mercadoPrincipal: principal ? aMercado(principal) : null,
     };
   }
 
-  private eventoVisible(eventoId: string): Evento {
+  private buscarEvento(eventoId: string): Evento {
     const evento = this.eventos.get(eventoId);
-    if (!evento || !esVisible(evento))
+    if (!evento)
       throw new CatalogoError(
         "EventoNoEncontrado",
-        `no hay ningún evento visible con id ${eventoId}`,
+        `no hay ningún evento con id ${eventoId}`,
       );
     return evento;
   }
@@ -434,12 +485,21 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
   ? Omit<T, K>
   : never;
 
-function esVisible(evento: Evento | undefined): evento is Evento {
-  return evento !== undefined && EVENTOS_VISIBLES.includes(evento.estado);
+function esApostable(evento: Evento | undefined): evento is Evento {
+  return evento !== undefined && EVENTOS_APOSTABLES.includes(evento.estado);
 }
 
-function mercadosVisibles(evento: Evento): Mercado[] {
-  return evento.mercados.filter((m) => MERCADOS_VISIBLES.includes(m.estado));
+// Los resultados van todos los que ya se saben, no solo los nuevos (contrato); sin
+// ninguno, se omiten, que el contrato lo permite.
+function describirMercado(m: Mercado): CambioDeMercadoServidor {
+  const resultados = m.selecciones.flatMap((s) =>
+    s.resultado === null ? [] : [{ seleccionId: s.id, resultado: s.resultado }],
+  );
+  return {
+    mercadoId: m.id,
+    estado: m.estado,
+    ...(resultados.length > 0 ? { resultados } : {}),
+  };
 }
 
 function aMercado(m: Mercado): MercadoServidor {
@@ -448,13 +508,14 @@ function aMercado(m: Mercado): MercadoServidor {
     tipo: m.tipo,
     grupo: m.grupo,
     descripcion: m.descripcion,
-    estado: m.estado as EstadoMercadoServidor,
+    estado: m.estado,
     selecciones: m.selecciones.map((s) => ({
       id: s.id,
       descripcion: s.descripcion,
       cuota: s.cuota,
       cuotaInicial: s.cuotaInicial,
       tendencia: s.tendencia,
+      resultado: s.resultado,
     })),
   };
 }

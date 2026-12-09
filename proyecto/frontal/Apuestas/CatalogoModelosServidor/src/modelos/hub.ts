@@ -4,8 +4,6 @@ import type { components } from "../generado/contrato.js";
 // invocación.
 type Esquemas = components["schemas"];
 
-export type EstadoEventoNotificadoServidor = Esquemas["EstadoEventoNotificado"];
-
 // Del frontal al servidor.
 export type SuscripcionServidor = Esquemas["MensajeSuscribir"];
 export type CancelacionServidor = Esquemas["MensajeCancelar"];

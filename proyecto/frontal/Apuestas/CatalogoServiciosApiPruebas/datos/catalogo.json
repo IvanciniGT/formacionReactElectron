@@ -284,23 +284,26 @@
           "tipo": "1X2",
           "grupo": "principales",
           "descripcion": "Quién gana",
-          "estado": "abierto",
+          "estado": "cerrado",
           "principal": true,
           "selecciones": [
             {
               "id": "2c397ff2-77df-5b99-8d56-bbe6b651d08e",
               "descripcion": "Gana el Valencia",
-              "cuota": 2.4
+              "cuota": 2.4,
+              "resultado": "ganadora"
             },
             {
               "id": "fde695b9-89e4-591a-bb2f-dd9354faec9c",
               "descripcion": "Empate",
-              "cuota": 3.2
+              "cuota": 3.2,
+              "resultado": "perdedora"
             },
             {
               "id": "977ee4de-b0e8-5dce-8462-d05549d79867",
               "descripcion": "Gana el Betis",
-              "cuota": 2.9
+              "cuota": 2.9,
+              "resultado": "perdedora"
             }
           ]
         }

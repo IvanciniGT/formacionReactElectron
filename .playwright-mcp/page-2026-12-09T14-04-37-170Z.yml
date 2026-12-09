@@ -1,0 +1,228 @@
+- generic [ref=f1e3]:
+  - navigation [ref=f1e4]:
+    - heading "Componentes" [level=1] [ref=f1e5]
+    - link "Inicio" [ref=f1e6] [cursor=pointer]:
+      - /url: /
+    - link "ListadoEventosItem" [ref=f1e7] [cursor=pointer]:
+      - /url: /listado-eventos-item
+    - link "ListadoEventos" [ref=f1e8] [cursor=pointer]:
+      - /url: /listado-eventos
+    - link "ListadoEventosConectado" [ref=f1e9] [cursor=pointer]:
+      - /url: /listado-eventos-conectado
+    - link "PildoraEstadoEvento" [ref=f1e10] [cursor=pointer]:
+      - /url: /pildora-estado-evento
+    - link "PildoraEstadoEventoConectada" [ref=f1e11] [cursor=pointer]:
+      - /url: /pildora-estado-evento-conectada
+    - link "BotonSeleccion" [ref=f1e12] [cursor=pointer]:
+      - /url: /boton-seleccion
+    - link "TarjetaMercado" [ref=f1e13] [cursor=pointer]:
+      - /url: /tarjeta-mercado
+    - link "TarjetaMercadoConectada" [ref=f1e14] [cursor=pointer]:
+      - /url: /tarjeta-mercado-conectada
+  - main [ref=f1e15]:
+    - heading "TarjetaMercado" [level=2] [ref=f1e16]
+    - paragraph [ref=f1e17]: "Un mercado con sus selecciones y lo que ha pasado con él. Sabe qué selecciones se pueden elegir: cualquiera, menos la última que falta, porque elegirlas todas no es apostar."
+    - heading "Todos los casos" [level=3] [ref=f1e18]
+    - table [ref=f1e19]:
+      - rowgroup [ref=f1e20]:
+        - row [ref=f1e21]:
+          - rowheader "ABIERTO" [ref=f1e22]
+          - cell [ref=f1e23]:
+            - generic [ref=f1e24]:
+              - heading "Quién gana" [level=3] [ref=f1e26]
+              - group "Quién gana" [ref=f1e27]:
+                - button "Local 1,85" [ref=f1e28] [cursor=pointer]:
+                  - generic [ref=f1e29]: Local
+                  - generic [ref=f1e30]: 1,85
+                - button "Empate 3,40" [ref=f1e31] [cursor=pointer]:
+                  - generic [ref=f1e32]: Empate
+                  - generic [ref=f1e33]: 3,40
+                - button "Visitante 4,10" [ref=f1e34] [cursor=pointer]:
+                  - generic [ref=f1e35]: Visitante
+                  - generic [ref=f1e36]: 4,10
+          - cell "Se puede elegir cualquiera" [ref=f1e37]
+        - row [ref=f1e38]:
+          - rowheader "ABIERTO, una elegida" [ref=f1e39]
+          - cell [ref=f1e40]:
+            - generic [ref=f1e41]:
+              - heading "Quién gana" [level=3] [ref=f1e43]
+              - group "Quién gana" [ref=f1e44]:
+                - button "Local 1,85" [pressed] [ref=f1e45] [cursor=pointer]:
+                  - generic [ref=f1e46]: Local
+                  - generic [ref=f1e47]: 1,85
+                - button "Empate 3,40" [ref=f1e48] [cursor=pointer]:
+                  - generic [ref=f1e49]: Empate
+                  - generic [ref=f1e50]: 3,40
+                - button "Visitante 4,10" [ref=f1e51] [cursor=pointer]:
+                  - generic [ref=f1e52]: Visitante
+                  - generic [ref=f1e53]: 4,10
+          - cell "Local está en el boleto" [ref=f1e54]
+        - row [ref=f1e55]:
+          - rowheader "ABIERTO, la última bloqueada" [ref=f1e56]
+          - cell [ref=f1e57]:
+            - generic [ref=f1e58]:
+              - heading "Quién gana" [level=3] [ref=f1e60]
+              - group "Quién gana" [ref=f1e61]:
+                - button "Local 1,85" [pressed] [ref=f1e62] [cursor=pointer]:
+                  - generic [ref=f1e63]: Local
+                  - generic [ref=f1e64]: 1,85
+                - button "Empate 3,40" [pressed] [ref=f1e65] [cursor=pointer]:
+                  - generic [ref=f1e66]: Empate
+                  - generic [ref=f1e67]: 3,40
+                - button "Visitante 4,10" [disabled] [ref=f1e68]:
+                  - generic [ref=f1e69]: Visitante
+                  - generic [ref=f1e70]: 4,10
+          - cell "Con Local y Empate elegidos, Visitante completaría todas" [ref=f1e71]
+        - row [ref=f1e72]:
+          - rowheader "ABIERTO, de dos solo una" [ref=f1e73]
+          - cell [ref=f1e74]:
+            - generic [ref=f1e75]:
+              - heading "¿Marcan los dos equipos?" [level=3] [ref=f1e77]
+              - group "¿Marcan los dos equipos?" [ref=f1e78]:
+                - button "Sí 2,50" [pressed] [ref=f1e79] [cursor=pointer]:
+                  - generic [ref=f1e80]: Sí
+                  - generic [ref=f1e81]: 2,50
+                - button "No 1,87" [disabled] [ref=f1e82]:
+                  - generic [ref=f1e83]: "No"
+                  - generic [ref=f1e84]: 1,87
+          - cell "Con Sí elegido, No queda bloqueado" [ref=f1e85]
+        - row [ref=f1e86]:
+          - rowheader "SUSPENDIDO" [ref=f1e87]
+          - cell "Quién gana Suspendido Quién gana" [ref=f1e88]:
+            - generic [ref=f1e89]:
+              - generic [ref=f1e90]:
+                - heading "Quién gana" [level=3] [ref=f1e91]
+                - generic [ref=f1e92]: Suspendido
+              - group "Quién gana" [ref=f1e93]:
+                - button "Local 1,85 Suspendida" [pressed] [ref=f1e94] [cursor=pointer]:
+                  - generic [ref=f1e95]: Local
+                  - generic [ref=f1e96]: 1,85
+                  - generic [ref=f1e97]: Suspendida
+                - button "Empate 3,40 Suspendida" [disabled] [ref=f1e98]:
+                  - generic [ref=f1e99]: Empate
+                  - generic [ref=f1e100]: 3,40
+                  - generic [ref=f1e101]: Suspendida
+                - button "Visitante 4,10 Suspendida" [disabled] [ref=f1e102]:
+                  - generic [ref=f1e103]: Visitante
+                  - generic [ref=f1e104]: 4,10
+                  - generic [ref=f1e105]: Suspendida
+          - cell "Por un rato no se apuesta; la elegida se puede quitar" [ref=f1e106]
+        - row [ref=f1e107]:
+          - rowheader "CERRADO" [ref=f1e108]
+          - cell "Quién gana Cerrado · pendiente de resultado Quién gana" [ref=f1e109]:
+            - generic [ref=f1e110]:
+              - generic [ref=f1e111]:
+                - heading "Quién gana" [level=3] [ref=f1e112]
+                - generic [ref=f1e113]: Cerrado · pendiente de resultado
+              - group "Quién gana" [ref=f1e114]:
+                - button "Local 1,85 Pendiente" [disabled] [ref=f1e115]:
+                  - generic [ref=f1e116]: Local
+                  - generic [ref=f1e117]: 1,85
+                  - generic [ref=f1e118]: Pendiente
+                - button "Empate 3,40 Pendiente" [disabled] [ref=f1e119]:
+                  - generic [ref=f1e120]: Empate
+                  - generic [ref=f1e121]: 3,40
+                  - generic [ref=f1e122]: Pendiente
+                - button "Visitante 4,10 Pendiente" [disabled] [ref=f1e123]:
+                  - generic [ref=f1e124]: Visitante
+                  - generic [ref=f1e125]: 4,10
+                  - generic [ref=f1e126]: Pendiente
+          - cell "Ya no se apuesta; falta el resultado" [ref=f1e127]
+        - row [ref=f1e128]:
+          - rowheader "RESUELTO" [ref=f1e129]
+          - 'cell "Quién gana Ganó: Local Quién gana" [ref=f1e130]':
+            - generic [ref=f1e131]:
+              - generic [ref=f1e132]:
+                - heading "Quién gana" [level=3] [ref=f1e133]
+                - generic [ref=f1e134]: "Ganó: Local"
+              - group "Quién gana" [ref=f1e135]:
+                - button "Local 1,85 Ganadora" [disabled] [ref=f1e136]:
+                  - generic [ref=f1e137]: Local
+                  - generic [ref=f1e138]: 1,85
+                  - generic [ref=f1e139]: Ganadora
+                - button "Empate 3,40 Perdedora" [disabled] [ref=f1e140]:
+                  - generic [ref=f1e141]: Empate
+                  - generic [ref=f1e142]: 3,40
+                  - generic [ref=f1e143]: Perdedora
+                - button "Visitante 4,10 Perdedora" [disabled] [ref=f1e144]:
+                  - generic [ref=f1e145]: Visitante
+                  - generic [ref=f1e146]: 4,10
+                  - generic [ref=f1e147]: Perdedora
+          - cell "Ganó Local" [ref=f1e148]
+        - row [ref=f1e149]:
+          - rowheader "RESUELTO, con tus apuestas" [ref=f1e150]
+          - 'cell "Quién gana Ganó: Local Quién gana" [ref=f1e151]':
+            - generic [ref=f1e152]:
+              - generic [ref=f1e153]:
+                - heading "Quién gana" [level=3] [ref=f1e154]
+                - generic [ref=f1e155]: "Ganó: Local"
+              - group "Quién gana" [ref=f1e156]:
+                - button "Local 1,85 Ganadora Tu apuesta" [disabled] [ref=f1e157]:
+                  - generic [ref=f1e158]: Local
+                  - generic [ref=f1e159]: 1,85
+                  - generic [ref=f1e160]: Ganadora
+                  - generic [ref=f1e161]: Tu apuesta
+                - button "Empate 3,40 Perdedora Tu apuesta" [disabled] [ref=f1e162]:
+                  - generic [ref=f1e163]: Empate
+                  - generic [ref=f1e164]: 3,40
+                  - generic [ref=f1e165]: Perdedora
+                  - generic [ref=f1e166]: Tu apuesta
+                - button "Visitante 4,10 Perdedora" [disabled] [ref=f1e167]:
+                  - generic [ref=f1e168]: Visitante
+                  - generic [ref=f1e169]: 4,10
+                  - generic [ref=f1e170]: Perdedora
+          - cell "Apostaste a Local (ganó) y a Empate (perdió)" [ref=f1e171]
+        - row [ref=f1e172]:
+          - rowheader "ANULADO" [ref=f1e173]
+          - cell "¿Marcan los dos equipos? Anulado · se devuelve lo apostado ¿Marcan los dos equipos?" [ref=f1e174]:
+            - generic [ref=f1e175]:
+              - generic [ref=f1e176]:
+                - heading "¿Marcan los dos equipos?" [level=3] [ref=f1e177]
+                - generic [ref=f1e178]: Anulado · se devuelve lo apostado
+              - group "¿Marcan los dos equipos?" [ref=f1e179]:
+                - button "Sí 2,50 Anulada Tu apuesta" [disabled] [ref=f1e180]:
+                  - generic [ref=f1e181]: Sí
+                  - generic [ref=f1e182]: 2,50
+                  - generic [ref=f1e183]: Anulada
+                  - generic [ref=f1e184]: Tu apuesta
+                - button "No 1,87 Anulada" [disabled] [ref=f1e185]:
+                  - generic [ref=f1e186]: "No"
+                  - generic [ref=f1e187]: 1,87
+                  - generic [ref=f1e188]: Anulada
+          - cell "Se devuelve lo apostado" [ref=f1e189]
+        - row [ref=f1e190]:
+          - rowheader "NO_ENCONTRADO" [ref=f1e191]
+          - cell "Mercado no disponible" [ref=f1e192]
+          - cell "Quien la usa no tiene el mercado" [ref=f1e196]
+    - 'heading "Laboratorio: tú haces de catálogo y de boleto" [level=3] [ref=f1e197]'
+    - generic [ref=f1e198]:
+      - generic [ref=f1e200]:
+        - heading "Quién gana" [level=3] [ref=f1e202]
+        - group "Quién gana" [ref=f1e203]:
+          - button "Local 1,85" [ref=f1e204] [cursor=pointer]:
+            - generic [ref=f1e205]: Local
+            - generic [ref=f1e206]: 1,85
+          - button "Empate 3,40" [ref=f1e207] [cursor=pointer]:
+            - generic [ref=f1e208]: Empate
+            - generic [ref=f1e209]: 3,40
+          - button "Visitante 4,10" [ref=f1e210] [cursor=pointer]:
+            - generic [ref=f1e211]: Visitante
+            - generic [ref=f1e212]: 4,10
+      - group "Catálogo" [ref=f1e213]:
+        - button "abierto" [pressed] [ref=f1e215]
+        - button "suspendido" [ref=f1e216]
+        - button "cerrado" [ref=f1e217]
+        - button "anulado" [ref=f1e218]
+        - button "Mover una cuota" [ref=f1e219]
+      - 'group "Resolver: cierra y gana…" [ref=f1e220]':
+        - button "Local" [ref=f1e222]
+        - button "Empate" [ref=f1e223]
+        - button "Visitante" [ref=f1e224]
+      - group "Boleto" [ref=f1e225]:
+        - button "Apostar lo elegido" [disabled] [ref=f1e227]
+        - button "Empezar de nuevo" [ref=f1e228]
+      - generic [ref=f1e229]:
+        - term [ref=f1e230]: elegidas
+        - definition [ref=f1e231]: —
+        - term [ref=f1e232]: apostadas
+        - definition [ref=f1e233]: —

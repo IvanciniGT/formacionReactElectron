@@ -52,7 +52,7 @@ export function crearEfectosCatalogo(servicio: ServicioEventos) {
       try {
         const { filtro } = seleccionarCatalogo(efecto.getState()).listado;
         const pagina = await efecto.pause(servicio.listarEventos(filtro));
-        efecto.dispatch(recibirListadoEventos(pagina.eventos));
+        efecto.dispatch(recibirListadoEventos(pagina));
       } catch (error) {
         if (error instanceof TaskAbortError) return;
         efecto.dispatch(recibirErrorListadoEventos(motivo(error)));
@@ -98,7 +98,7 @@ export function crearEfectosCatalogo(servicio: ServicioEventos) {
   // o el servicio deje de mandarlos.
   escuchar({
     actionCreator: recibirEvento,
-    effect: async ({ payload: detalle }, efecto) => {
+    effect: async ({ payload: { detalle } }, efecto) => {
       efecto.cancelActiveListeners();
       const { grupo } = seleccionarCatalogo(efecto.getState()).evento;
       if (grupo !== undefined) efecto.dispatch(abrirGrupo(grupo));

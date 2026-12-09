@@ -1,6 +1,7 @@
 import { expect } from "chai";
 import {
   arrancarBackendFake,
+  HORA_DATOS_DE_PRUEBA,
   type BackendFake,
 } from "@apuestas-deportivas/catalogo-backend-fake";
 import { crearServicioEventos } from "@apuestas-deportivas/catalogo-servicios-impl";
@@ -29,7 +30,11 @@ describe("el estado, contra el backend fake", function () {
   let store: Store;
 
   beforeEach(async () => {
-    fake = await arrancarBackendFake({ puerto: 0, moverCuotasCadaMs: 0 });
+    fake = await arrancarBackendFake({
+      puerto: 0,
+      moverCuotasCadaMs: 0,
+      reloj: () => HORA_DATOS_DE_PRUEBA,
+    });
     servicio = crearServicioEventos({
       urlBase: fake.url,
       tiempoMaximoPeticionMs: 2000,

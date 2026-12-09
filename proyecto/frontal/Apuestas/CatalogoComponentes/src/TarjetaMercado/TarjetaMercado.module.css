@@ -1,0 +1,72 @@
+/* El aspecto depende del estado de la tarjeta (data-estado), como en el botón y en la
+   píldora. Los botones de dentro tienen el suyo: aquí solo el marco y el aviso. */
+
+.tarjeta {
+  --color-aviso: var(--catalogo-texto-suave, #5b6474);
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--catalogo-borde, #d0d4da);
+  border-radius: 0.75rem;
+  background: var(--catalogo-fondo, #fff);
+  color: var(--catalogo-texto, #1d2433);
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.descripcion {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.aviso {
+  color: var(--color-aviso);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.selecciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 0.5rem;
+}
+
+.selecciones > * {
+  flex: 1 1 4.5rem;
+}
+
+.tarjeta[data-estado="SIN_DATOS"] {
+  display: none;
+}
+
+.tarjeta[data-estado="NO_ENCONTRADO"] {
+  border-style: dashed;
+}
+
+.tarjeta[data-estado="NO_ENCONTRADO"] .descripcion {
+  display: none;
+}
+
+.tarjeta[data-estado="SUSPENDIDO"],
+.tarjeta[data-estado="ANULADO"] {
+  --color-aviso: var(--catalogo-aviso, #b26a00);
+}
+
+.tarjeta[data-estado="RESUELTO"] {
+  --color-aviso: var(--catalogo-sube, #1b7f3b);
+}
+
+.tarjeta[data-estado="CERRADO"],
+.tarjeta[data-estado="RESUELTO"],
+.tarjeta[data-estado="ANULADO"] {
+  background: var(--catalogo-fondo-cerrado, #f7f8fa);
+}

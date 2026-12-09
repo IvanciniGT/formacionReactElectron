@@ -37,6 +37,10 @@ mercados) atiende a otro actor y va en otro contrato. Apostar, también.
   suscribirse a cada evento con la última marca recibida de él. El servidor manda lo
   perdido o, si la marca es demasiado antigua, `Recargar`: hay que volver al paso 1.
 - **Sin WebSocket**, `GET /v1/eventos/{id}/cuotas?desde=` da los mismos cambios por REST.
+- **El `instante` dice la hora del servidor.** Cada respuesta y cada mensaje lo traen. El
+  frontal calcula al recibirlo cuánto se desvía su reloj (`instante - Date.now()`), y con
+  eso cuenta el tiempo: lo que falta para que empiece un evento, el retraso. Hay que
+  calcularlo al recibir: un dato guardado un rato ya no dice la hora de ahora.
 
 ## Diseño
 
@@ -71,7 +75,7 @@ transmite SignalR. Así el frontal trata igual un error venga de donde venga.
 | Código | Cuándo | REST | Hub |
 |---|---|---|---|
 | `ParametroNoValido` | Un parámetro no cumple el contrato | `400`, con `parametro` | Al suscribirse |
-| `EventoNoEncontrado` | El evento no existe o ya no se ve | `404`, con `eventoId` | Al suscribirse |
+| `EventoNoEncontrado` | El evento no existe | `404`, con `eventoId` | Al suscribirse |
 | `MarcaCaducada` | La marca ya no permite calcular los cambios | `410` | No: manda `Recargar` |
 | `DemasiadasSuscripciones` | La conexión ya sigue 50 eventos | No | Al suscribirse |
 
@@ -104,10 +108,11 @@ donde se define.
 | Todos los `id` | UUID, distinto de `00000000-…` | `[Identificador]` · Comun.Invariantes |
 | `TipoEvento.nombre` | 2 a 50 caracteres | `[NombreTipo]` · Apuestas.Invariantes |
 | `Evento.nombre` | 3 a 100 caracteres | `[NombreEvento]` · Apuestas.Invariantes |
-| `Evento.fechaHora` | Fecha y hora, en UTC | `[FechaHora]` · Comun.Invariantes |
-| `Evento.estado` | `programado`, `enJuego`, `interrumpido` (y en tiempo real, además, `finalizado`, `aplazado`, `cancelado`) | `[Estado<T>]` · Comun.Invariantes |
+| `Evento.fechaHora`, `Evento.nuevaFechaHora` | Fecha y hora, en UTC | `[FechaHora]` · Comun.Invariantes |
+| `Evento.estado` | `programado`, `enJuego`, `interrumpido`, `finalizado`, `aplazado`, `cancelado` | `[Estado<T>]` · Comun.Invariantes |
 | `Mercado.descripcion`, `Seleccion.descripcion` | 3 a 500 caracteres | `[Descripcion]` · Apuestas.Invariantes |
-| `Mercado.estado` | `abierto`, `suspendido` | `[Estado<T>]` · Comun.Invariantes |
+| `Mercado.estado` | `abierto`, `suspendido`, `cerrado`, `anulado` | `[Estado<T>]` · Comun.Invariantes |
+| `Seleccion.resultado` | `ganadora`, `perdedora`, `anulada` o `null` | — (todavía no está en el dominio) |
 | `cuota`, `cuotaInicial` | Mayor que 1, 2 decimales como mucho (`x-decimales: 2`), sin máximo | `[Cuota]` · Apuestas.Invariantes |
 | `Mercado.tipo` | 1 a 50 caracteres | Ninguna todavía |
 | `GrupoMercados.clave` | Minúsculas, dígitos y guiones; hasta 50 | Ninguna: es del contrato |

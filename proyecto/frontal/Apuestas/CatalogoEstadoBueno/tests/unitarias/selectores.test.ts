@@ -1,10 +1,19 @@
 import { expect } from "chai";
-import type { EstadoCatalogo, EstadoConCatalogo } from "../../src/estado.js";
 import {
+  inicialEvento,
+  inicialListado,
+  type EstadoCatalogo,
+  type EstadoConCatalogo,
+} from "../../src/estado.js";
+import {
+  seleccionarCargandoEventos,
   seleccionarCargaEvento,
+  seleccionarDesfaseRelojPorId,
   seleccionarEnVivo,
+  seleccionarEventoPorId,
   seleccionarEvento,
   seleccionarGrupos,
+  seleccionarMercadoPorId,
   seleccionarMercadosConApuestas,
 } from "../../src/selectores.js";
 import {
@@ -40,9 +49,15 @@ describe("selectores", () => {
   it("los simples devuelven lo que hay en el estado, tal cual", () => {
     const evento = detalle();
     const estado = con({
-      listado: { eventos: [evento], carga: "listo", filtro: {} },
+      listado: {
+        eventos: [evento],
+        desfaseRelojMs: 0,
+        carga: "listo",
+        filtro: {},
+      },
       evento: {
         detalle: evento,
+        desfaseRelojMs: 0,
         carga: "listo",
         enVivo: true,
         mercados: [],
@@ -59,6 +74,7 @@ describe("selectores", () => {
         con({
           listado: {
             eventos: [],
+            desfaseRelojMs: 0,
             carga: "error",
             filtro: {},
             error: "sin red",
@@ -70,5 +86,111 @@ describe("selectores", () => {
     expect(seleccionarCargaEvento(estado)).to.equal("listo");
     expect(seleccionarEnVivo(estado)).to.equal(true);
     expect(seleccionarGrupos(estado)).to.equal(evento.grupos);
+  });
+
+  describe("un evento por su id", () => {
+    const listado = (eventos: ReturnType<typeof detalle>[]) => ({
+      eventos,
+      desfaseRelojMs: 1000,
+      carga: "listo" as const,
+      filtro: {},
+    });
+    const abierto = (evento: ReturnType<typeof detalle>) => ({
+      detalle: evento,
+      desfaseRelojMs: 2000,
+      carga: "listo" as const,
+      enVivo: true,
+      mercados: [],
+      cargaMercados: "inactivo" as const,
+    });
+
+    it("del listado, con el desfase del listado", () => {
+      const e2 = detalle("e2");
+      const estado = con({
+        listado: listado([detalle("e1"), e2]),
+        evento: inicialEvento,
+      });
+
+      expect(seleccionarEventoPorId(estado, "e2")).to.equal(e2);
+      expect(seleccionarDesfaseRelojPorId(estado, "e2")).to.equal(1000);
+    });
+
+    it("si es el abierto, el abierto (que está al día), con su desfase", () => {
+      const delListado = detalle("e1");
+      const alDia = { ...detalle("e1"), estado: "enJuego" as const };
+      const estado = con({
+        listado: listado([delListado]),
+        evento: abierto(alDia),
+      });
+
+      expect(seleccionarEventoPorId(estado, "e1")).to.equal(alDia);
+      expect(seleccionarDesfaseRelojPorId(estado, "e1")).to.equal(2000);
+    });
+
+    it("si no está en ninguno, undefined", () => {
+      const estado = con({
+        listado: listado([detalle("e1")]),
+        evento: abierto(detalle("e2")),
+      });
+
+      expect(seleccionarEventoPorId(estado, "e3")).to.equal(undefined);
+      expect(
+        seleccionarEventoPorId(
+          con({ listado: inicialListado, evento: inicialEvento }),
+          "e3",
+        ),
+      ).to.equal(undefined);
+    });
+
+    it("un mercado: primero el del evento abierto (al día), después el del listado", () => {
+      const delListado = { ...detalle("e1"), mercadoPrincipal: mercado("p1") };
+      const delOtro = { ...detalle("e2"), mercadoPrincipal: mercado("p2") };
+      const alDia = { ...mercado("p1"), estado: "suspendido" as const };
+      const estado = con({
+        listado: listado([delListado, delOtro]),
+        evento: {
+          ...abierto({ ...detalle("e1"), mercadoPrincipal: alDia }),
+          mercados: [mercado("g1")],
+        },
+      });
+
+      expect(seleccionarMercadoPorId(estado, "p1")).to.equal(alDia);
+      expect(seleccionarMercadoPorId(estado, "g1")?.id).to.equal("g1");
+      expect(seleccionarMercadoPorId(estado, "p2")).to.equal(
+        delOtro.mercadoPrincipal,
+      );
+      expect(seleccionarMercadoPorId(estado, "nada")).to.equal(undefined);
+      expect(
+        seleccionarMercadoPorId(
+          con({
+            listado: listado([{ ...detalle("e3"), mercadoPrincipal: null }]),
+            evento: inicialEvento,
+          }),
+          "nada",
+        ),
+      ).to.equal(undefined);
+    });
+
+    it("mientras se carga el listado o un evento, se está cargando", () => {
+      const cargando = { ...listado([]), carga: "cargando" as const };
+      expect(
+        seleccionarCargandoEventos(
+          con({ listado: cargando, evento: inicialEvento }),
+        ),
+      ).to.equal(true);
+      expect(
+        seleccionarCargandoEventos(
+          con({
+            listado: listado([]),
+            evento: { ...abierto(detalle("e1")), carga: "cargando" },
+          }),
+        ),
+      ).to.equal(true);
+      expect(
+        seleccionarCargandoEventos(
+          con({ listado: listado([]), evento: abierto(detalle("e1")) }),
+        ),
+      ).to.equal(false);
+    });
   });
 });

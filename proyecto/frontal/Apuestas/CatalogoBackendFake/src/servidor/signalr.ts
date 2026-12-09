@@ -31,7 +31,9 @@ const RUTA = "/v1/hubs/catalogo";
 const MAXIMO_SUSCRIPCIONES = 50;
 // El cliente da la conexión por muerta si pasan 30 s sin oír nada del servidor.
 const PING_CADA_MS = 15_000;
-const ESTADOS_FINALES = new Set(["finalizado", "aplazado", "cancelado"]);
+// Después de estos ya no va a cambiar nada (asyncapi.yaml). Aplazado no: puede llegar la
+// fecha nueva, o volver a programado.
+const ESTADOS_FINALES = new Set(["finalizado", "cancelado"]);
 
 interface Suscripcion {
   readonly mercados: ReadonlySet<string> | undefined;
@@ -136,7 +138,11 @@ class ConexionHub {
       this.invocar("CambioDeEvento", {
         eventoId: cambio.eventoId,
         estado: cambio.estado,
+        ...(cambio.nuevaFechaHora === undefined
+          ? {}
+          : { nuevaFechaHora: cambio.nuevaFechaHora }),
         marca: String(cambio.marca),
+        instante: this.catalogo.instante,
       });
       // Tras un estado final la suscripción se cancela sola (asyncapi.yaml).
       if (ESTADOS_FINALES.has(cambio.estado))
@@ -201,10 +207,10 @@ class ConexionHub {
       : undefined;
     if (Array.isArray(lista) && lista.length > 100)
       throw errorDelHub("ParametroNoValido", "mercados admite hasta 100 ids");
-    if (!this.catalogo.esEventoVisible(eventoId))
+    if (!this.catalogo.existeEvento(eventoId))
       throw new CatalogoError(
         "EventoNoEncontrado",
-        `no hay ningún evento visible con id ${eventoId}`,
+        `no hay ningún evento con id ${eventoId}`,
       );
     if (
       !this.suscripciones.has(eventoId) &&

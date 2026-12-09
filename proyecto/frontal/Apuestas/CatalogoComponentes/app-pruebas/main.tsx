@@ -4,8 +4,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router";
-import { crearServicioEnMemoria } from "../dobles/servicio-en-memoria";
-import { crearStoreDePrueba } from "../dobles/store-de-prueba";
+import { crearServicioEnMemoria } from "../dobles/comun/servicio-en-memoria";
+import { crearStoreDePrueba } from "../dobles/comun/store-de-prueba";
 import { App } from "./App";
 import "./estilos.css";
 
