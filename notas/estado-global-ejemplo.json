@@ -137,29 +137,31 @@
       "enVivo": false
     }
   },
-  "boleto": {
-    "lineas": [
-      {
-        "seleccionId": "s-empate",
-        "mercadoId": "m-resultado",
-        "descripcion": "Resultado final · Empate",
-        "evento": "Real Madrid – Betis",
-        "cuota": 3.6
-      },
-      {
-        "seleccionId": "s-local",
-        "mercadoId": "m-resultado",
-        "descripcion": "Resultado final · Real Madrid",
-        "evento": "Real Madrid – Betis",
-        "cuota": 1.85
-      }
-    ],
-    "importe": 5,
-    "apostadas": [
-      "s-local",
-      "s-mas",
-      "s-si"
-    ],
+  "boletos": {
+    "enEdicion":{
+      "lineas": [
+        {
+          "seleccionId": "s-empate",
+          "mercadoId": "m-resultado",
+          "descripcion": "Resultado final · Empate",
+          "evento": "Real Madrid – Betis",
+          "cuota": 3.6
+        },
+        {
+          "seleccionId": "s-local",
+          "mercadoId": "m-resultado",
+          "descripcion": "Resultado final · Real Madrid",
+          "evento": "Real Madrid – Betis",
+          "cuota": 1.85
+        }
+      ],
+      "importe": 5,
+      "apostadas": [
+        "s-local",
+        "s-mas",
+        "s-si"
+      ]
+    },
     "guardados": [
       {
         "tipo": "combinada",

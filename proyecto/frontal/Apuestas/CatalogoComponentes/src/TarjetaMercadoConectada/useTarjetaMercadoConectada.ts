@@ -13,9 +13,8 @@ import { useSelector } from "react-redux";
 import type { EntradaMercado } from "../TarjetaMercado/TarjetaMercado.MaquinaEstados";
 
 // null: todavía no se sabe si el mercado existe, y no hay nada que pintar.
-export function useTarjetaMercadoConectada(
-  mercadoId: string,
-): EntradaMercado | null {
+export function useTarjetaMercadoConectada( mercadoId: string ): EntradaMercado | null {
+
   const mercado = useSelector((estado: EstadoConCatalogo) =>
     seleccionarMercadoPorId(estado, mercadoId),
   );
@@ -24,4 +23,5 @@ export function useTarjetaMercadoConectada(
 
   if (mercado) return mercado;
   return porSaber ? null : { estado: "noEncontrado" };
+
 }
