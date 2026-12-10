@@ -21,7 +21,7 @@ import {
   type DispararTransicion,
   type MaquinaInternaDeEstados as MaquinaInternaGenerica,
   type Transicion as TransicionGenerica,
-} from "../PildoraEstadoEvento/MaquinaEstados";
+} from "@apuestas-deportivas/maquina-estados";
 
 // Paso 0: los tipos. Las propiedades del componente y los parámetros de las transiciones.
 
@@ -87,7 +87,7 @@ export enum EstadoSeleccion {
   ANULADA = "ANULADA", //                        «Anulada»: se devuelve lo apostado
 }
 
-// Lo genérico de MaquinaEstados.ts, con los estados y las propiedades del botón ya puestos:
+// Lo genérico de maquina-estados, con los estados y las propiedades del botón ya puestos:
 // así el resto del fichero, el hook y las pruebas solo dicen los parámetros.
 export type MaquinaInternaDeEstados = MaquinaInternaGenerica<
   EstadoSeleccion,
@@ -126,7 +126,7 @@ export function situar(datos: DatosSeleccion): EstadoConDatos {
 
 // Paso 2: las transiciones. Cada una, un objeto: nombre, origen, destino, guarda y efecto.
 
-// La forma de una transición, la guarda y el efecto están en MaquinaEstados.ts.
+// La forma de una transición, la guarda y el efecto están en maquina-estados.
 export type ContextoGuarda<P> = ContextoGuardaGenerico<
   EstadoSeleccion,
   PropiedadesSeleccion,
@@ -294,7 +294,7 @@ export const HACIA: Readonly<
   [EstadoSeleccion.ANULADA]: ANULAR,
 };
 
-// Paso 3: la lógica de la máquina. Es la de cualquier máquina (MaquinaEstados.ts: sePuede y
+// Paso 3: la lógica de la máquina. Es la de cualquier máquina (maquina-estados: sePuede y
 // transicionar). Sin crearMaquina, que en la píldora hace falta porque sus temporizadores
 // disparan transiciones cuando nadie tiene la máquina a mano: aquí no hay, así que bastan
 // las funciones puras, que reciben la máquina y devuelven la nueva. React la guarda en un

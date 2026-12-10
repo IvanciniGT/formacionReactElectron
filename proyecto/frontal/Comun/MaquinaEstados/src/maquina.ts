@@ -39,12 +39,14 @@ export interface ContextoEfecto<E extends string, Pr, P> extends ContextoGuarda<
 }
 
 // origen dice desde qué estados vale: es el dibujo de la máquina, y por eso va aparte de la
-// guarda, que mira lo demás (los parámetros, las propiedades). null = desde cualquiera. El
-// efecto devuelve las propiedades nuevas en vez de tocar las que recibe.
+// guarda, que mira lo demás (los parámetros, las propiedades). null = desde cualquiera.
+// destino null = se queda en el estado en que esté: la transición solo cambia propiedades,
+// y así una sola vale desde varios orígenes sin moverlos. El efecto devuelve las
+// propiedades nuevas en vez de tocar las que recibe.
 export interface Transicion<E extends string, Pr, P> {
   readonly nombre: string;
   readonly origen: readonly E[] | null;
-  readonly destino: E;
+  readonly destino: E | null;
   readonly guarda: (contexto: ContextoGuarda<E, Pr, P>) => boolean;
   readonly efecto: (contexto: ContextoEfecto<E, Pr, P>) => Pr;
 }
@@ -83,14 +85,10 @@ export function transicionar<E extends string, Pr, P>(
       `${transicion.nombre} no se puede hacer desde ${maquina.estado}`,
     );
   }
+  const destino = transicion.destino ?? maquina.estado;
   return {
-    estado: transicion.destino,
-    propiedades: transicion.efecto({
-      maquina,
-      parametros,
-      destino: transicion.destino,
-      disparar,
-    }),
+    estado: destino,
+    propiedades: transicion.efecto({ maquina, parametros, destino, disparar }),
   };
 }
 

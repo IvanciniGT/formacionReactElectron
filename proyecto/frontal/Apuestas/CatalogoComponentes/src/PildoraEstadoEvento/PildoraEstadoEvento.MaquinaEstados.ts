@@ -14,7 +14,7 @@ import {
   type Maquina,
   type MaquinaInternaDeEstados as MaquinaInternaGenerica,
   type Transicion as TransicionGenerica,
-} from "./MaquinaEstados";
+} from "@apuestas-deportivas/maquina-estados";
 
 // Paso 0: los tipos. Las propiedades del componente y los parámetros de las transiciones.
 
@@ -143,7 +143,7 @@ export type EstadoAplazadoHasta =
   | EstadoPildora.APLAZADO_HASTA_MANANA
   | EstadoPildora.APLAZADO_HASTA_HOY;
 
-// Lo genérico de MaquinaEstados.ts, con los estados y las propiedades de la píldora ya
+// Lo genérico de maquina-estados, con los estados y las propiedades de la píldora ya
 // puestos: así el resto del fichero, el hook y las pruebas solo dicen los parámetros.
 export type MaquinaInternaDeEstados = MaquinaInternaGenerica<
   EstadoPildora,
@@ -298,7 +298,7 @@ export function proximoCambio(comienzoMs: number, ahoraMs: number): number {
 
 // Paso 2: las transiciones. Cada una, un objeto: nombre, origen, destino, guarda y efecto.
 
-// La forma de una transición, la guarda y el efecto están en MaquinaEstados.ts.
+// La forma de una transición, la guarda y el efecto están en maquina-estados.
 export type ContextoGuarda<P> = ContextoGuardaGenerico<
   EstadoPildora,
   PropiedadesPildora,
@@ -824,7 +824,7 @@ export const TransicionPildora = {
 export type TransicionPildora =
   (typeof TransicionPildora)[keyof typeof TransicionPildora];
 
-// Paso 3: la lógica de la máquina. Es la de cualquier máquina (MaquinaEstados.ts:
+// Paso 3: la lógica de la máquina. Es la de cualquier máquina (maquina-estados:
 // transicionar y crearMaquina); la píldora solo dice desde dónde arranca.
 export type Pildora = Maquina<EstadoPildora, PropiedadesPildora>;
 

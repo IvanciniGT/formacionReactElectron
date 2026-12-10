@@ -312,7 +312,7 @@ En `PildoraEstadoEvento.MaquinaEstados.ts`, con los pasos de dia8.md, como la de
   efecto; todas juntas en `TransicionPildora`.
 - **Paso 3, la lógica**: `crearPildora`, que arranca la máquina genérica desde `SIN_DATOS`.
 
-Lo que no es de la píldora sino de cualquier máquina está aparte, en `MaquinaEstados.ts`: la
+Lo que no es de la píldora sino de cualquier máquina está aparte, en `@apuestas-deportivas/maquina-estados`: la
 forma de una transición (`Transicion`, con sus contextos de guarda y efecto), `sePuede`,
 `transicionar` y `crearMaquina`, que da la máquina con sus tres operaciones: `ejecutar`,
 `ejecutarSiSePuede` y `sePuede`. Es genérico en los estados, las
@@ -553,8 +553,6 @@ PildoraEstadoEvento/
 │                                          transición con cada dato (alRecibir)
 ├── PildoraEstadoEvento.MaquinaEstados.ts  la máquina: Pasos 0 a 3, las cuentas del reloj
 │                                          y los textos, uno por estado (TEXTO)
-├── MaquinaEstados.ts                      lo genérico de una máquina de estados, sin nada
-│                                          de la píldora: se podría usar en otro componente
 ├── PildoraEstadoEvento.module.css         el aspecto, por estado: .pildora[data-estado="…"]
 ├── README.md
 └── imagenes/                              las capturas de este README

@@ -14,7 +14,7 @@ de una selección y la tarjeta de un mercado; el filtro vendrá después.
 | `PildoraEstadoEvento`          | Cuándo empieza o cómo va un evento. Máquina de estados propia, un estado por texto: «Mañana a las…», cuenta atrás…       |
 | `PildoraEstadoEventoConectada` | La misma píldora, por `eventoId`: busca el evento en el slice `catalogo` (el abierto o el del listado)                   |
 | `BotonSeleccion`               | Una selección con su cuota: libre, elegida, bloqueada, suspendida, ganadora… Avisa con `onElegir` / `onQuitar`           |
-| `TarjetaMercado`               | Un mercado con sus botones. Decide cuáles se pueden elegir: nunca todas. El boleto y lo apostado, por props              |
+| `TarjetaMercado`               | Un mercado con sus botones. Lleva lo elegido y decide cuáles se pueden elegir: nunca todas. Lo apostado, por props       |
 | `TarjetaMercadoConectada`      | La misma tarjeta, por `mercadoId`: busca el mercado en el slice `catalogo` (el evento abierto o el listado)              |
 
 Los que no acaban en «Conectado/a» son **presentacionales**: no saben de Redux y sirven en
@@ -51,8 +51,6 @@ src/PildoraEstadoEvento/
 │                                          · Paso 3 crearPildora; dentro, las cuentas
 │                                          del reloj (situar, proximoCambio) y los
 │                                          textos, uno por estado
-├── MaquinaEstados.ts                      lo genérico de una máquina, sin nada de la
-│                                          píldora: Transicion, transicionar, crearMaquina
 ├── PildoraEstadoEvento.module.css         el aspecto, por estado (data-estado)
 ├── README.md                              la máquina dibujada y cada estado con su captura
 └── imagenes/

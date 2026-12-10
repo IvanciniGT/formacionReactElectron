@@ -32,7 +32,8 @@
   },
   "dependencies": {
     "@apuestas-deportivas/catalogo-estado-bueno": "0.0.0",
-    "@apuestas-deportivas/catalogo-servicios-api": "0.0.0"
+    "@apuestas-deportivas/catalogo-servicios-api": "0.0.0",
+    "@apuestas-deportivas/maquina-estados": "0.0.0"
   },
   "peerDependencies": {
     "@reduxjs/toolkit": "^2.14.0",

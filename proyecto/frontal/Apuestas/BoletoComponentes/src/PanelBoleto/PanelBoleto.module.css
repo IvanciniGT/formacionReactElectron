@@ -1,0 +1,391 @@
+/* El aspecto depende del estado del panel (data-estado): OCULTO, VISIBLE, AVISANDO. Entrar
+   y salir de la pantalla es lo que pasa entre OCULTO y los otros dos: aquí, no en la
+   máquina. Entra de golpe, como algo que cae de lado: acelera, choca contra su tope y
+   rebota temblando; sale seco. Los colores, variables con un valor por defecto
+   (--boleto-…). */
+
+.panel {
+  --carcasa: var(--boleto-impresora, #111827);
+  --fondo: var(--boleto-fondo-panel, #dde2ea);
+
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 22.5rem;
+  max-width: 100%;
+  padding: 1.25rem 1.25rem 0;
+  overflow: hidden;
+  background: var(--fondo);
+  box-shadow: -0.6rem 0 1.5rem rgb(17 24 39 / 30%);
+  animation: golpazo 0.75s both;
+}
+
+/* Fuera no hay animación sino transición: al esconderse parte de donde esté y se va. */
+.panel[data-estado="OCULTO"] {
+  box-shadow: none;
+  transform: translateX(105%);
+  transition: transform 0.3s ease-in;
+  animation: none;
+}
+
+/* El fogonazo del choque, en el canto con el que golpea. */
+.panel::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  width: 0.5rem;
+  background: #fff;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  animation: fogonazo 0.75s both;
+}
+
+.panel[data-estado="OCULTO"]::before {
+  animation: none;
+}
+
+/* Con el golpe, la impresora da un bote y el boleto que cuelga de ella se va de lado y
+   vuelve, como un péndulo. */
+.panel:not([data-estado="OCULTO"]) .impresora {
+  animation: bote 0.75s both;
+}
+
+.panel:not([data-estado="OCULTO"]) .boleto {
+  transform-origin: top center;
+  animation: latigazo 1.1s both;
+}
+
+/* La impresora: la carcasa, con el led y la ranura por la que sale el papel. */
+.impresora {
+  position: relative;
+  z-index: 2;
+  padding: 0.625rem 0.5rem 0.875rem 1rem;
+  border-radius: 0.875rem;
+  background: var(--carcasa);
+  box-shadow: 0 0.6rem 1.1rem rgb(17 24 39 / 40%);
+  color: #fff;
+}
+
+.frontal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+/* Parpadea en verde cada vez que cambia el número de selecciones. */
+.led {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: #6b7280;
+  animation: parpadeo 0.6s;
+}
+
+.ocultar {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #1f2937;
+  color: #fff;
+  cursor: pointer;
+}
+
+.ocultar:focus-visible,
+.pestana:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.ranura {
+  height: 0.5rem;
+  margin: 0.5rem 0.5rem 0 0;
+  border-radius: 0.25rem;
+  background: #000;
+}
+
+/* Por donde sale el papel: el boleto empieza metido en la ranura. Si es más largo que el
+   panel, se desplaza aquí dentro. */
+.salida {
+  flex: 1;
+  min-height: 0;
+  margin-top: -0.9rem;
+  padding: 0 0.75rem 1.5rem;
+  overflow: hidden auto;
+}
+
+.boleto {
+  padding-top: 0;
+}
+
+/* El aviso: otro papel, encima del boleto, que sale con un golpe. */
+.aviso {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 2.25rem 0 -0.5rem;
+  padding: 0.75rem;
+  border: 2px dashed var(--boleto-sello, #b91c1c);
+  background: var(--boleto-papel, #fff);
+  box-shadow: 0 0.5rem 1rem rgb(17 24 39 / 30%);
+  font-family:
+    "Space Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  animation: golpe 0.5s;
+}
+
+.aviso strong {
+  color: var(--boleto-sello, #b91c1c);
+  font-size: 0.9375rem;
+}
+
+.aviso p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.respuestas {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.respuestas button {
+  flex: 1;
+  height: 2.75rem;
+  border: 0;
+  background: #e5e7eb;
+  color: var(--boleto-tinta, #111827);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.respuestas button:first-child {
+  background: var(--boleto-tinta, #111827);
+  color: #fff;
+}
+
+.respuestas button:focus-visible {
+  outline: 3px solid var(--boleto-accion, #1d4ed8);
+  outline-offset: 2px;
+}
+
+/* Con el aviso, el boleto se sacude diciendo que no. En lo de dentro, y no en .boleto: así
+   su péndulo de la entrada no vuelve a empezar al quitarse el aviso. */
+.panel[data-estado="AVISANDO"] .boleto > * {
+  transform-origin: top center;
+  animation: negar 0.5s;
+}
+
+/* La pestaña: lo que queda a la vista cuando el panel está escondido. */
+.pestana {
+  position: fixed;
+  top: 1rem;
+  right: 0;
+  z-index: 19;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2.875rem;
+  padding: 0 0.75rem 0 1.125rem;
+  border: 0;
+  border-radius: 1.5rem 0 0 1.5rem;
+  background: var(--boleto-impresora, #111827);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.3s;
+}
+
+.pestana:not([data-estado="OCULTO"]) {
+  transform: translateX(110%);
+}
+
+.contador {
+  min-width: 1.875rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--boleto-rotulador, #fde047);
+  color: var(--boleto-tinta, #111827);
+  text-align: center;
+  animation: salto 0.4s;
+}
+
+/* El choque es al 38 %: hasta ahí acelera (cae); después, rebotes cada vez más cortos. */
+@keyframes golpazo {
+  0% {
+    transform: translateX(105%);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+  }
+
+  38% {
+    transform: translateX(0);
+    animation-timing-function: ease-out;
+  }
+
+  47% {
+    transform: translateX(1.75rem) skewX(-2deg);
+    animation-timing-function: ease-in;
+  }
+
+  57% {
+    transform: translateX(0);
+    animation-timing-function: ease-out;
+  }
+
+  65% {
+    transform: translateX(0.75rem) skewX(1deg);
+    animation-timing-function: ease-in;
+  }
+
+  73% {
+    transform: translateX(0);
+  }
+
+  80% {
+    transform: translateX(0.3rem);
+  }
+
+  87% {
+    transform: translateX(0);
+  }
+
+  93% {
+    transform: translateX(0.1rem);
+  }
+}
+
+@keyframes fogonazo {
+  0%,
+  36% {
+    opacity: 0;
+  }
+
+  39% {
+    opacity: 0.95;
+  }
+
+  62% {
+    opacity: 0;
+  }
+}
+
+@keyframes bote {
+  38% {
+    transform: none;
+  }
+
+  46% {
+    transform: translateY(-0.5rem) rotate(-1.5deg);
+  }
+
+  56% {
+    transform: translateY(0.15rem) rotate(0.8deg);
+  }
+
+  68% {
+    transform: translateY(-0.1rem);
+  }
+}
+
+@keyframes latigazo {
+  0%,
+  26% {
+    transform: none;
+  }
+
+  36% {
+    transform: rotate(-7deg);
+  }
+
+  52% {
+    transform: rotate(5deg);
+  }
+
+  68% {
+    transform: rotate(-3deg);
+  }
+
+  82% {
+    transform: rotate(1.5deg);
+  }
+
+  93% {
+    transform: rotate(-0.5deg);
+  }
+}
+
+@keyframes parpadeo {
+  0%,
+  70% {
+    background: #22c55e;
+    box-shadow: 0 0 0.75rem #22c55e;
+  }
+}
+
+@keyframes golpe {
+  0% {
+    opacity: 0;
+    transform: translateY(-1.5rem) scale(1.1);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(0.25rem);
+  }
+}
+
+@keyframes negar {
+  20% {
+    transform: rotate(3deg);
+  }
+
+  40% {
+    transform: rotate(-3deg);
+  }
+
+  60% {
+    transform: rotate(2deg);
+  }
+
+  80% {
+    transform: rotate(-1deg);
+  }
+}
+
+@keyframes salto {
+  40% {
+    transform: scale(1.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .panel *,
+  .pestana,
+  .pestana * {
+    animation-duration: 0.01s !important;
+    transition-duration: 0.01s !important;
+  }
+}

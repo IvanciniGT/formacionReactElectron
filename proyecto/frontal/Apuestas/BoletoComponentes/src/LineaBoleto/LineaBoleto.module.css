@@ -1,0 +1,101 @@
+/* Una línea impresa. Al montarse se imprime: el papel la va dejando ver a saltos, como una
+   impresora de tickets, y un cabezal negro la recorre de lado a lado. Los colores,
+   variables con un valor por defecto (--boleto-…) que la aplicación puede cambiar. */
+
+.linea {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* El alto de la ×, la lleve o no: que quitarla no encoja la línea. */
+  min-height: 2.75rem;
+  overflow: hidden;
+  animation: imprimir 0.55s steps(7) both;
+}
+
+.linea::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0.75rem;
+  background: var(--boleto-tinta, #111827);
+  content: "";
+  animation: cabezal 0.55s linear both;
+}
+
+.texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.descripcion {
+  font-weight: 700;
+}
+
+.evento {
+  color: var(--boleto-tinta-suave, #4b5563);
+  font-size: 0.6875rem;
+}
+
+.cuota {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.quitar {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -0.75rem;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--boleto-tinta-suave, #4b5563);
+  cursor: pointer;
+}
+
+.quitar:hover {
+  color: var(--boleto-sello, #b91c1c);
+}
+
+.quitar:focus-visible {
+  outline: 2px solid var(--boleto-accion, #1d4ed8);
+  outline-offset: -4px;
+}
+
+@keyframes imprimir {
+  from {
+    max-height: 0;
+  }
+
+  to {
+    max-height: 4rem;
+  }
+}
+
+@keyframes cabezal {
+  0% {
+    left: 0;
+    opacity: 1;
+  }
+
+  90% {
+    left: 100%;
+    opacity: 1;
+  }
+
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linea,
+  .linea::after {
+    animation-duration: 0.01s;
+  }
+}

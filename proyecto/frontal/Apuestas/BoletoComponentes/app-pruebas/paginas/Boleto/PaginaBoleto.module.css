@@ -1,0 +1,59 @@
+.pagina {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.mandos {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.mandos h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.mandos p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.selecciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.selecciones button {
+  padding: 0.5rem 0.75rem;
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  background: #eef1f5;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.selecciones button[aria-pressed="true"] {
+  background: #1d4ed8;
+  color: #fff;
+}
+
+.datos {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #fff;
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+}
+
+.boleto {
+  flex: 0 1 20rem;
+}

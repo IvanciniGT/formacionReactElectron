@@ -4,8 +4,10 @@
 // El contrato:
 //   nombre   <TarjetaMercado>
 //   entradas el mercado (descripcion, estado, selecciones), o estado="noEncontrado";
-//            elegidas y apostadas: los ids del boleto y de las apuestas del jugador
-//   salidas  onElegir(seleccionId), onQuitar(seleccionId): se ha pulsado una selección
+//            apostadas: los ids de las apuestas del jugador; elegidas, si quien lleva el
+//            boleto quiere cambiarlo desde fuera (si no, la tarjeta lo lleva sola)
+//   salidas  onElegir(seleccionId), onQuitar(seleccionId): la tarjeta ha elegido o quitado
+//            una selección. Si la regla de «nunca todas» no deja, ni lo hace ni avisa
 //
 // Es la versión con los datos sueltos. La que busca el mercado por id en el store es
 // TarjetaMercadoConectada.

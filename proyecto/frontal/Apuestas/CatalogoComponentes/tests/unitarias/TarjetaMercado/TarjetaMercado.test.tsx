@@ -203,13 +203,79 @@ describe("al pulsar", () => {
     expect(onQuitar).toHaveBeenCalledWith("x");
   });
 
-  it("sin avisos, pulsar no rompe nada", () => {
+  it("sin nadie que lleve el boleto, la tarjeta se basta: marca y desmarca ella", () => {
     render(<TarjetaMercado {...QUIEN_GANA} />);
 
     fireEvent.click(screen.getByRole("button", { name: /Local/ }));
+    expect(estadoDe("Local")).toBe("ELEGIDA");
+
+    fireEvent.click(screen.getByRole("button", { name: /Local/ }));
+    expect(estadoDe("Local")).toBe("LIBRE");
+  });
+
+  it("nunca todas: al elegir la penúltima, la última se bloquea sola y ya no avisa", () => {
+    const onElegir = vi.fn();
+    render(<TarjetaMercado {...QUIEN_GANA} onElegir={onElegir} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Local/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Empate/ }));
+    expect(estadoDe("Visitante")).toBe("BLOQUEADA");
+
+    fireEvent.click(screen.getByRole("button", { name: /Visitante/ }));
+
+    expect(estadoDe("Visitante")).toBe("BLOQUEADA");
+    expect(onElegir.mock.calls).toEqual([["1"], ["x"]]);
+  });
+
+  it("al quitar una, la bloqueada se libera y se puede elegir", () => {
+    const onQuitar = vi.fn();
+    render(<TarjetaMercado {...QUIEN_GANA} onQuitar={onQuitar} />);
+    fireEvent.click(screen.getByRole("button", { name: /Local/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Empate/ }));
+
     fireEvent.click(screen.getByRole("button", { name: /Local/ }));
 
+    expect(onQuitar).toHaveBeenCalledWith("1");
     expect(estadoDe("Local")).toBe("LIBRE");
+    expect(estadoDe("Visitante")).toBe("LIBRE");
+  });
+
+  it("las apostadas que llegan después cuentan: bloquean la que completaría todas", () => {
+    const { rerender } = render(<TarjetaMercado {...QUIEN_GANA} />);
+    fireEvent.click(screen.getByRole("button", { name: /Local/ }));
+    expect(estadoDe("Visitante")).toBe("LIBRE");
+
+    rerender(<TarjetaMercado {...QUIEN_GANA} apostadas={["x"]} />);
+
+    expect(estadoDe("Local")).toBe("ELEGIDA");
+    expect(estadoDe("Visitante")).toBe("BLOQUEADA");
+  });
+
+  it("quien lleva el boleto puede vaciarlo desde fuera", () => {
+    const { rerender } = render(
+      <TarjetaMercado {...QUIEN_GANA} elegidas={[]} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Local/ }));
+    rerender(<TarjetaMercado {...QUIEN_GANA} elegidas={["1"]} />);
+    expect(estadoDe("Local")).toBe("ELEGIDA");
+
+    rerender(<TarjetaMercado {...QUIEN_GANA} elegidas={[]} />);
+
+    expect(estadoDe("Local")).toBe("LIBRE");
+  });
+
+  it("si el mercado cambia (otra cuota), lo elegido en la tarjeta se conserva", () => {
+    const { rerender } = render(<TarjetaMercado {...QUIEN_GANA} />);
+    fireEvent.click(screen.getByRole("button", { name: /Local/ }));
+
+    rerender(
+      <TarjetaMercado
+        {...QUIEN_GANA}
+        selecciones={QUIEN_GANA.selecciones.map((s) => ({ ...s, cuota: 3 }))}
+      />,
+    );
+
+    expect(estadoDe("Local")).toBe("ELEGIDA");
   });
 
   it("al quitar una elegida, la bloqueada se libera", () => {

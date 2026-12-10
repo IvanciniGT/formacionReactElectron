@@ -15,6 +15,7 @@
   },
   "workspaces": [
     "frontal/Comun/Configuracion",
+    "frontal/Comun/MaquinaEstados",
     "contratos/Apuestas/Catalogo",
     "frontal/Apuestas/CatalogoModelosServidor",
     "frontal/Apuestas/CatalogoServiciosApi",
@@ -23,7 +24,9 @@
     "frontal/Apuestas/CatalogoServiciosImpl",
     "frontal/Apuestas/CatalogoEstado",
     "frontal/Apuestas/CatalogoEstadoBueno",
-    "frontal/Apuestas/CatalogoComponentes"
+    "frontal/Apuestas/CatalogoComponentes",
+    "frontal/Apuestas/BoletoEstado",
+    "frontal/Apuestas/BoletoComponentes"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",

@@ -1,5 +1,7 @@
-// La lógica de la tarjeta: conecta su máquina con React, y prepara para cada selección lo que
-// necesita su BotonSeleccion: si está en el boleto, si se puede elegir, si está apostada.
+// La lógica de la tarjeta: conecta su máquina con React. Le pasa lo que llega de fuera (el
+// mercado, y lo del jugador) y las pulsaciones de sus botones, y saca de sus propiedades lo
+// que necesita cada BotonSeleccion: si está en el boleto, si se puede elegir, si está
+// apostada. Aquí no se decide nada de eso: lo decide la máquina.
 import type {
   EstadoMercado,
   Id,
@@ -7,10 +9,12 @@ import type {
 import { useState } from "react";
 import type { PropsBotonSeleccion } from "../BotonSeleccion/BotonSeleccion";
 import {
+  alElegir,
+  alQuitar,
   alRecibir,
+  alRecibirBoleto,
   EstadoMercadoTarjeta,
   MAQUINA_INICIAL,
-  sePuedeElegir,
   type EntradaMercado,
   type PropiedadesMercado,
 } from "./TarjetaMercado.MaquinaEstados";
@@ -46,31 +50,55 @@ const MERCADO_PARA_LOS_BOTONES: Readonly<
 };
 
 export interface JugadorTarjetaMercado {
-  // El boleto y las apuestas del jugador: ids de selecciones. Pueden traer las de otros
-  // mercados; solo cuentan las de este.
-  readonly elegidas?: readonly Id[] | undefined;
+  // Aquello a lo que el jugador ya apostó: ids de selecciones. Solo se sabe fuera. Puede
+  // traer las de otros mercados; solo cuentan las de este.
   readonly apostadas?: readonly Id[] | undefined;
-  // Se ha pulsado una selección para elegirla o quitarla. La tarjeta no cambia el boleto:
-  // lo cambia quien lo lleva, y se lo devuelve en elegidas.
+  // El boleto. Las elegidas las lleva la tarjeta; quien tenga el boleto entero puede
+  // pasárselas para cambiarlas desde fuera (quitar una, vaciarlo). Si no se pasan, la
+  // tarjeta funciona sola.
+  readonly elegidas?: readonly Id[] | undefined;
+  // La tarjeta ha elegido o quitado una selección: ya lo ha hecho, y avisa. Si la regla no
+  // deja elegirla, ni lo hace ni avisa.
   readonly onElegir?: ((seleccionId: Id) => void) | undefined;
   readonly onQuitar?: ((seleccionId: Id) => void) | undefined;
 }
 
 export function useTarjetaMercado(
   entrada: EntradaMercado,
-  { elegidas = [], apostadas = [], onElegir, onQuitar }: JugadorTarjetaMercado,
+  { elegidas, apostadas, onElegir, onQuitar }: JugadorTarjetaMercado,
 ) {
   // Como en el botón: con los datos desde el primer render, y si cambian, la transición se
   // hace durante el render, no en un efecto.
   const [maquina, setMaquina] = useState(() =>
-    alRecibir(MAQUINA_INICIAL, entrada),
+    alRecibirBoleto(alRecibir(MAQUINA_INICIAL, entrada), {
+      elegidas,
+      apostadas,
+    }),
   );
-  const clave = JSON.stringify(entrada);
+  // Si cambia el mercado o lo del jugador, las dos transiciones, y en ese orden: lo del
+  // jugador va selección a selección, así que cuando llegan selecciones nuevas (o el
+  // mercado vuelve después de perderse) hay que volver a decírselo.
+  const clave = JSON.stringify([entrada, elegidas ?? null, apostadas ?? null]);
   const [claveAnterior, setClaveAnterior] = useState(clave);
   if (clave !== claveAnterior) {
     setClaveAnterior(clave);
-    setMaquina(alRecibir(maquina, entrada));
+    setMaquina(
+      alRecibirBoleto(alRecibir(maquina, entrada), { elegidas, apostadas }),
+    );
   }
+
+  // Una pulsación es una transición de la tarjeta. Solo si la máquina la deja se avisa
+  // fuera: la regla de «nunca todas» se cumple aquí, no en quien escucha.
+  const elegir = (id: Id) => {
+    if (alElegir(maquina, id) === maquina) return;
+    setMaquina((m) => alElegir(m, id));
+    onElegir?.(id);
+  };
+  const quitar = (id: Id) => {
+    if (alQuitar(maquina, id) === maquina) return;
+    setMaquina((m) => alQuitar(m, id));
+    onQuitar?.(id);
+  };
 
   const { estado, propiedades } = maquina;
   const selecciones =
@@ -80,9 +108,10 @@ export function useTarjetaMercado(
       ? []
       : entrada.selecciones;
 
-  // Lo que el jugador ya tiene cubierto, en el boleto o apostado: para la regla de «nunca
-  // todas», las dos cosas cuentan igual.
-  const cubiertas = [...elegidas, ...apostadas];
+  // Lo del jugador con cada selección ya está escrito en la máquina. Una selección que la
+  // máquina no tiene (llegó con un dato viejo que ignoró) no se puede elegir.
+  const delJugador = (id: Id) =>
+    propiedades.selecciones.find((s) => s.id === id);
   const botones = selecciones.map(
     (s): PropsBotonSeleccion & { readonly id: Id } => ({
       id: s.id,
@@ -91,11 +120,15 @@ export function useTarjetaMercado(
       tendencia: s.tendencia,
       resultado: s.resultado,
       estadoMercado: MERCADO_PARA_LOS_BOTONES[estado],
-      elegida: elegidas.includes(s.id),
-      apostable: sePuedeElegir(estado, selecciones, cubiertas, s.id),
-      apostada: apostadas.includes(s.id),
-      onElegir: () => onElegir?.(s.id),
-      onQuitar: () => onQuitar?.(s.id),
+      elegida: delJugador(s.id)?.elegida ?? false,
+      apostable: delJugador(s.id)?.apostable ?? false,
+      apostada: delJugador(s.id)?.apostada ?? false,
+      onElegir: () => {
+        elegir(s.id);
+      },
+      onQuitar: () => {
+        quitar(s.id);
+      },
     }),
   );
 

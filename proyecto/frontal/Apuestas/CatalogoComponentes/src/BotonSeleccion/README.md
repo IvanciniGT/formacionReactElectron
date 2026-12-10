@@ -274,7 +274,7 @@ resultado) manda sobre lo pasajero (si está elegida).
 
 ### Las transiciones
 
-Una por estado de destino, con la forma de `MaquinaEstados.ts` (la misma de la píldora). Su
+Una por estado de destino, con la forma de `@apuestas-deportivas/maquina-estados` (la misma de la píldora). Su
 origen: los estados de la tabla, y además su propio destino, para poder actualizar la cuota
 sin cambiar de estado. Su guarda: «`situar` dice mi destino». Su efecto, `anotar`: guarda
 descripción, cuota, tendencia y si está apostada.
@@ -310,7 +310,7 @@ En el hook, `alPulsar`, un `switch` sobre el estado como en el contador:
 ### Sin `crear…` ni efectos
 
 La píldora necesitaba `crearPildora`, porque sus temporizadores disparan transiciones cuando
-nadie tiene la máquina a mano. Aquí no hay temporizadores: de `MaquinaEstados.ts` se usan
+nadie tiene la máquina a mano. Aquí no hay temporizadores: de `@apuestas-deportivas/maquina-estados` se usan
 solo las funciones puras (`sePuede`, `transicionar`) y no `crearMaquina`, y el hook guarda la
 máquina en un `useState`.
 
