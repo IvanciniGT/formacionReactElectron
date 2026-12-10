@@ -5,21 +5,34 @@
 //
 // El contrato:
 //   nombre   <PanelBoleto>
-//   entradas lineas (las del Boleto); saliendo: el jugador intenta irse de la página
-//   salidas  onQuitar, onValidar (las del Boleto);
+//   entradas lineas, importe (las del Boleto); guardados: las apuestas hechas, la última
+//            la primera. La que sigue colgando sin cortar aún no se enseña en la bandeja;
+//            saliendo: el jugador intenta irse de la página
+//   salidas  onQuitar, onSubirImporte, onBajarImporte, onValidar, onCortar (las del
+//            Boleto);
 //            onQuedarse, onDescartar: lo que responde al aviso de que se va
+import { BandejaBoletos } from "../BandejaBoletos/BandejaBoletos";
+import type { ApuestaGuardada } from "@apuestas-deportivas/boleto-estado";
 import { Boleto, type PropsBoleto } from "../Boleto/Boleto";
 import estilos from "./PanelBoleto.module.css";
 import { usePanelBoleto, type AvisosPanelBoleto } from "./usePanelBoleto";
 
 export interface PropsPanelBoleto extends PropsBoleto, AvisosPanelBoleto {
+  readonly guardados?: readonly ApuestaGuardada[] | undefined;
   readonly saliendo?: boolean | undefined;
 }
 
+const SIN_GUARDADOS: readonly ApuestaGuardada[] = [];
+
 export function PanelBoleto({
   lineas,
+  importe,
   onQuitar,
+  onSubirImporte,
+  onBajarImporte,
   onValidar,
+  onCortar,
+  guardados = SIN_GUARDADOS,
   saliendo = false,
   onQuedarse,
   onDescartar,
@@ -109,9 +122,25 @@ export function PanelBoleto({
             </div>
           )}
           <div className={estilos.boleto}>
-            <Boleto lineas={lineas} onQuitar={onQuitar} onValidar={onValidar} />
+            <Boleto
+              lineas={lineas}
+              importe={importe}
+              onQuitar={onQuitar}
+              onSubirImporte={onSubirImporte}
+              onBajarImporte={onBajarImporte}
+              // El panel se entera de que hay un boleto colgando, y de que se corta.
+              onValidar={(apuesta) => {
+                panel.alColgar();
+                onValidar?.(apuesta);
+              }}
+              onCortar={() => {
+                panel.alDescolgar();
+                onCortar?.();
+              }}
+            />
           </div>
         </div>
+        <BandejaBoletos apuestas={guardados.slice(panel.colgados)} />
       </aside>
     </>
   );

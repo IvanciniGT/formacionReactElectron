@@ -26,6 +26,9 @@ export interface PropiedadesPanel {
   readonly pendientes: number | null;
   // El jugador está con el panel (el puntero encima, o el foco dentro): no se le esconde.
   readonly atendido: boolean;
+  // Cuántos boletos validados siguen colgando de la impresora, sin cortar (0 o 1). Ya son
+  // apuestas hechas, pero hasta que se cortan no caen a la bandeja.
+  readonly colgados: number;
   // El que lo esconde. Se guarda para pararlo.
   readonly temporizador: ReturnType<typeof setTimeout> | null;
 }
@@ -33,6 +36,7 @@ export interface PropiedadesPanel {
 export const PROPIEDADES_INICIALES: PropiedadesPanel = {
   pendientes: null,
   atendido: false,
+  colgados: 0,
   temporizador: null,
 };
 
@@ -91,7 +95,9 @@ function pararTemporizador(propiedades: PropiedadesPanel) {
 function conTemporizador(
   { destino, disparar }: ContextoEfecto<unknown>,
   anteriores: PropiedadesPanel,
-  cambios: Partial<Pick<PropiedadesPanel, "pendientes" | "atendido">>,
+  cambios: Partial<
+    Pick<PropiedadesPanel, "pendientes" | "atendido" | "colgados">
+  >,
 ): PropiedadesPanel {
   pararTemporizador(anteriores);
   const propiedades = { ...anteriores, ...cambios, temporizador: null };
@@ -181,6 +187,24 @@ export const DESATENDER: Transicion<void> = {
   efecto: (c) => conTemporizador(c, c.maquina.propiedades, { atendido: false }),
 };
 
+// Se ha validado el boleto, y se queda colgando; al cortarlo, deja de colgar. No mueven el
+// panel: solo cambia qué apuestas enseña ya la bandeja.
+export const COLGAR: Transicion<void> = {
+  nombre: "colgar",
+  origen: VIVOS,
+  destino: null,
+  guarda: () => true,
+  efecto: (c) => conTemporizador(c, c.maquina.propiedades, { colgados: 1 }),
+};
+
+export const DESCOLGAR: Transicion<void> = {
+  nombre: "descolgar",
+  origen: VIVOS,
+  destino: null,
+  guarda: ({ maquina }) => maquina.propiedades.colgados > 0,
+  efecto: (c) => conTemporizador(c, c.maquina.propiedades, { colgados: 0 }),
+};
+
 // El jugador se va con el boleto a medias. Con el boleto vacío no hay nada que avisar.
 export const AVISAR: Transicion<void> = {
   nombre: "avisar",
@@ -223,6 +247,8 @@ export const TransicionPanel = {
   OCULTAR,
   ATENDER,
   DESATENDER,
+  COLGAR,
+  DESCOLGAR,
   AVISAR,
   QUEDARSE,
   DESCARTAR,

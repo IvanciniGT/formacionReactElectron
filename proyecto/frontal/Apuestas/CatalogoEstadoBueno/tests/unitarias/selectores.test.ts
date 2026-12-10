@@ -12,9 +12,12 @@ import {
   seleccionarEnVivo,
   seleccionarEventoPorId,
   seleccionarEvento,
+  seleccionarEventosPorSaber,
   seleccionarGrupos,
   seleccionarMercadoPorId,
   seleccionarMercadosConApuestas,
+  seleccionarMercadosPorSaber,
+  seleccionarNombreEventoDeMercado,
 } from "../../src/selectores.js";
 import {
   seleccionarCargaCatalogo,
@@ -191,6 +194,92 @@ describe("selectores", () => {
           con({ listado: listado([]), evento: abierto(detalle("e1")) }),
         ),
       ).to.equal(false);
+    });
+  });
+
+  describe("si todavía no se puede saber si algo existe", () => {
+    const cargas = (
+      listado: EstadoCatalogo["listado"]["carga"],
+      evento: EstadoCatalogo["evento"]["carga"],
+      cargaMercados: EstadoCatalogo["evento"]["cargaMercados"] = "inactivo",
+    ) =>
+      con({
+        listado: { ...inicialListado, carga: listado },
+        evento: { ...inicialEvento, carga: evento, cargaMercados },
+      });
+
+    it("sin nada pedido, no se sabe: ni de eventos ni de mercados", () => {
+      expect(
+        seleccionarEventosPorSaber(cargas("inactivo", "inactivo")),
+      ).to.equal(true);
+      expect(
+        seleccionarMercadosPorSaber(cargas("inactivo", "inactivo")),
+      ).to.equal(true);
+      expect(seleccionarEventosPorSaber({})).to.equal(true);
+    });
+
+    it("mientras se trae el listado o un evento, tampoco", () => {
+      expect(seleccionarEventosPorSaber(cargas("cargando", "listo"))).to.equal(
+        true,
+      );
+      expect(seleccionarEventosPorSaber(cargas("listo", "cargando"))).to.equal(
+        true,
+      );
+    });
+
+    it("con lo pedido ya llegado (o fallado), ya se sabe", () => {
+      expect(seleccionarEventosPorSaber(cargas("listo", "inactivo"))).to.equal(
+        false,
+      );
+      expect(seleccionarEventosPorSaber(cargas("error", "listo"))).to.equal(
+        false,
+      );
+    });
+
+    it("de un mercado, además, mientras llegan los de su grupo", () => {
+      expect(
+        seleccionarMercadosPorSaber(cargas("listo", "listo", "cargando")),
+      ).to.equal(true);
+      expect(
+        seleccionarEventosPorSaber(cargas("listo", "listo", "cargando")),
+      ).to.equal(false);
+      expect(
+        seleccionarMercadosPorSaber(cargas("listo", "listo", "listo")),
+      ).to.equal(false);
+    });
+  });
+
+  describe("el nombre del partido de un mercado", () => {
+    const abierto = {
+      ...detalle("e1"),
+      mercadoPrincipal: mercado("principal"),
+    };
+    const delListado = { ...detalle("e2"), mercadoPrincipal: mercado("otro") };
+    const estado = con({
+      listado: { ...inicialListado, eventos: [delListado] },
+      evento: { ...inicialEvento, detalle: abierto, mercados: [mercado("m7")] },
+    });
+
+    it("el del evento abierto, por su mercado principal o por los del grupo que se ve", () => {
+      expect(seleccionarNombreEventoDeMercado(estado, "principal")).to.equal(
+        "Evento e1",
+      );
+      expect(seleccionarNombreEventoDeMercado(estado, "m7")).to.equal(
+        "Evento e1",
+      );
+    });
+
+    it("el del listado que lo tiene como mercado principal", () => {
+      expect(seleccionarNombreEventoDeMercado(estado, "otro")).to.equal(
+        "Evento e2",
+      );
+    });
+
+    it("null si ningún partido lo tiene, o si no hay catálogo", () => {
+      expect(seleccionarNombreEventoDeMercado(estado, "no-esta")).to.equal(
+        null,
+      );
+      expect(seleccionarNombreEventoDeMercado({}, "m7")).to.equal(null);
     });
   });
 });

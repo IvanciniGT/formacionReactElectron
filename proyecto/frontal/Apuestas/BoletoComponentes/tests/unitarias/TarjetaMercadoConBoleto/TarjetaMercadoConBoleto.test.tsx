@@ -5,18 +5,12 @@ import {
   seleccionarLineas,
   validarBoleto,
 } from "@apuestas-deportivas/boleto-estado";
-import {
-  reducerCatalogo,
-  type EstadoConCatalogo,
-} from "@apuestas-deportivas/catalogo-estado-bueno";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EVENTOS, GOLES, RESULTADO } from "../../../dobles/catalogo-de-ejemplo";
 import { crearStoreDePrueba } from "../../../dobles/store-de-prueba";
 import { PanelBoletoConectado } from "../../../src/PanelBoletoConectado/PanelBoletoConectado";
 import { TarjetaMercadoConBoleto } from "../../../src/TarjetaMercadoConBoleto/TarjetaMercadoConBoleto";
-import { seleccionarNombreEventoDeMercado } from "../../../src/TarjetaMercadoConBoleto/useTarjetaMercadoConBoleto";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -24,6 +18,22 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
 });
+
+// Al store le da igual lo que lleve la apuesta: aquí solo importa que se valida.
+const UNA_APUESTA = {
+  tipo: "combinada" as const,
+  lineas: [],
+  importe: 10,
+  cuotaTotal: 2.1,
+  totalApostado: 10,
+  ganancia: 21,
+  textoTipo: "Simple",
+  textoCuotaTotal: "x 2,10",
+  textoImporte: "10 €",
+  textoTotalApostado: "10,00 €",
+  textoGanancia: "21,00 €",
+  etiquetaGanancia: "Puedes ganar",
+};
 
 function montar(conPanel = false) {
   const store = crearStoreDePrueba();
@@ -83,7 +93,7 @@ describe("de la tarjeta al boleto", () => {
     fireEvent.click(boton(/Más de 2,5/));
 
     act(() => {
-      store.dispatch(validarBoleto());
+      store.dispatch(validarBoleto(UNA_APUESTA));
     });
 
     expect(boton(/Más de 2,5/).dataset.apostada).toBe("true");
@@ -127,55 +137,5 @@ describe("la tarjeta y el panel, juntos", () => {
 
     expect(estadoDe(/^Más de 2,5/)).toBe("LIBRE");
     expect(estadoDe(/Menos de 2,5/)).toBe("LIBRE");
-  });
-});
-
-describe("seleccionarNombreEventoDeMercado", () => {
-  const store = crearStoreDePrueba();
-
-  it("el del listado que lo tiene como mercado principal", () => {
-    expect(seleccionarNombreEventoDeMercado(store.getState(), "m-goles")).toBe(
-      "Barcelona – Sevilla",
-    );
-  });
-
-  it("null si ningún partido lo tiene", () => {
-    expect(
-      seleccionarNombreEventoDeMercado(store.getState(), "no-esta"),
-    ).toBeNull();
-    expect(seleccionarNombreEventoDeMercado({}, "m-goles")).toBeNull();
-  });
-
-  it("el del evento abierto, por su mercado principal o por los del grupo que se ve", () => {
-    const base = reducerCatalogo(undefined, { type: "@@prueba/nada" });
-    const [madrid] = EVENTOS;
-    if (!madrid) throw new Error("faltan los eventos de ejemplo");
-    const conEventoAbierto: EstadoConCatalogo = {
-      catalogo: {
-        ...base,
-        evento: {
-          ...base.evento,
-          detalle: {
-            ...madrid,
-            nombre: "El partido abierto",
-            mercadoPrincipal: RESULTADO,
-            grupos: [],
-            marca: "1",
-            instante: new Date(),
-          },
-          mercados: [GOLES],
-        },
-      },
-    };
-
-    expect(
-      seleccionarNombreEventoDeMercado(conEventoAbierto, "m-resultado"),
-    ).toBe("El partido abierto");
-    expect(seleccionarNombreEventoDeMercado(conEventoAbierto, "m-goles")).toBe(
-      "El partido abierto",
-    );
-    expect(
-      seleccionarNombreEventoDeMercado(conEventoAbierto, "otro"),
-    ).toBeNull();
   });
 });

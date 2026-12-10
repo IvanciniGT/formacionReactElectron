@@ -72,6 +72,14 @@ export function usePanelBoleto(
     oculto: estado === EstadoPanel.OCULTO,
     avisando: estado === EstadoPanel.AVISANDO,
     pendientes: propiedades.pendientes ?? 0,
+    // Los que todavía cuelgan de la impresora no han caído a la bandeja.
+    colgados: propiedades.colgados,
+    alColgar: () => {
+      ejecutar(T.COLGAR);
+    },
+    alDescolgar: () => {
+      ejecutar(T.DESCOLGAR);
+    },
     textoPendientes:
       propiedades.pendientes === 1
         ? "Tienes 1 selección en el boleto"

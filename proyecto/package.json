@@ -24,8 +24,8 @@
     "frontal/Apuestas/CatalogoServiciosImpl",
     "frontal/Apuestas/CatalogoEstado",
     "frontal/Apuestas/CatalogoEstadoBueno",
-    "frontal/Apuestas/CatalogoComponentes",
     "frontal/Apuestas/BoletoEstado",
+    "frontal/Apuestas/CatalogoComponentes",
     "frontal/Apuestas/BoletoComponentes"
   ],
   "scripts": {

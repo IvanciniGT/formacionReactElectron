@@ -1,8 +1,12 @@
 // El panel, enganchado al slice «boleto»: las líneas salen del store, y lo que hace el
 // jugador con el boleto vuelve a él como acciones.
 import {
+  bajarImporte,
   quitarSeleccion,
+  seleccionarGuardados,
+  seleccionarImporte,
   seleccionarLineas,
+  subirImporte,
   validarBoleto,
   vaciarBoleto,
 } from "@apuestas-deportivas/boleto-estado";
@@ -22,16 +26,27 @@ export function usePanelBoletoConectado({
 }: AvisosPanelBoletoConectado) {
   const dispatch = useDispatch();
   const lineas = useSelector(seleccionarLineas);
+  const importe = useSelector(seleccionarImporte);
+  const guardados = useSelector(seleccionarGuardados);
 
   return {
     lineas,
+    importe,
+    guardados,
     onQuitar: (seleccionId: string) => {
       dispatch(quitarSeleccion(seleccionId));
     },
-    // Antes el aviso, con la apuesta entera: al apuntarlo, el store vacía el boleto.
+    onSubirImporte: () => {
+      dispatch(subirImporte());
+    },
+    onBajarImporte: () => {
+      dispatch(bajarImporte());
+    },
+    // La apuesta entera va al store: es una apuesta hecha desde ahora, se corte o no el
+    // boleto. Que siga colgando es cosa de la pantalla, no del store.
     onValidar: (apuesta: Apuesta) => {
       onValidar?.(apuesta);
-      dispatch(validarBoleto());
+      dispatch(validarBoleto(apuesta));
     },
     onDescartar: () => {
       dispatch(vaciarBoleto());

@@ -30,7 +30,11 @@ export function PanelBoletoConectado({
     <PanelBoleto
       lineas={panel.lineas}
       onQuitar={panel.onQuitar}
+      importe={panel.importe}
+      onSubirImporte={panel.onSubirImporte}
+      onBajarImporte={panel.onBajarImporte}
       onValidar={panel.onValidar}
+      guardados={panel.guardados}
       saliendo={saliendo}
       onQuedarse={onQuedarse}
       onDescartar={panel.onDescartar}

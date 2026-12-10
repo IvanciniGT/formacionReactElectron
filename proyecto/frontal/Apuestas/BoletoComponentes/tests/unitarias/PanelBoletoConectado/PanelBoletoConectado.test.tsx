@@ -4,6 +4,8 @@ import {
   elegirSeleccion,
   seleccionarApostadas,
   seleccionarElegidas,
+  seleccionarGuardados,
+  seleccionarImporte,
 } from "@apuestas-deportivas/boleto-estado";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
@@ -94,6 +96,68 @@ describe("PanelBoletoConectado", () => {
       screen.getByRole("article", { name: "Boleto de apuesta" }).dataset.estado,
     ).toBe("VALIDADO");
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it("al validar ya es una apuesta hecha en el store; a la bandeja no cae hasta que se corta", () => {
+    const { store, despachar } = montar();
+    despachar(elegirSeleccion(LOCAL));
+    despachar(elegirSeleccion(GOLES));
+    fireEvent.keyDown(
+      screen.getByRole("button", { name: /^¡Mantén pulsado/ }),
+      { key: "Enter" },
+    );
+    expect(seleccionarGuardados(store.getState())).toHaveLength(1);
+    expect(seleccionarGuardados(store.getState())[0]?.textoTipo).toBe("Doble");
+    // Sigue colgando de la impresora: todavía no está entre los guardados que se enseñan.
+    expect(
+      screen.queryByRole("region", { name: "Boletos guardados" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Cortar y pedir otro" }),
+    );
+
+    expect(seleccionarGuardados(store.getState())).toHaveLength(1);
+    expect(
+      screen.getByRole("article", { name: "Boleto de apuesta" }).dataset.estado,
+    ).toBe("VACIO");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /^Ver el boleto: Doble/ }),
+    );
+
+    expect(
+      screen.getByRole("article", { name: "Boleto validado" }),
+    ).toHaveTextContent("Más de 2,5 goles");
+  });
+
+  it("el importe es el del store: + y − lo cambian allí, y el ticket lo sigue", () => {
+    const { store, despachar } = montar();
+    despachar(elegirSeleccion(LOCAL));
+
+    fireEvent.click(screen.getByRole("button", { name: "Más importe" }));
+
+    expect(seleccionarImporte(store.getState())).toBe(20);
+    expect(panel().textContent).toMatch(/Puedes ganar37,00\s€/);
+
+    fireEvent.click(screen.getByRole("button", { name: "Menos importe" }));
+    fireEvent.click(screen.getByRole("button", { name: "Menos importe" }));
+
+    expect(seleccionarImporte(store.getState())).toBe(5);
+  });
+
+  it("tras validar, el boleto nuevo vuelve al importe del principio", () => {
+    const { store, despachar } = montar();
+    despachar(elegirSeleccion(LOCAL));
+    fireEvent.click(screen.getByRole("button", { name: "Más importe" }));
+
+    fireEvent.keyDown(
+      screen.getByRole("button", { name: /^¡Mantén pulsado/ }),
+      { key: "Enter" },
+    );
+
+    expect(seleccionarGuardados(store.getState())[0]?.importe).toBe(20);
+    expect(seleccionarImporte(store.getState())).toBe(10);
   });
 
   it("si el jugador se va y tira el boleto: se vacía en el store y se avisa", () => {

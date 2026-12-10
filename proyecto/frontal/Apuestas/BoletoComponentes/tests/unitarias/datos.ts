@@ -1,5 +1,8 @@
 // Las selecciones de ejemplo de las pruebas. Las dos primeras, del mismo mercado.
-import type { DatosLinea } from "../../src";
+import type {
+  ApuestaGuardada,
+  LineaBoleto as DatosLinea,
+} from "@apuestas-deportivas/boleto-estado";
 
 export const LOCAL: DatosLinea = {
   seleccionId: "local",
@@ -32,3 +35,15 @@ export const AMBOS: DatosLinea = {
   evento: "Athletic – Valencia",
   cuota: 1.8,
 };
+
+// Un boleto validado y guardado, hecho con la máquina del boleto: con sus textos de verdad.
+import { apuestaDe, maquinaCon } from "../../src/Boleto/Boleto.MaquinaEstados";
+
+export function guardada(
+  id: string,
+  lineas: readonly DatosLinea[] = [LOCAL, GOLES],
+): ApuestaGuardada {
+  const apuesta = apuestaDe(maquinaCon({ lineas, importe: 10 }).propiedades);
+  if (apuesta === null) throw new Error("un boleto guardado tiene líneas");
+  return { ...apuesta, id, instanteMs: 0 };
+}

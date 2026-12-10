@@ -89,28 +89,46 @@ describe("sigue a las líneas que le dan", () => {
 });
 
 describe("el importe", () => {
-  it("con + y − se mueve por la lista y la cuenta se rehace", () => {
-    render(<Boleto lineas={[LOCAL]} />);
+  it("enseña el que le dan, y la cuenta sale con él; sin él, el del principio", () => {
+    const { rerender } = render(<Boleto lineas={[LOCAL]} />);
+    expect(fila("Importe")).toMatch(/10\s€/);
 
-    fireEvent.click(screen.getByRole("button", { name: "Más importe" }));
+    rerender(<Boleto lineas={[LOCAL]} importe={20} />);
+
     expect(fila("Importe")).toMatch(/20\s€/);
     expect(fila("Puedes ganar")).toMatch(/^37,00\s€$/);
-
-    fireEvent.click(screen.getByRole("button", { name: "Menos importe" }));
-    fireEvent.click(screen.getByRole("button", { name: "Menos importe" }));
-    expect(fila("Importe")).toMatch(/5\s€/);
   });
 
-  it("en el extremo, el botón se apaga", () => {
-    render(<Boleto lineas={[LOCAL]} />);
-    const mas = screen.getByRole("button", { name: "Más importe" });
+  it("+ y − avisan, pero el boleto no cambia el importe él solo", () => {
+    const onSubirImporte = vi.fn();
+    const onBajarImporte = vi.fn();
+    render(
+      <Boleto
+        lineas={[LOCAL]}
+        onSubirImporte={onSubirImporte}
+        onBajarImporte={onBajarImporte}
+      />,
+    );
 
-    fireEvent.click(mas);
-    fireEvent.click(mas);
-    fireEvent.click(mas);
+    fireEvent.click(screen.getByRole("button", { name: "Más importe" }));
+    fireEvent.click(screen.getByRole("button", { name: "Menos importe" }));
 
-    expect(fila("Importe")).toMatch(/100\s€/);
-    expect(mas).toBeDisabled();
+    expect(onSubirImporte).toHaveBeenCalledTimes(1);
+    expect(onBajarImporte).toHaveBeenCalledTimes(1);
+    expect(fila("Importe")).toMatch(/10\s€/);
+  });
+
+  it("en los extremos de la lista, el botón se apaga", () => {
+    const { rerender } = render(<Boleto lineas={[LOCAL]} importe={100} />);
+    expect(screen.getByRole("button", { name: "Más importe" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Menos importe" })).toBeEnabled();
+
+    rerender(<Boleto lineas={[LOCAL]} importe={1} />);
+
+    expect(screen.getByRole("button", { name: "Más importe" })).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: "Menos importe" }),
+    ).toBeDisabled();
   });
 });
 
@@ -132,9 +150,9 @@ describe("lo que dice el botón de validar", () => {
   });
 
   it("el premio del botón sigue al importe", () => {
-    render(<Boleto lineas={[LOCAL]} />);
+    const { rerender } = render(<Boleto lineas={[LOCAL]} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Más importe" }));
+    rerender(<Boleto lineas={[LOCAL]} importe={20} />);
 
     expect(botonValidar().textContent).toMatch(/a por 37,00\s€!$/);
   });
@@ -156,7 +174,7 @@ describe("validar", () => {
     expect(estado()).toBe("VALIDADO");
     expect(screen.getByText("Validado").dataset.fase).toBe("puesto");
     expect(onValidar).toHaveBeenCalledTimes(1);
-    expect(onValidar).toHaveBeenCalledWith({
+    expect(onValidar.mock.calls[0]?.[0]).toMatchObject({
       tipo: "combinada",
       lineas: [LOCAL, GOLES],
       importe: 10,
@@ -272,6 +290,34 @@ describe("validado", () => {
     expect(estado()).toBe("ABIERTO");
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
     expect(boleto()).toHaveTextContent("Marcan los dos");
+  });
+
+  it("al cortar avisa, una vez: el cortado hay que guardarlo", () => {
+    const onCortar = vi.fn();
+    render(<Boleto lineas={[LOCAL]} onCortar={onCortar} />);
+    fireEvent.keyDown(botonValidar(), { key: "Enter" });
+    expect(onCortar).not.toHaveBeenCalled();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Cortar y pedir otro" }),
+    );
+
+    expect(onCortar).toHaveBeenCalledTimes(1);
+  });
+
+  it("cada corte deja papel nuevo: el ticket es otro elemento, y pasa la cuchilla", () => {
+    const papel = () => boleto().querySelector("[data-tiron]");
+    const cuchillas = () => boleto().querySelectorAll("[class*='cuchilla']");
+    validar();
+    const sellado = papel();
+    expect(cuchillas()).toHaveLength(0);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Cortar y pedir otro" }),
+    );
+
+    expect(papel()).not.toBe(sellado);
+    expect(cuchillas()).toHaveLength(1);
   });
 
   it("al cortar sin selecciones fuera, queda vacío", () => {

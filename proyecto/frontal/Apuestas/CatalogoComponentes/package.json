@@ -31,6 +31,7 @@
     "verify": "npm run tipos && npm run lint && npm run format:check && npm run cobertura"
   },
   "dependencies": {
+    "@apuestas-deportivas/boleto-estado": "0.0.0",
     "@apuestas-deportivas/catalogo-estado-bueno": "0.0.0",
     "@apuestas-deportivas/catalogo-servicios-api": "0.0.0",
     "@apuestas-deportivas/maquina-estados": "0.0.0"

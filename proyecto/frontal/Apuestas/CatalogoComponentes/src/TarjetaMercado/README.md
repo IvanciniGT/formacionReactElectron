@@ -174,13 +174,13 @@ está en el store todavía: llega por props. Lo que no le hace falta va como `�
 
 Lo que lee la conectada:
 
-| Selector                     | Lee                                                                                                                       | Da                              |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `seleccionarMercadoPorId`    | `evento.detalle.mercadoPrincipal`, `evento.mercados`, y después el `mercadoPrincipal` de cada evento de `listado.eventos` | el mercado `e1-1x2` del listado |
-| `seleccionarCargandoEventos` | `listado.carga`, `evento.carga`                                                                                           | `false`                         |
-| (directo)                    | `evento.cargaMercados`: si se está cargando el grupo abierto                                                              | `"inactivo"`                    |
-| `seleccionarCargaCatalogo`   | `listado.carga`: si se ha pedido el listado                                                                               | `"listo"`                       |
-| `seleccionarCargaEvento`     | `evento.carga`: si se ha pedido un evento                                                                                 | `"inactivo"`                    |
+| Selector                      | Lee                                                                                                                       | Da                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `seleccionarMercadoPorId`     | `evento.detalle.mercadoPrincipal`, `evento.mercados`, y después el `mercadoPrincipal` de cada evento de `listado.eventos` | el mercado `e1-1x2` del listado |
+| `seleccionarMercadosPorSaber` | `listado.carga`, `evento.carga`, `evento.cargaMercados`: si todavía no se puede saber si el mercado existe                |
+| (directo)                     | `evento.cargaMercados`: si se está cargando el grupo abierto                                                              | `"inactivo"`                    |
+| `seleccionarCargaCatalogo`    | `listado.carga`: si se ha pedido el listado                                                                               | `"listo"`                       |
+| `seleccionarCargaEvento`      | `evento.carga`: si se ha pedido un evento                                                                                 | `"inactivo"`                    |
 
 Primero el evento abierto porque es el que se mantiene al día en tiempo real: si el jugador
 abre `e1`, un cambio de cuota o un cierre le llega a `evento`, no a `listado`. Mientras no se
@@ -226,7 +226,9 @@ cuotas. No es apostar.
 La regla es la **guarda de `ELEGIR`**: solo se elige una selección que esté como
 `apostable`. Y `apostable` lo deja escrito el efecto de cada transición (`conApostables`),
 porque depende del estado del mercado y de lo elegido y apostado en todas las selecciones, y
-cualquiera de esas cosas cambia con una transición. La cuenta, `sePuedeElegir`, para cada
+cualquiera de esas cosas cambia con una transición. La regla en sí no es de la tarjeta: es
+del boleto, y está en `@apuestas-deportivas/boleto-estado` (`sePuedeElegir`), que es quien
+la hace cumplir al elegir. La tarjeta la usa, añadiendo que el mercado esté abierto, para cada
 selección:
 
 1. Si el mercado no está **abierto**, ninguna.

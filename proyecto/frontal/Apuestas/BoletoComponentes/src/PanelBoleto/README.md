@@ -1,13 +1,16 @@
 # PanelBoleto
 
 La impresora de tickets pegada al borde derecho de la pantalla, con el [Boleto](../Boleto/README.md)
-colgando de ella. No sabe de apuestas: sabe salir, esconderse y avisar.
+colgando de ella y la bandeja de los boletos guardados al pie. No sabe de apuestas: sabe
+salir, esconderse y avisar.
 
 ```tsx
 <PanelBoleto
   lineas={lineas}
   onQuitar={…}
   onValidar={…}
+  onCortar={…}
+  guardados={boletosGuardados}
   saliendo={elJugadorSeVa}
   onQuedarse={…}
   onDescartar={…}
@@ -16,13 +19,30 @@ colgando de ella. No sabe de apuestas: sabe salir, esconderse y avisar.
 
 ## Las props
 
-Las del `Boleto` (`lineas`, `onQuitar`, `onValidar`) y las del aviso:
+Las del `Boleto` (`lineas`, `onQuitar`, `onValidar`, `onCortar`), los boletos guardados y
+las del aviso:
 
-| Prop          | Tipo                   | Qué es                                                                               |
-| ------------- | ---------------------- | ------------------------------------------------------------------------------------ |
-| `saliendo`    | `boolean`, opcional    | El jugador intenta irse de la página. Lo dice quien sabe de navegación.              |
-| `onQuedarse`  | `() => void`, opcional | Ha respondido «Me quedo».                                                            |
-| `onDescartar` | `() => void`, opcional | Ha respondido «Tirar el boleto»: quien lleva las selecciones las vacía y le deja ir. |
+| Prop          | Tipo                                   | Qué es                                                                                                    |
+| ------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `guardados`   | `readonly ApuestaGuardada[]`, opcional | Las apuestas hechas, la última la primera. Son las de la bandeja, salvo la que sigue colgando sin cortar. |
+| `saliendo`    | `boolean`, opcional                    | El jugador intenta irse de la página. Lo dice quien sabe de navegación.                                   |
+| `onQuedarse`  | `() => void`, opcional                 | Ha respondido «Me quedo».                                                                                 |
+| `onDescartar` | `() => void`, opcional                 | Ha respondido «Tirar el boleto»: quien lleva las selecciones las vacía y le deja ir.                      |
+
+## Lo que enseña
+
+De arriba abajo, tres cosas:
+
+- **El boleto actual, sin validar**: las selecciones elegidas, colgando de la impresora.
+- **El boleto recién validado**: el mismo ticket, sellado, hasta que el jugador lo corta.
+  Ya es una apuesta hecha (está la primera en `guardados`), pero mientras cuelga no se
+  enseña en la bandeja: el panel lleva la cuenta en su máquina (`colgados`).
+- **Los anteriores**: la bandeja «Mis boletos», al pie. Asoman los tres últimos resguardos;
+  al pulsar uno sube el boleto entero para volver a verlo. Sin boletos guardados, no hay
+  bandeja.
+
+El panel no guarda ninguno de ellos: le llegan por `lineas` y `guardados`, y avisa con
+`onValidar` y `onCortar` para que quien lo usa los guarde.
 
 ## Cuándo sale y cuándo se esconde
 
@@ -54,7 +74,7 @@ stateDiagram-v2
   AVISANDO --> OCULTO: DESCARTAR
 ```
 
-Además, `CONTAR` y `DESTRUIR`.
+Además, `CONTAR`, `COLGAR`, `DESCOLGAR` y `DESTRUIR`.
 
 Cuando llega cuántas selecciones hay, la máquina decide si es noticia. Lo es siempre que
 cambian, salvo la primera vez que se dice, si el boleto está vacío: `pendientes` nace en
@@ -72,6 +92,7 @@ bote y el boleto que cuelga se va de lado y vuelve como un péndulo. Sale seco, 
 | -------------- | -------------------------------------------------------------------------------------------------------------- |
 | `pendientes`   | Cuántas selecciones hay sin validar; `null` hasta que se dice por primera vez. Con cero, `AVISAR` no se puede. |
 | `atendido`     | El jugador está con el panel (puntero encima o foco dentro).                                                   |
+| `colgados`     | Cuántos boletos validados siguen colgando sin cortar (0 o 1): esos aún no caen a la bandeja.                   |
 | `temporizador` | El que lo esconde. Solo corre en `VISIBLE` y sin atender.                                                      |
 
 Todos los efectos acaban en `conTemporizador`, que deja el temporizador como toca en el

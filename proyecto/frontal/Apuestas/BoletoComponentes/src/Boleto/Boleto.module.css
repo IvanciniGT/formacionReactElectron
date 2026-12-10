@@ -24,7 +24,28 @@
 /* El papel cuelga inclinado hacia quien lo mira, y su sombra cae lejos: está suelto, no
    pegado al fondo. drop-shadow y no box-shadow, para que la sombra siga los dientes. */
 .caida {
+  position: relative;
   perspective: 56rem;
+}
+
+/* El papel nuevo, al crearse, sale de la ranura. */
+.papel {
+  animation: salir-de-la-ranura 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+
+/* La cuchilla: una raya que cruza el papel por arriba, de lado a lado, con su destello. */
+.cuchilla {
+  position: absolute;
+  top: 0.25rem;
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  height: 3px;
+  background: var(--tinta);
+  box-shadow: 0 0 0.75rem #fff;
+  transform-origin: left;
+  pointer-events: none;
+  animation: cortar 0.35s cubic-bezier(0.7, 0, 0.3, 1) both;
 }
 
 .ticket {
@@ -247,6 +268,13 @@
   user-select: none;
 }
 
+/* Con algo que apostar, el botón llama: dos ondas que salen de él, como un radar. Son
+   sombras y no elementos: el botón recorta lo que se sale (por la carga), pero no su
+   sombra. */
+.boleto[data-estado="ABIERTO"] .validar {
+  animation: llamada 1.8s ease-out infinite;
+}
+
 .validar:disabled {
   background: #6b7280;
   cursor: default;
@@ -278,6 +306,54 @@
 .boleto[data-estado="VALIDANDO"] .carga {
   transform: scaleX(1);
   transition: transform 0.9s linear;
+}
+
+@keyframes llamada {
+  0% {
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--accion) 60%, transparent),
+      0 0 0 0 color-mix(in srgb, var(--accion) 45%, transparent);
+  }
+
+  45% {
+    box-shadow:
+      0 0 0 0.9rem color-mix(in srgb, var(--accion) 0%, transparent),
+      0 0 0 0 color-mix(in srgb, var(--accion) 45%, transparent);
+  }
+
+  100% {
+    box-shadow:
+      0 0 0 0.9rem color-mix(in srgb, var(--accion) 0%, transparent),
+      0 0 0 1.5rem color-mix(in srgb, var(--accion) 0%, transparent);
+  }
+}
+
+@keyframes salir-de-la-ranura {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-1.5rem);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes cortar {
+  0% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
 }
 
 @keyframes tiron-a {

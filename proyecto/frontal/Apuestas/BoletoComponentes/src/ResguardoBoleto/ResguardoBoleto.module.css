@@ -1,0 +1,81 @@
+/* Un trozo de ticket, pequeño. Al montarse cae desde arriba girando y rebota al llegar. */
+
+.resguardo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.625rem;
+  border: 0;
+  border-top: 2px dashed #9ca3af;
+  background: var(--boleto-papel, #fff);
+  box-shadow: 0 0.25rem 0.5rem rgb(17 24 39 / 25%);
+  color: var(--boleto-tinta, #111827);
+  font-family:
+    "Space Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.6875rem;
+  text-align: left;
+  cursor: pointer;
+  animation: caer 0.7s both;
+}
+
+.resguardo:hover {
+  transform: translateY(-0.25rem);
+}
+
+.resguardo:focus-visible {
+  outline: 3px solid var(--boleto-accion, #1d4ed8);
+  outline-offset: 2px;
+}
+
+.tipo {
+  text-transform: uppercase;
+}
+
+.ganancia {
+  padding: 0 0.25rem;
+  background: var(--boleto-rotulador, #fde047);
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cae acelerando, llega al 60 % y rebota dos veces. */
+@keyframes caer {
+  0% {
+    opacity: 0;
+    transform: translateY(-70vh) rotate(-14deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.7);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  60% {
+    transform: translateY(0) rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+
+  72% {
+    transform: translateY(-0.75rem) rotate(2deg);
+    animation-timing-function: ease-in;
+  }
+
+  84% {
+    transform: translateY(0);
+  }
+
+  92% {
+    transform: translateY(-0.2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resguardo {
+    animation-duration: 0.01s;
+  }
+}

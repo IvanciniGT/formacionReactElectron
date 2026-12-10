@@ -1,9 +1,9 @@
 // La máquina de estados del boleto de apuesta, con los pasos de dia8.md, como la de la
 // píldora. El dibujo y la explicación, en el README.md de esta carpeta.
 //
-// El boleto no elige selecciones: se eligen fuera, en las tarjetas de mercado, y le llegan
-// como líneas. Lo suyo es el importe, la cuenta (qué tipo de apuesta sale, cuánto se
-// apuesta, cuánto se puede ganar) y validarlo, que se hace manteniendo pulsado un botón.
+// El boleto no guarda nada del negocio: las selecciones y el importe le llegan de fuera, y
+// las cuentas las hace boleto-estado. Lo suyo es lo que pasa en la pantalla: cómo se dice
+// la cuenta, y validar, que se hace manteniendo pulsado un botón, con su temporizador.
 import {
   crearMaquina,
   transicionar,
@@ -14,50 +14,49 @@ import {
   type MaquinaInternaDeEstados as MaquinaInternaGenerica,
   type Transicion as TransicionGenerica,
 } from "@apuestas-deportivas/maquina-estados";
+import {
+  calcularCuenta,
+  IMPORTE_INICIAL,
+  importeVecino,
+  type ApuestaValidada,
+  type CuentaBoleto,
+  type LineaBoleto,
+  type TipoApuesta,
+} from "@apuestas-deportivas/boleto-estado";
 
 // Paso 0: los tipos. Las propiedades del componente y los parámetros de las transiciones.
 
-// Una selección en el boleto. Lo que el boleto necesita de ella, ya resuelto por quien se
-// la da: no busca nada en el catálogo.
-export interface DatosLinea {
-  readonly seleccionId: string;
-  // Para saber si dos líneas son del mismo mercado: entonces no se pueden combinar.
-  readonly mercadoId: string;
-  readonly descripcion: string;
-  readonly evento: string;
-  readonly cuota: number;
-}
+// Los modelos son los del estado del boleto (boleto-estado): una línea, una apuesta. Aquí
+// solo se les pone el nombre con el que los usa el componente.
 
-// Combinada: una sola apuesta, se aciertan todas o se pierde, y las cuotas se multiplican.
-// Simples: una apuesta por línea, cada una con el importe.
-export type TipoApuesta = "combinada" | "simples";
+// Una selección en el boleto, ya resuelta por quien se la da: el boleto no busca nada en
+// el catálogo.
+export type DatosLinea = Readonly<LineaBoleto>;
 
-// Los importes entre los que se mueve el jugador con − y +.
-export const IMPORTES: readonly number[] = [1, 2, 5, 10, 20, 50, 100];
-export const IMPORTE_INICIAL = 10;
+// Lo que se apuesta al validar: lo que recibe quien escucha onValidar. Lleva los textos del
+// ticket como estaban al validar: quien lo vuelva a enseñar (el boleto guardado en la
+// bandeja) no tiene que rehacerlos.
+export type Apuesta = ApuestaValidada;
+
+export type { TipoApuesta };
 
 // Cuánto hay que mantener pulsado para validar. Lo bastante para que no sea un toque sin
 // querer, y lo bastante poco para no desesperar.
 export const MS_PARA_VALIDAR = 900;
 
-// Lo que sale de unas líneas y un importe. Lo calculan los efectos y queda en las
-// propiedades: quien pinta no hace cuentas.
-export interface Cuenta {
-  // null con el boleto vacío.
-  readonly tipo: TipoApuesta | null;
+// La cuenta de boleto-estado, y cómo se dice: lo que añade el componente son las palabras.
+export interface Cuenta extends CuentaBoleto {
   readonly textoTipo: string;
-  // Solo en una combinada: el producto de las cuotas.
-  readonly cuotaTotal: number | null;
-  readonly totalApostado: number;
-  // Lo que se puede ganar. En simples es lo máximo: de dos del mismo mercado solo puede
-  // ganar una, así que cuenta la mejor cuota de cada mercado.
-  readonly ganancia: number;
   readonly etiquetaGanancia: string;
 }
 
 export interface PropiedadesBoleto extends Cuenta {
+  // Lo que llega de fuera: las selecciones y el importe. El boleto no los cambia.
   readonly lineas: readonly DatosLinea[];
   readonly importe: number;
+  // Si hay un importe mayor y uno menor al que pasar, y el boleto está para tocarse.
+  readonly puedeSubir: boolean;
+  readonly puedeBajar: boolean;
   // Lo que se lee en el ticket, ya con su formato: quien pinta no da formato a nada.
   readonly textoCuotaTotal: string;
   readonly textoImporte: string;
@@ -66,23 +65,23 @@ export interface PropiedadesBoleto extends Cuenta {
   // Lo que dice el botón de validar. Cambia con el estado y con lo que se puede ganar:
   // anima a pulsar enseñando el premio, y a aguantar mientras se pulsa.
   readonly textoValidar: string;
+  // Cuántos boletos se han cortado ya de este rollo. Cada corte deja papel nuevo: quien
+  // pinta lo usa para saber que el ticket es otro.
+  readonly cortes: number;
   // El que valida cuando se ha mantenido pulsado lo suficiente. Se guarda para pararlo.
   readonly temporizador: ReturnType<typeof setTimeout> | null;
 }
 
-// Lo que se apuesta al validar: lo que recibe quien escucha onValidar.
-export interface Apuesta {
-  readonly tipo: TipoApuesta;
+// Llega de fuera lo que hay ahora: todas las selecciones, y el importe.
+export interface ParametrosDatos {
   readonly lineas: readonly DatosLinea[];
   readonly importe: number;
-  readonly cuotaTotal: number | null;
-  readonly totalApostado: number;
-  readonly ganancia: number;
 }
 
-// Llegan las líneas de fuera: las que hay ahora, todas.
-export interface ParametrosLineas {
-  readonly lineas: readonly DatosLinea[];
+// Cortar el boleto validado: lo que hay fuera en ese momento, y a quién se le dice que se
+// ha cortado.
+export interface ParametrosCortar extends ParametrosDatos {
+  readonly alCortar: () => void;
 }
 
 // A quién se le dice que el boleto se ha validado, y con qué apuesta. Lo lleva quien pulsa,
@@ -91,10 +90,8 @@ export interface ParametrosValidar {
   readonly alValidar: (apuesta: Apuesta) => void;
 }
 
-// Las cuentas. Funciones puras: se prueban sin máquina.
-
-// El dinero, al céntimo: 1,85 × 2,1 × 10 no da 38,85 en coma flotante.
-const alCentimo = (euros: number) => Math.round(euros * 100) / 100;
+// Cómo se dice una cuenta. Los números los hace boleto-estado (calcularCuenta): es regla
+// del negocio, y la comparte con quien más la necesite.
 
 const NOMBRES_COMBINADA = ["", "Simple", "Doble", "Triple"];
 
@@ -102,50 +99,28 @@ export function calcular(
   lineas: readonly DatosLinea[],
   importe: number,
 ): Cuenta {
-  if (lineas.length === 0) {
-    return {
-      tipo: null,
-      textoTipo: "Sin selecciones",
-      cuotaTotal: null,
-      totalApostado: 0,
-      ganancia: 0,
-      etiquetaGanancia: "Puedes ganar",
-    };
+  const cuenta = calcularCuenta(lineas, importe);
+  switch (cuenta.tipo) {
+    case null:
+      return {
+        ...cuenta,
+        textoTipo: "Sin selecciones",
+        etiquetaGanancia: "Puedes ganar",
+      };
+    case "simples":
+      return {
+        ...cuenta,
+        textoTipo: `${lineas.length} simples`,
+        etiquetaGanancia: "Ganas hasta",
+      };
+    case "combinada":
+      return {
+        ...cuenta,
+        textoTipo:
+          NOMBRES_COMBINADA[lineas.length] ?? `Combinada de ${lineas.length}`,
+        etiquetaGanancia: "Puedes ganar",
+      };
   }
-  // La mejor cuota de cada mercado: si hay tantas como líneas, ninguna comparte mercado.
-  const mejorPorMercado = new Map<string, number>();
-  for (const linea of lineas) {
-    mejorPorMercado.set(
-      linea.mercadoId,
-      Math.max(mejorPorMercado.get(linea.mercadoId) ?? 0, linea.cuota),
-    );
-  }
-  if (mejorPorMercado.size < lineas.length) {
-    const mejores = [...mejorPorMercado.values()];
-    return {
-      tipo: "simples",
-      textoTipo: `${lineas.length} simples`,
-      cuotaTotal: null,
-      totalApostado: alCentimo(importe * lineas.length),
-      ganancia: alCentimo(mejores.reduce((suma, c) => suma + c * importe, 0)),
-      etiquetaGanancia: "Ganas hasta",
-    };
-  }
-  const cuotaTotal = lineas.reduce((producto, l) => producto * l.cuota, 1);
-  return {
-    tipo: "combinada",
-    textoTipo:
-      NOMBRES_COMBINADA[lineas.length] ?? `Combinada de ${lineas.length}`,
-    cuotaTotal: alCentimo(cuotaTotal),
-    totalApostado: importe,
-    ganancia: alCentimo(cuotaTotal * importe),
-    etiquetaGanancia: "Puedes ganar",
-  };
-}
-
-// El importe de al lado en la lista, o null si no hay más.
-export function importeVecino(importe: number, pasos: 1 | -1): number | null {
-  return IMPORTES[IMPORTES.indexOf(importe) + pasos] ?? null;
 }
 
 // El dinero, como se lee. Con espacio de no separación: que «18,50» y «€» no queden en
@@ -177,7 +152,10 @@ export const PROPIEDADES_INICIALES: PropiedadesBoleto = {
   ...textosDe(calcular([], IMPORTE_INICIAL), IMPORTE_INICIAL),
   lineas: [],
   importe: IMPORTE_INICIAL,
+  puedeSubir: importeVecino(IMPORTE_INICIAL, 1) !== null,
+  puedeBajar: importeVecino(IMPORTE_INICIAL, -1) !== null,
   textoValidar: TEXTO_SIN_SELECCIONES,
+  cortes: 0,
   temporizador: null,
 };
 
@@ -259,12 +237,18 @@ function conCuenta(
   const lineas = cambios.lineas ?? anteriores.lineas;
   const importe = cambios.importe ?? anteriores.importe;
   const cuenta = calcular(lineas, importe);
+  // El importe se cambia mientras el boleto está para tocarse: ni pulsado ni validado.
+  const seToca =
+    destino === EstadoBoleto.VACIO || destino === EstadoBoleto.ABIERTO;
   return {
     ...cuenta,
     ...textosDe(cuenta, importe),
     lineas,
     importe,
+    puedeSubir: seToca && importeVecino(importe, 1) !== null,
+    puedeBajar: seToca && importeVecino(importe, -1) !== null,
     textoValidar: textoDelBoton(destino, cuenta),
+    cortes: anteriores.cortes,
     temporizador: null,
   };
 }
@@ -278,57 +262,27 @@ const SIGUE_A_LAS_SELECCIONES: readonly EstadoBoleto[] = [
   EstadoBoleto.VALIDANDO,
 ];
 
-const anotarLineas = ({
+const anotarDatos = ({
   maquina: { propiedades },
-  parametros: { lineas },
+  parametros: { lineas, importe },
   destino,
-}: ContextoEfecto<ParametrosLineas>) =>
-  conCuenta(destino, propiedades, { lineas });
+}: ContextoEfecto<ParametrosDatos>) =>
+  conCuenta(destino, propiedades, { lineas, importe });
 
-export const ANOTAR: Transicion<ParametrosLineas> = {
+export const ANOTAR: Transicion<ParametrosDatos> = {
   nombre: "anotar",
   origen: SIGUE_A_LAS_SELECCIONES,
   destino: EstadoBoleto.ABIERTO,
   guarda: ({ parametros }) => parametros.lineas.length > 0,
-  efecto: anotarLineas,
+  efecto: anotarDatos,
 };
 
-export const VACIAR: Transicion<ParametrosLineas> = {
+export const VACIAR: Transicion<ParametrosDatos> = {
   nombre: "vaciar",
   origen: SIGUE_A_LAS_SELECCIONES,
   destino: EstadoBoleto.VACIO,
   guarda: ({ parametros }) => parametros.lineas.length === 0,
-  efecto: anotarLineas,
-};
-
-// El importe se puede ir eligiendo antes de tener selecciones. No cambian de estado.
-const CON_IMPORTE_LIBRE: readonly EstadoBoleto[] = [
-  EstadoBoleto.VACIO,
-  EstadoBoleto.ABIERTO,
-];
-
-export const SUBIR_IMPORTE: Transicion<void> = {
-  nombre: "subirImporte",
-  origen: CON_IMPORTE_LIBRE,
-  destino: null,
-  guarda: ({ maquina }) =>
-    importeVecino(maquina.propiedades.importe, 1) !== null,
-  efecto: ({ maquina: { propiedades }, destino }) =>
-    conCuenta(destino, propiedades, {
-      importe: importeVecino(propiedades.importe, 1) ?? propiedades.importe,
-    }),
-};
-
-export const BAJAR_IMPORTE: Transicion<void> = {
-  nombre: "bajarImporte",
-  origen: CON_IMPORTE_LIBRE,
-  destino: null,
-  guarda: ({ maquina }) =>
-    importeVecino(maquina.propiedades.importe, -1) !== null,
-  efecto: ({ maquina: { propiedades }, destino }) =>
-    conCuenta(destino, propiedades, {
-      importe: importeVecino(propiedades.importe, -1) ?? propiedades.importe,
-    }),
+  efecto: anotarDatos,
 };
 
 // Se empieza a mantener pulsado: si se aguanta MS_PARA_VALIDAR, se valida solo, y avisa a
@@ -375,23 +329,36 @@ export const VALIDAR: Transicion<ParametrosValidar> = {
 
 // El boleto validado se corta y queda uno nuevo. Mientras estaba sellado no hacía caso a
 // las selecciones de fuera, así que al cortarlo se le dicen las que hay: si no hay
-// ninguna, queda vacío; si las hay, sigue abierto con ellas. El importe vuelve al del
-// principio.
-export const CORTAR: Transicion<ParametrosLineas> = {
+// ninguna, queda vacío; si las hay, sigue abierto con ellas.
+//
+// Su efecto, como el de validar, avisa hacia fuera: el boleto cortado ya no es cosa de esta
+// máquina, y alguien tiene que guardarlo.
+function cortarElPapel({
+  maquina: { propiedades },
+  parametros: { lineas, importe, alCortar },
+  destino,
+}: ContextoEfecto<ParametrosCortar>): PropiedadesBoleto {
+  alCortar();
+  return {
+    ...conCuenta(destino, PROPIEDADES_INICIALES, { lineas, importe }),
+    cortes: propiedades.cortes + 1,
+  };
+}
+
+export const CORTAR: Transicion<ParametrosCortar> = {
   nombre: "cortar",
   origen: [EstadoBoleto.VALIDADO],
   destino: EstadoBoleto.VACIO,
   guarda: ({ parametros }) => parametros.lineas.length === 0,
-  efecto: () => PROPIEDADES_INICIALES,
+  efecto: cortarElPapel,
 };
 
-export const CORTAR_Y_SEGUIR: Transicion<ParametrosLineas> = {
+export const CORTAR_Y_SEGUIR: Transicion<ParametrosCortar> = {
   nombre: "cortarYSeguir",
   origen: [EstadoBoleto.VALIDADO],
   destino: EstadoBoleto.ABIERTO,
   guarda: ({ parametros }) => parametros.lineas.length > 0,
-  efecto: ({ parametros: { lineas }, destino }) =>
-    conCuenta(destino, PROPIEDADES_INICIALES, { lineas }),
+  efecto: cortarElPapel,
 };
 
 export const DESTRUIR: Transicion<void> = {
@@ -409,8 +376,6 @@ export const DESTRUIR: Transicion<void> = {
 export const TransicionBoleto = {
   ANOTAR,
   VACIAR,
-  SUBIR_IMPORTE,
-  BAJAR_IMPORTE,
   PULSAR,
   SOLTAR,
   VALIDAR,
@@ -435,15 +400,16 @@ export function crearBoleto(
 
 // Lo que llega de fuera, a la transición que toca. Si la máquina no deja (ya está
 // validado), se ignora: el boleto sellado no cambia.
-export function alRecibir(boleto: Boleto, lineas: readonly DatosLinea[]) {
-  boleto.ejecutarSiSePuede(lineas.length > 0 ? ANOTAR : VACIAR, { lineas });
+export function alRecibir(boleto: Boleto, datos: ParametrosDatos) {
+  boleto.ejecutarSiSePuede(datos.lineas.length > 0 ? ANOTAR : VACIAR, datos);
 }
 
 // Cortar el boleto validado: la transición que toca según haya o no selecciones fuera.
-export function alCortar(boleto: Boleto, lineas: readonly DatosLinea[]) {
-  boleto.ejecutarSiSePuede(lineas.length > 0 ? CORTAR_Y_SEGUIR : CORTAR, {
-    lineas,
-  });
+export function alCortar(boleto: Boleto, parametros: ParametrosCortar) {
+  boleto.ejecutarSiSePuede(
+    parametros.lineas.length > 0 ? CORTAR_Y_SEGUIR : CORTAR,
+    parametros,
+  );
 }
 
 // Para el primer render: la máquina ya con las líneas, sin esperar a que exista la de
@@ -455,12 +421,13 @@ const sinDisparar: DispararTransicion<EstadoBoleto, PropiedadesBoleto> = (
   throw new Error(`${transicion.nombre}: aquí no se puede disparar`);
 };
 
-export function maquinaCon(
-  lineas: readonly DatosLinea[],
-): MaquinaInternaDeEstados {
-  return lineas.length > 0
-    ? transicionar(MAQUINA_INICIAL, ANOTAR, { lineas }, sinDisparar)
-    : MAQUINA_INICIAL;
+export function maquinaCon(datos: ParametrosDatos): MaquinaInternaDeEstados {
+  return transicionar(
+    MAQUINA_INICIAL,
+    datos.lineas.length > 0 ? ANOTAR : VACIAR,
+    datos,
+    sinDisparar,
+  );
 }
 
 // La apuesta que sale de un boleto con líneas.
@@ -473,5 +440,11 @@ export function apuestaDe(propiedades: PropiedadesBoleto): Apuesta | null {
     cuotaTotal: propiedades.cuotaTotal,
     totalApostado: propiedades.totalApostado,
     ganancia: propiedades.ganancia,
+    textoTipo: propiedades.textoTipo,
+    textoCuotaTotal: propiedades.textoCuotaTotal,
+    textoImporte: propiedades.textoImporte,
+    textoTotalApostado: propiedades.textoTotalApostado,
+    textoGanancia: propiedades.textoGanancia,
+    etiquetaGanancia: propiedades.etiquetaGanancia,
   };
 }

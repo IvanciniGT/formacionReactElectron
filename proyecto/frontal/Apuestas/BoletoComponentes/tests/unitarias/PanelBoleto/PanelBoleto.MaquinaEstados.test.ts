@@ -220,6 +220,36 @@ describe("el aviso al irse", () => {
   });
 });
 
+describe("el boleto validado que sigue colgando", () => {
+  it("al validarse cuelga uno; al cortarlo, ninguno; y el panel no se mueve", () => {
+    const panel = visible();
+
+    panel.ejecutar(T.COLGAR);
+    expect(panel.propiedades.colgados).toBe(1);
+    expect(panel.estado).toBe(E.VISIBLE);
+
+    panel.ejecutar(T.DESCOLGAR);
+    expect(panel.propiedades.colgados).toBe(0);
+    expect(panel.estado).toBe(E.VISIBLE);
+  });
+
+  it("también con el panel escondido, y sin arrancar ningún temporizador", () => {
+    const panel = crearPanel(vi.fn());
+
+    panel.ejecutar(T.COLGAR);
+
+    expect(panel.estado).toBe(E.OCULTO);
+    expect(panel.propiedades.colgados).toBe(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("sin ninguno colgando no hay nada que descolgar", () => {
+    const panel = visible();
+
+    expect(panel.sePuede(T.DESCOLGAR, undefined)).toBe(false);
+  });
+});
+
 describe("el final", () => {
   it("DESTRUIR para el temporizador, y después no hace caso a nada", () => {
     const alCambiar = vi.fn();

@@ -11,13 +11,19 @@ import {
   type EstadoConCatalogo,
 } from "@apuestas-deportivas/catalogo-estado-bueno";
 import type { Evento } from "@apuestas-deportivas/catalogo-servicios-api";
-import { combineSlices, configureStore, isPlain } from "@reduxjs/toolkit";
+import {
+  combineSlices,
+  configureStore,
+  createDynamicMiddleware,
+  isPlain,
+} from "@reduxjs/toolkit";
 import { EVENTOS } from "./catalogo-de-ejemplo";
 
 export function crearStoreDePrueba(eventos: readonly Evento[] = EVENTOS) {
   const raiz = combineSlices().withLazyLoadedSlices<
     EstadoConCatalogo & EstadoConBoleto
   >();
+  const dinamicos = createDynamicMiddleware();
   const store = configureStore({
     reducer: raiz,
     middleware: (porDefecto) =>
@@ -27,10 +33,13 @@ export function crearStoreDePrueba(eventos: readonly Evento[] = EVENTOS) {
           isSerializable: (valor: unknown) =>
             isPlain(valor) || valor instanceof Date,
         },
-      }),
+      }).prepend(dinamicos.middleware),
   });
   raiz.inject({ reducerPath: "catalogo" as const, reducer: reducerCatalogo });
-  raiz.inject(crearModuloBoleto());
+  const boleto = crearModuloBoleto();
+  raiz.inject(boleto);
+  // Los efectos del boleto: los que hacen la línea mirando el catálogo.
+  dinamicos.addMiddleware(boleto.middleware);
   store.dispatch(recibirListadoEventos({ eventos, instante: new Date() }));
   return store;
 }

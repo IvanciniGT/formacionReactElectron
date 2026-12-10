@@ -20,6 +20,7 @@ import {
   type MaquinaInternaDeEstados as MaquinaInternaGenerica,
   type Transicion as TransicionGenerica,
 } from "@apuestas-deportivas/maquina-estados";
+import { sePuedeElegir as nuncaTodas } from "@apuestas-deportivas/boleto-estado";
 
 // Paso 0: los tipos. Las propiedades del componente y los parámetros de las transiciones.
 
@@ -128,31 +129,26 @@ export function situar(datos: DatosMercado): EstadoConDatos {
   }
 }
 
-// La regla de dia9.md: «¿Puedo apostar a todas las selecciones disponibles? NO». Elegir
-// todas las de un mercado es cubrir todos los resultados: no es apostar. Y cuentan igual las
-// que están en el boleto que aquellas a las que ya se ha apostado antes (dia9.md: apostable
-// «viene condicionado por… el resto de selecciones a las que haya apostado previamente»).
+// La regla de «nunca todas» (dia9.md) no es de la tarjeta: es del boleto, y está en
+// boleto-estado, que es quien la hace cumplir. Aquí se le añade lo que sí sabe la tarjeta:
+// que solo se elige en un mercado abierto.
 //
-// Así que, en un mercado abierto, se puede elegir cualquiera mientras no sea la última que
-// falta por cubrir; las ya cubiertas, siempre (para quitarlas del boleto, o volver a
-// apostar a ellas). Un mercado de una sola selección no tiene «todas las demás»: esa se
-// puede elegir.
-//
-// cubiertas puede traer selecciones de otros mercados (el boleto y las apuestas enteros):
-// solo cuentan las de este.
-//
-// Es la cuenta, sin máquina. La máquina la usa en conApostables para dejar escrito, en cada
-// transición, cuáles se pueden elegir.
+// La máquina la usa en conApostables para dejar escrito, en cada transición, cuáles se
+// pueden elegir: así el botón se apaga antes de que nadie lo pulse.
 export function sePuedeElegir(
   estado: EstadoMercadoTarjeta,
   selecciones: readonly Pick<Seleccion, "id">[],
   cubiertas: readonly Id[],
   seleccionId: Id,
 ): boolean {
-  if (estado !== EstadoMercadoTarjeta.ABIERTO) return false;
-  if (cubiertas.includes(seleccionId) || selecciones.length < 2) return true;
-  const deEste = selecciones.filter((s) => cubiertas.includes(s.id)).length;
-  return deEste < selecciones.length - 1;
+  return (
+    estado === EstadoMercadoTarjeta.ABIERTO &&
+    nuncaTodas(
+      selecciones.map((s) => s.id),
+      cubiertas,
+      seleccionId,
+    )
+  );
 }
 
 // Lo último que hace el efecto de cada transición: dejar escrito cuáles se pueden elegir en

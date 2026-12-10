@@ -1,23 +1,33 @@
 # Boleto
 
 El ticket de la apuesta. Las selecciones **no se eligen aquí**: se eligen en las tarjetas de
-mercado y le llegan como líneas. Lo suyo es el importe, la cuenta y validar.
+mercado y le llegan como líneas, igual que el importe. Lo suyo es lo que pasa en la pantalla:
+cómo se dice la cuenta, y validar.
+
+No guarda nada del negocio. Los modelos (una línea, una apuesta), las cuentas y los importes
+son de `@apuestas-deportivas/boleto-estado`; aquí están las palabras y el temporizador.
 
 ```tsx
 <Boleto
   lineas={lineas}
+  importe={importe}
   onQuitar={(seleccionId) => …}
+  onSubirImporte={() => …}
+  onBajarImporte={() => …}
   onValidar={(apuesta) => …}
 />
 ```
 
 ## Las props
 
-| Prop        | Tipo                              | Qué es                                                                                           |
-| ----------- | --------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `lineas`    | `readonly DatosLinea[]`           | Las selecciones elegidas, todas las que hay ahora, en el orden en que se imprimen.               |
-| `onQuitar`  | `(seleccionId) => void`, opcional | Se ha pulsado la × de una línea. El boleto no la quita: se la quita quien lleva las selecciones. |
-| `onValidar` | `(apuesta) => void`, opcional     | El boleto se ha validado: lo que se apuesta (tipo, líneas, importe, total y ganancia).           |
+| Prop                               | Tipo                              | Qué es                                                                                                        |
+| ---------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `lineas`                           | `readonly DatosLinea[]`           | Las selecciones elegidas, todas las que hay ahora, en el orden en que se imprimen.                            |
+| `importe`                          | `number`, opcional                | Cuánto se apuesta. Lo lleva quien usa el boleto; sin él, 10 €.                                                |
+| `onQuitar`                         | `(seleccionId) => void`, opcional | Se ha pulsado la × de una línea. El boleto no la quita: se la quita quien lleva las selecciones.              |
+| `onSubirImporte`, `onBajarImporte` | `() => void`, opcional            | Se ha pulsado + o −. El boleto no cambia el importe: lo cambia quien lo lleva.                                |
+| `onValidar`                        | `(apuesta) => void`, opcional     | El boleto se ha validado: lo que se apuesta (tipo, líneas, importe, total, ganancia y los textos del ticket). |
+| `onCortar`                         | `() => void`, opcional            | El validado se ha cortado: queda un boleto nuevo, y el cortado hay que guardarlo.                             |
 
 Una `DatosLinea` lleva `seleccionId`, `mercadoId`, `descripcion`, `evento` y `cuota`. El
 `mercadoId` es para saber si dos líneas son del mismo mercado.
@@ -34,8 +44,8 @@ stateDiagram-v2
   [*] --> VACIO
   VACIO --> ABIERTO: ANOTAR (llegan líneas)
   ABIERTO --> VACIO: VACIAR (se quedan en ninguna)
-  ABIERTO --> ABIERTO: ANOTAR · SUBIR_IMPORTE · BAJAR_IMPORTE
-  VACIO --> VACIO: SUBIR_IMPORTE · BAJAR_IMPORTE
+  ABIERTO --> ABIERTO: ANOTAR (otras líneas, u otro importe)
+  VACIO --> VACIO: VACIAR (otro importe)
   ABIERTO --> VALIDANDO: PULSAR
   VALIDANDO --> ABIERTO: SOLTAR · ANOTAR
   VALIDANDO --> VACIO: VACIAR
@@ -47,29 +57,28 @@ stateDiagram-v2
 
 Además, desde cualquiera, `DESTRUIR` → `DESTRUIDO`, al salir del DOM: para el temporizador.
 
-| Estado      | Qué se ve                                           | Qué se puede hacer                          |
-| ----------- | --------------------------------------------------- | ------------------------------------------- |
-| `VACIO`     | «Pulsa una cuota y sale impresa aquí.»              | Elegir el importe.                          |
-| `ABIERTO`   | Las líneas y la cuenta.                             | Quitar líneas, cambiar el importe, validar. |
-| `VALIDANDO` | El papel tiembla, el sello baja, el botón se llena. | Soltar.                                     |
-| `VALIDADO`  | El sello puesto y el código de barras.              | Cortarlo y pedir otro.                      |
+| Estado      | Qué se ve                                           | Qué se puede hacer                                      |
+| ----------- | --------------------------------------------------- | ------------------------------------------------------- |
+| `VACIO`     | «Pulsa una cuota y sale impresa aquí.»              | Pedir otro importe.                                     |
+| `ABIERTO`   | Las líneas y la cuenta.                             | Pedir que se quite una línea u otro importe, y validar. |
+| `VALIDANDO` | El papel tiembla, el sello baja, el botón se llena. | Soltar.                                                 |
+| `VALIDADO`  | El sello puesto y el código de barras.              | Cortarlo y pedir otro.                                  |
 
 Que la apuesta sea **combinada o simples no es un estado**: es una cuenta sobre las líneas,
 y vale igual abierto, validando y validado. Va en las propiedades (`tipo`).
 
 ### Las transiciones
 
-| Transición                       | Destino           | Desde                           | Guarda                   |
-| -------------------------------- | ----------------- | ------------------------------- | ------------------------ |
-| `ANOTAR`                         | `ABIERTO`         | `VACIO`, `ABIERTO`, `VALIDANDO` | llegan líneas            |
-| `VACIAR`                         | `VACIO`           | ídem                            | no llega ninguna         |
-| `SUBIR_IMPORTE`, `BAJAR_IMPORTE` | el mismo (`null`) | `VACIO`, `ABIERTO`              | hay otro importe al lado |
-| `PULSAR`                         | `VALIDANDO`       | `ABIERTO`                       | —                        |
-| `SOLTAR`                         | `ABIERTO`         | `VALIDANDO`                     | —                        |
-| `VALIDAR`                        | `VALIDADO`        | `ABIERTO`, `VALIDANDO`          | —                        |
-| `CORTAR`                         | `VACIO`           | `VALIDADO`                      | fuera no hay selecciones |
-| `CORTAR_Y_SEGUIR`                | `ABIERTO`         | `VALIDADO`                      | fuera hay selecciones    |
-| `DESTRUIR`                       | `DESTRUIDO`       | cualquiera menos él             | —                        |
+| Transición        | Destino     | Desde                           | Guarda                   |
+| ----------------- | ----------- | ------------------------------- | ------------------------ |
+| `ANOTAR`          | `ABIERTO`   | `VACIO`, `ABIERTO`, `VALIDANDO` | llegan líneas            |
+| `VACIAR`          | `VACIO`     | ídem                            | no llega ninguna         |
+| `PULSAR`          | `VALIDANDO` | `ABIERTO`                       | —                        |
+| `SOLTAR`          | `ABIERTO`   | `VALIDANDO`                     | —                        |
+| `VALIDAR`         | `VALIDADO`  | `ABIERTO`, `VALIDANDO`          | —                        |
+| `CORTAR`          | `VACIO`     | `VALIDADO`                      | fuera no hay selecciones |
+| `CORTAR_Y_SEGUIR` | `ABIERTO`   | `VALIDADO`                      | fuera hay selecciones    |
+| `DESTRUIR`        | `DESTRUIDO` | cualquiera menos él             | —                        |
 
 - **`PULSAR`** programa un temporizador de `MS_PARA_VALIDAR` (900 ms) que dispara `VALIDAR`.
   Cualquier otra transición lo para.
@@ -95,7 +104,8 @@ hook no calcula ni da formato a nada.
 | Propiedad                                                                | Qué guarda                                                                                                                 |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
 | `lineas`                                                                 | Las selecciones impresas.                                                                                                  |
-| `importe`                                                                | Uno de `IMPORTES`: 1, 2, 5, 10, 20, 50, 100. Empieza en 10.                                                                |
+| `importe`                                                                | El que llega de fuera.                                                                                                     |
+| `puedeSubir`, `puedeBajar`                                               | Si hay un importe vecino al que pasar y el boleto está para tocarse (ni pulsado ni validado).                              |
 | `tipo`                                                                   | `combinada`, `simples` o `null` (vacío).                                                                                   |
 | `textoTipo`                                                              | «Simple», «Doble», «Triple», «Combinada de 4», «2 simples»…                                                                |
 | `cuotaTotal`                                                             | En una combinada, el producto de las cuotas.                                                                               |
@@ -104,17 +114,34 @@ hook no calcula ni da formato a nada.
 | `etiquetaGanancia`                                                       | «Puedes ganar», o «Ganas hasta» en simples.                                                                                |
 | `textoCuotaTotal`, `textoImporte`, `textoTotalApostado`, `textoGanancia` | Lo que se lee en el ticket, ya con su formato.                                                                             |
 | `textoValidar`                                                           | Lo que dice el botón de validar: «Elige una cuota para jugar», «¡Mantén pulsado y a por 38,85 €!» o «¡Aguanta, aguanta…!». |
+| `cortes`                                                                 | Cuántos boletos se han cortado ya. Cada corte deja papel nuevo.                                                            |
 | `temporizador`                                                           | El de validar. Se guarda para pararlo.                                                                                     |
 
-## Las cuentas: `calcular`
+## Cortar y pedir otro
 
-- **Combinada**: todas las líneas son de mercados distintos. Se apuesta una vez y la
-  ganancia es el importe por el producto de las cuotas.
-- **Simples**: hay dos líneas del mismo mercado, que no pueden ganar las dos. Va una apuesta
-  por línea, y la ganancia es **lo máximo**: el importe por la mejor cuota de cada mercado.
-- El dinero se redondea **al céntimo**: `1,85 × 2,1 × 10` no da `38,85` en coma flotante.
+El boleto validado cuelga hasta que el jugador pulsa «Cortar y pedir otro». Entonces:
 
-| Líneas                                     | Tipo      | Apostado (a 10 €) | Ganancia |
+- **Una cuchilla cruza el papel** por arriba, y **sale papel nuevo** de la ranura. La
+  propiedad `cortes` cuenta los cortes; la plantilla la usa de `key`, así que React crea el
+  ticket de nuevo y sus animaciones de entrada vuelven a pasar.
+- **El efecto de cortar avisa** (`onCortar`): el cortado ya no es cosa de esta máquina.
+  Quien lo usa lo guarda, y aparece en la bandeja (`BandejaBoletos`) cayendo: la caída es
+  la animación de entrada del resguardo, no una de salida del ticket.
+
+## El botón que llama
+
+Con algo que apostar (`ABIERTO`), del botón de validar salen dos ondas, como un radar. Son
+sombras (`box-shadow`) y no elementos: el botón recorta lo que se sale de él, por la carga
+que lo llena al pulsar, pero no su sombra.
+
+## Las cuentas
+
+Los números no se hacen aquí: los hace `calcularCuenta`, de `boleto-estado` (combinada o
+simples, total apostado, ganancia, al céntimo). `calcular`, en la máquina, le añade cómo se
+dice: «Simple», «Doble», «Triple», «Combinada de 4», «2 simples», y «Puedes ganar» o «Ganas
+hasta». Los efectos lo dejan todo escrito en las propiedades, con su formato.
+
+| Líneas                                     | Se dice   | Apostado (a 10 €) | Ganancia |
 | ------------------------------------------ | --------- | ----------------- | -------- |
 | Real Madrid (1,85)                         | Simple    | 10 €              | 18,50 €  |
 | Real Madrid + Más de 2,5 (2,10)            | Doble     | 10 €              | 38,85 €  |
@@ -136,13 +163,14 @@ con valor por defecto.
 
 ## Las pruebas
 
-| Fichero                                | Qué prueba                                                                                                                                                                                            |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Boleto/Boleto.MaquinaEstados.test.ts` | La máquina sin React: las cuentas caso a caso, el importe y sus extremos, el temporizador de validar, que soltar o cambiar las líneas lo cancela, que validado no cambia, cortar y destruir.          |
-| `Boleto/Boleto.test.tsx`               | El componente con relojes falsos: lo que pinta en cada estado, que sigue a las líneas, la ×, el importe, validar manteniendo pulsado y con el teclado, el boleto sellado, StrictMode y el desmontaje. |
-| `LineaBoleto/LineaBoleto.test.tsx`     | Lo que pinta, la × y la línea sin ×.                                                                                                                                                                  |
+| Fichero                                | Qué prueba                                                                                                                                                                                                       |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Boleto/Boleto.MaquinaEstados.test.ts` | La máquina sin React: cómo se dice cada cuenta, el importe que llega de fuera y sus extremos, el temporizador de validar, que soltar o cambiar las líneas lo cancela, que validado no cambia, cortar y destruir. |
+| `Boleto/Boleto.test.tsx`               | El componente con relojes falsos: lo que pinta en cada estado, que sigue a las líneas, la ×, el importe, validar manteniendo pulsado y con el teclado, el boleto sellado, StrictMode y el desmontaje.            |
+| `LineaBoleto/LineaBoleto.test.tsx`     | Lo que pinta, la × y la línea sin ×.                                                                                                                                                                             |
 
-Comprobado rompiendo el código a propósito: sumar todas las cuotas en simples, no parar el
+Comprobado rompiendo el código a propósito (las cuentas, ahora en `boleto-estado`): sumar
+todas las cuotas en simples, no parar el
 temporizador al soltar, dejar que el validado siga a las selecciones, no avisar al validar,
 no redondear al céntimo y dejar pulsar un boleto vacío. Cada cambio lo detecta al menos un
 test.

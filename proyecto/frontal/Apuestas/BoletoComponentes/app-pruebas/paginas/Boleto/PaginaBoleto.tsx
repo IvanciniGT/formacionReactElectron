@@ -1,6 +1,6 @@
 // La página del boleto: a la izquierda, unas selecciones de ejemplo que hacen de tarjetas
 // de mercado; a la derecha, el boleto, que recibe las elegidas.
-import { Boleto } from "../../../src";
+import { BandejaBoletos, Boleto } from "../../../src";
 import estilos from "./PaginaBoleto.module.css";
 import { usePaginaBoleto } from "./usePaginaBoleto";
 
@@ -38,9 +38,14 @@ export function PaginaBoleto() {
       <div className={estilos.boleto}>
         <Boleto
           lineas={pagina.lineas}
+          importe={pagina.importe}
           onQuitar={pagina.onQuitar}
+          onSubirImporte={pagina.onSubirImporte}
+          onBajarImporte={pagina.onBajarImporte}
           onValidar={pagina.onValidar}
+          onCortar={pagina.onCortar}
         />
+        <BandejaBoletos apuestas={pagina.enBandeja} />
       </div>
     </main>
   );

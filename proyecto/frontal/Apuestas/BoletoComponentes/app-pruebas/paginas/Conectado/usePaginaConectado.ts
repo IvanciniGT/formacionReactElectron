@@ -1,10 +1,12 @@
 // La lógica de la página: hace de aplicación. Sabe qué mercados enseña, guarda lo último
 // validado y hace de navegación: «irse» es intentar cambiar de deporte.
-import { seleccionarElegidas } from "@apuestas-deportivas/boleto-estado";
+import {
+  seleccionarElegidas,
+  type ApuestaValidada,
+} from "@apuestas-deportivas/boleto-estado";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { EVENTOS } from "../../../dobles/catalogo-de-ejemplo";
-import type { Apuesta } from "../../../src";
 
 const DEPORTES = ["Fútbol", "Baloncesto", "Tenis"];
 
@@ -12,7 +14,7 @@ export function usePaginaConectado() {
   const [deporte, setDeporte] = useState("Fútbol");
   // El deporte al que el jugador quiere irse, mientras el boleto le avisa.
   const [destino, setDestino] = useState<string | null>(null);
-  const [ultima, setUltima] = useState<Apuesta | null>(null);
+  const [ultima, setUltima] = useState<ApuestaValidada | null>(null);
   const pendientes = useSelector(seleccionarElegidas).length;
 
   return {

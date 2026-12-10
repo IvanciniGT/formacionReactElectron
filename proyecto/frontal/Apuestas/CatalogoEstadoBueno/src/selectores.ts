@@ -82,6 +82,39 @@ export const seleccionarCargandoEventos = (estado: EstadoConCatalogo) => {
   return listado.carga === "cargando" || evento.carga === "cargando";
 };
 
+// Si todavía no se puede saber si un evento existe: se está trayendo algo, o aún no se ha
+// pedido nada (quien lo va a pedir no ha tenido ocasión). Decir «no disponible» ahí sería
+// un parpadeo falso.
+export const seleccionarEventosPorSaber = (estado: EstadoConCatalogo) => {
+  const { evento, listado } = seleccionarCatalogo(estado);
+  const nadaPedido =
+    listado.carga === "inactivo" && evento.carga === "inactivo";
+  return seleccionarCargandoEventos(estado) || nadaPedido;
+};
+
+// Lo mismo para un mercado, que además puede estar llegando con los de su grupo.
+export const seleccionarMercadosPorSaber = (estado: EstadoConCatalogo) =>
+  seleccionarEventosPorSaber(estado) ||
+  seleccionarCatalogo(estado).evento.cargaMercados === "cargando";
+
+// El nombre del partido de un mercado: el del evento abierto si es suyo (su mercado
+// principal, o uno de los del grupo que se ve), o el del listado que lo tenga como mercado
+// principal. null si ninguno lo tiene.
+export const seleccionarNombreEventoDeMercado = (
+  estado: EstadoConCatalogo,
+  mercadoId: string,
+): string | null => {
+  const { evento, listado } = seleccionarCatalogo(estado);
+  const delAbierto =
+    evento.detalle?.mercadoPrincipal?.id === mercadoId ||
+    evento.mercados.some((m) => m.id === mercadoId);
+  if (evento.detalle && delAbierto) return evento.detalle.nombre;
+  return (
+    listado.eventos.find((e) => e.mercadoPrincipal?.id === mercadoId)?.nombre ??
+    null
+  );
+};
+
 // Derivado y memorizado: solo da una lista nueva si cambian los mercados.
 export const seleccionarMercadosConApuestas = createSelector(
   [seleccionarMercados],

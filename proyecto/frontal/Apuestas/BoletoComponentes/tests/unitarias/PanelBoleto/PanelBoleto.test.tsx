@@ -5,7 +5,7 @@ import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PanelBoleto } from "../../../src/PanelBoleto/PanelBoleto";
 import { MS_PARA_OCULTARSE } from "../../../src/PanelBoleto/PanelBoleto.MaquinaEstados";
-import { GOLES, LOCAL } from "../datos";
+import { GOLES, guardada, LOCAL } from "../datos";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -132,6 +132,76 @@ describe("el boleto de dentro", () => {
 
     expect(onQuitar).toHaveBeenCalledWith("local");
     expect(onValidar).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("la bandeja", () => {
+  it("sin boletos guardados no hay bandeja; con ellos, al pie del panel", () => {
+    const { rerender } = render(<PanelBoleto lineas={[LOCAL]} />);
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+
+    rerender(<PanelBoleto lineas={[LOCAL]} guardados={[guardada("1")]} />);
+
+    expect(
+      screen.getByRole("region", { name: "Boletos guardados" }),
+    ).toHaveTextContent("Mis boletos · 1");
+  });
+
+  it("la apuesta recién validada no cae a la bandeja hasta que se corta el boleto", () => {
+    const anterior = guardada("1");
+    const nueva = guardada("2", [LOCAL]);
+    const { rerender } = render(
+      <PanelBoleto lineas={[LOCAL]} guardados={[anterior]} />,
+    );
+    fireEvent.keyDown(
+      screen.getByRole("button", { name: /^¡Mantén pulsado/ }),
+      { key: "Enter" },
+    );
+    // Quien lo usa la apunta entre las hechas, la primera.
+    rerender(<PanelBoleto lineas={[]} guardados={[nueva, anterior]} />);
+
+    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
+      "Mis boletos · 1",
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Cortar y pedir otro" }),
+    );
+
+    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
+      "Mis boletos · 2",
+    );
+  });
+
+  it("le pasa al boleto el importe y sus avisos", () => {
+    const onSubirImporte = vi.fn();
+    render(
+      <PanelBoleto
+        lineas={[LOCAL]}
+        importe={20}
+        onSubirImporte={onSubirImporte}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Más importe" }));
+
+    expect(panel().textContent).toMatch(/Importe.*20\s€/);
+    expect(onSubirImporte).toHaveBeenCalledTimes(1);
+  });
+
+  it("al cortar el boleto validado, avisa", () => {
+    const onCortar = vi.fn();
+    render(<PanelBoleto lineas={[LOCAL]} onCortar={onCortar} />);
+    fireEvent.keyDown(
+      screen.getByRole("button", { name: /^¡Mantén pulsado/ }),
+      { key: "Enter" },
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Cortar y pedir otro" }),
+    );
+
+    expect(onCortar).toHaveBeenCalledTimes(1);
   });
 });
 

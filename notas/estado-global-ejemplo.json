@@ -1,0 +1,221 @@
+{
+  "catalogo": {
+    "listado": {
+      "filtro": {},
+      "eventos": [
+        {
+          "id": "e-madrid",
+          "nombre": "Real Madrid – Betis",
+          "comienzo": "2030-05-11T19:00:00.000Z",
+          "nuevoComienzo": null,
+          "tipo": {
+            "id": "futbol",
+            "nombre": "Fútbol"
+          },
+          "estado": "programado",
+          "enDirecto": false,
+          "mercadoPrincipal": {
+            "id": "m-resultado",
+            "tipo": "m-resultado",
+            "grupo": "principales",
+            "descripcion": "Resultado final",
+            "estado": "abierto",
+            "seAdmitenApuestas": true,
+            "selecciones": [
+              {
+                "id": "s-local",
+                "descripcion": "Real Madrid",
+                "cuota": 1.85,
+                "cuotaInicial": 1.85,
+                "tendencia": "igual",
+                "resultado": null
+              },
+              {
+                "id": "s-empate",
+                "descripcion": "Empate",
+                "cuota": 3.6,
+                "cuotaInicial": 3.6,
+                "tendencia": "igual",
+                "resultado": null
+              },
+              {
+                "id": "s-visitante",
+                "descripcion": "Betis",
+                "cuota": 4.2,
+                "cuotaInicial": 4.2,
+                "tendencia": "igual",
+                "resultado": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "e-barca",
+          "nombre": "Barcelona – Sevilla",
+          "comienzo": "2030-05-11T19:00:00.000Z",
+          "nuevoComienzo": null,
+          "tipo": {
+            "id": "futbol",
+            "nombre": "Fútbol"
+          },
+          "estado": "programado",
+          "enDirecto": false,
+          "mercadoPrincipal": {
+            "id": "m-goles",
+            "tipo": "m-goles",
+            "grupo": "principales",
+            "descripcion": "Total de goles",
+            "estado": "abierto",
+            "seAdmitenApuestas": true,
+            "selecciones": [
+              {
+                "id": "s-mas",
+                "descripcion": "Más de 2,5",
+                "cuota": 2.1,
+                "cuotaInicial": 2.1,
+                "tendencia": "igual",
+                "resultado": null
+              },
+              {
+                "id": "s-menos",
+                "descripcion": "Menos de 2,5",
+                "cuota": 1.72,
+                "cuotaInicial": 1.72,
+                "tendencia": "igual",
+                "resultado": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "e-athletic",
+          "nombre": "Athletic – Valencia",
+          "comienzo": "2030-05-11T19:00:00.000Z",
+          "nuevoComienzo": null,
+          "tipo": {
+            "id": "futbol",
+            "nombre": "Fútbol"
+          },
+          "estado": "programado",
+          "enDirecto": false,
+          "mercadoPrincipal": {
+            "id": "m-ambos",
+            "tipo": "m-ambos",
+            "grupo": "principales",
+            "descripcion": "¿Marcan los dos?",
+            "estado": "abierto",
+            "seAdmitenApuestas": true,
+            "selecciones": [
+              {
+                "id": "s-si",
+                "descripcion": "Sí",
+                "cuota": 1.8,
+                "cuotaInicial": 1.8,
+                "tendencia": "igual",
+                "resultado": null
+              },
+              {
+                "id": "s-no",
+                "descripcion": "No",
+                "cuota": 1.95,
+                "cuotaInicial": 1.95,
+                "tendencia": "igual",
+                "resultado": null
+              }
+            ]
+          }
+        }
+      ],
+      "desfaseRelojMs": 0,
+      "carga": "listo"
+    },
+    "evento": {
+      "desfaseRelojMs": 0,
+      "carga": "inactivo",
+      "mercados": [],
+      "cargaMercados": "inactivo",
+      "enVivo": false
+    }
+  },
+  "boleto": {
+    "lineas": [
+      {
+        "seleccionId": "s-empate",
+        "mercadoId": "m-resultado",
+        "descripcion": "Resultado final · Empate",
+        "evento": "Real Madrid – Betis",
+        "cuota": 3.6
+      },
+      {
+        "seleccionId": "s-local",
+        "mercadoId": "m-resultado",
+        "descripcion": "Resultado final · Real Madrid",
+        "evento": "Real Madrid – Betis",
+        "cuota": 1.85
+      }
+    ],
+    "importe": 5,
+    "apostadas": [
+      "s-local",
+      "s-mas",
+      "s-si"
+    ],
+    "guardados": [
+      {
+        "tipo": "combinada",
+        "lineas": [
+          {
+            "seleccionId": "s-si",
+            "mercadoId": "m-ambos",
+            "descripcion": "¿Marcan los dos? · Sí",
+            "evento": "Athletic – Valencia",
+            "cuota": 1.8
+          }
+        ],
+        "importe": 10,
+        "cuotaTotal": 1.8,
+        "totalApostado": 10,
+        "ganancia": 18,
+        "textoTipo": "Simple",
+        "textoCuotaTotal": "x 1,80",
+        "textoImporte": "10 €",
+        "textoTotalApostado": "10,00 €",
+        "textoGanancia": "18,00 €",
+        "etiquetaGanancia": "Puedes ganar",
+        "id": "tEio7KxpMEwfa1wmLy8g1",
+        "instanteMs": 1796923860000
+      },
+      {
+        "tipo": "combinada",
+        "lineas": [
+          {
+            "seleccionId": "s-local",
+            "mercadoId": "m-resultado",
+            "descripcion": "Resultado final · Real Madrid",
+            "evento": "Real Madrid – Betis",
+            "cuota": 1.85
+          },
+          {
+            "seleccionId": "s-mas",
+            "mercadoId": "m-goles",
+            "descripcion": "Total de goles · Más de 2,5",
+            "evento": "Barcelona – Sevilla",
+            "cuota": 2.1
+          }
+        ],
+        "importe": 20,
+        "cuotaTotal": 3.89,
+        "totalApostado": 20,
+        "ganancia": 77.7,
+        "textoTipo": "Doble",
+        "textoCuotaTotal": "x 3,89",
+        "textoImporte": "20 €",
+        "textoTotalApostado": "20,00 €",
+        "textoGanancia": "77,70 €",
+        "etiquetaGanancia": "Puedes ganar",
+        "id": "LF0a5vZ9DuoWk924t-NwB",
+        "instanteMs": 1796923800000
+      }
+    ]
+  }
+}

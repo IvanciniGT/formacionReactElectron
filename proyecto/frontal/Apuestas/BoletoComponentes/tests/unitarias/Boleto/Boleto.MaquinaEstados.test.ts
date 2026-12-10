@@ -8,22 +8,33 @@ import {
   calcular,
   crearBoleto,
   EstadoBoleto as E,
-  importeVecino,
-  IMPORTES,
   maquinaCon,
   MAQUINA_INICIAL,
   MS_PARA_VALIDAR,
   TransicionBoleto as T,
+  type DatosLinea,
 } from "../../../src/Boleto/Boleto.MaquinaEstados";
 import { AMBOS, EMPATE, GOLES, LOCAL } from "../datos";
 
-// A quién avisa la máquina al validar.
+// A quién avisa la máquina al validar, y al cortar.
 const alValidar = vi.fn();
 const AVISO = { alValidar };
+const cortado = vi.fn();
+const cortar = (lineas: readonly DatosLinea[], importe = 10) => ({
+  lineas,
+  importe,
+  alCortar: cortado,
+});
+// Lo que llega de fuera: las líneas, y el importe.
+const datos = (lineas: readonly DatosLinea[], importe = 10) => ({
+  lineas,
+  importe,
+});
 
 beforeEach(() => {
   vi.useFakeTimers();
   alValidar.mockClear();
+  cortado.mockClear();
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -108,7 +119,7 @@ describe("los textos del ticket, en las propiedades", () => {
   });
 
   it("con líneas: cuota, importe, total y ganancia ya con su formato, y el botón con el premio", () => {
-    const { propiedades } = maquinaCon([LOCAL, GOLES]);
+    const { propiedades } = maquinaCon(datos([LOCAL, GOLES]));
 
     expect(propiedades.textoCuotaTotal).toMatch(/^x\s3,89$/);
     expect(propiedades.textoTotalApostado).toMatch(/^10,00\s€$/);
@@ -120,7 +131,7 @@ describe("los textos del ticket, en las propiedades", () => {
 
   it("el botón cambia con el estado: pulsado pide aguantar, y al soltar vuelve el premio", () => {
     const boleto = crearBoleto(vi.fn());
-    alRecibir(boleto, [LOCAL]);
+    alRecibir(boleto, datos([LOCAL]));
 
     boleto.ejecutar(T.PULSAR, AVISO);
     expect(boleto.propiedades.textoValidar).toBe("¡Aguanta, aguanta…!");
@@ -133,27 +144,18 @@ describe("los textos del ticket, en las propiedades", () => {
   });
 });
 
-describe("importeVecino", () => {
-  it("el siguiente y el anterior de la lista; null en los extremos", () => {
-    expect(importeVecino(10, 1)).toBe(20);
-    expect(importeVecino(10, -1)).toBe(5);
-    expect(importeVecino(IMPORTES[0] ?? 0, -1)).toBeNull();
-    expect(importeVecino(IMPORTES.at(-1) ?? 0, 1)).toBeNull();
-  });
-});
-
 describe("las líneas llegan de fuera", () => {
   it("con líneas, ABIERTO y con la cuenta hecha; sin ellas, VACIO", () => {
     const alCambiar = vi.fn();
     const boleto = crearBoleto(alCambiar);
 
-    alRecibir(boleto, [LOCAL, GOLES]);
+    alRecibir(boleto, datos([LOCAL, GOLES]));
     expect(boleto.estado).toBe(E.ABIERTO);
     expect(boleto.propiedades.lineas).toEqual([LOCAL, GOLES]);
     expect(boleto.propiedades.ganancia).toBe(38.85);
     expect(alCambiar).toHaveBeenCalledTimes(1);
 
-    alRecibir(boleto, []);
+    alRecibir(boleto, datos([]));
     expect(boleto.estado).toBe(E.VACIO);
     expect(boleto.propiedades.ganancia).toBe(0);
   });
@@ -161,63 +163,64 @@ describe("las líneas llegan de fuera", () => {
   it("anotar pide líneas y vaciar pide que no haya: la guarda", () => {
     const boleto = crearBoleto(vi.fn());
 
-    expect(boleto.sePuede(T.ANOTAR, { lineas: [] })).toBe(false);
-    expect(boleto.sePuede(T.VACIAR, { lineas: [LOCAL] })).toBe(false);
+    expect(boleto.sePuede(T.ANOTAR, datos([]))).toBe(false);
+    expect(boleto.sePuede(T.VACIAR, datos([LOCAL]))).toBe(false);
   });
 
   it("maquinaCon da la del primer render, sin máquina que la recuerde", () => {
-    expect(maquinaCon([])).toBe(MAQUINA_INICIAL);
-    expect(maquinaCon([LOCAL])).toMatchObject({
+    expect(maquinaCon(datos([]))).toEqual(MAQUINA_INICIAL);
+    expect(maquinaCon(datos([], 20)).propiedades.importe).toBe(20);
+    expect(maquinaCon(datos([LOCAL]))).toMatchObject({
       estado: E.ABIERTO,
       propiedades: { lineas: [LOCAL], ganancia: 18.5 },
     });
   });
 });
 
-describe("el importe", () => {
-  it("sube y baja por la lista, y rehace la cuenta sin cambiar de estado", () => {
+describe("el importe llega de fuera", () => {
+  it("con el importe cambia la cuenta, sin cambiar de estado; el boleto no lo cambia él", () => {
     const boleto = crearBoleto(vi.fn());
-    alRecibir(boleto, [LOCAL]);
+    alRecibir(boleto, datos([LOCAL]));
+    expect(boleto.propiedades.ganancia).toBe(18.5);
 
-    boleto.ejecutar(T.SUBIR_IMPORTE);
-    expect(boleto.propiedades.importe).toBe(20);
-    expect(boleto.propiedades.ganancia).toBe(37);
+    alRecibir(boleto, datos([LOCAL], 20));
+
     expect(boleto.estado).toBe(E.ABIERTO);
-
-    boleto.ejecutar(T.BAJAR_IMPORTE);
-    boleto.ejecutar(T.BAJAR_IMPORTE);
-    expect(boleto.propiedades.importe).toBe(5);
-  });
-
-  it("también con el boleto vacío, y se conserva al llegar las líneas", () => {
-    const boleto = crearBoleto(vi.fn());
-
-    boleto.ejecutar(T.SUBIR_IMPORTE);
-    expect(boleto.estado).toBe(E.VACIO);
-    alRecibir(boleto, [LOCAL]);
-
     expect(boleto.propiedades.importe).toBe(20);
     expect(boleto.propiedades.ganancia).toBe(37);
+    expect(boleto.propiedades.textoImporte).toMatch(/^20\s€$/);
   });
 
-  it("no pasa de los extremos", () => {
+  it("también con el boleto vacío", () => {
     const boleto = crearBoleto(vi.fn());
-    for (let i = 0; i < IMPORTES.length; i++) {
-      boleto.ejecutarSiSePuede(T.SUBIR_IMPORTE);
-    }
 
-    expect(boleto.propiedades.importe).toBe(100);
-    expect(boleto.sePuede(T.SUBIR_IMPORTE, undefined)).toBe(false);
-    expect(() => {
-      boleto.ejecutar(T.SUBIR_IMPORTE);
-    }).toThrow("subirImporte no se puede hacer desde VACIO");
+    alRecibir(boleto, datos([], 50));
+
+    expect(boleto.estado).toBe(E.VACIO);
+    expect(boleto.propiedades.importe).toBe(50);
+  });
+
+  it("dice si se puede subir o bajar: no en los extremos de la lista", () => {
+    const boleto = crearBoleto(vi.fn());
+
+    alRecibir(boleto, datos([LOCAL], 100));
+    expect(boleto.propiedades).toMatchObject({
+      puedeSubir: false,
+      puedeBajar: true,
+    });
+
+    alRecibir(boleto, datos([LOCAL], 1));
+    expect(boleto.propiedades).toMatchObject({
+      puedeSubir: true,
+      puedeBajar: false,
+    });
   });
 });
 
 describe("validar: mantener pulsado", () => {
   const abierto = (alCambiar = vi.fn()) => {
     const boleto = crearBoleto(alCambiar);
-    alRecibir(boleto, [LOCAL, GOLES]);
+    alRecibir(boleto, datos([LOCAL, GOLES]));
     return boleto;
   };
 
@@ -244,13 +247,15 @@ describe("validar: mantener pulsado", () => {
 
     vi.advanceTimersByTime(1);
     expect(alValidar).toHaveBeenCalledTimes(1);
-    expect(alValidar).toHaveBeenCalledWith({
+    expect(alValidar.mock.calls[0]?.[0]).toMatchObject({
       tipo: "combinada",
       lineas: [LOCAL, GOLES],
       importe: 10,
       cuotaTotal: 3.89,
       totalApostado: 10,
       ganancia: 38.85,
+      textoTipo: "Doble",
+      etiquetaGanancia: "Puedes ganar",
     });
   });
 
@@ -271,7 +276,7 @@ describe("validar: mantener pulsado", () => {
     const boleto = abierto();
     boleto.ejecutar(T.PULSAR, AVISO);
 
-    alRecibir(boleto, [LOCAL]);
+    alRecibir(boleto, datos([LOCAL]));
     vi.advanceTimersByTime(MS_PARA_VALIDAR * 2);
 
     expect(boleto.estado).toBe(E.ABIERTO);
@@ -293,18 +298,26 @@ describe("validar: mantener pulsado", () => {
     expect(boleto.sePuede(T.VALIDAR, AVISO)).toBe(false);
   });
 
-  it("con el botón pulsado no se cambia el importe", () => {
+  it("con el botón pulsado no se cambia el importe: ni subir ni bajar", () => {
     const boleto = abierto();
+    expect(boleto.propiedades).toMatchObject({
+      puedeSubir: true,
+      puedeBajar: true,
+    });
+
     boleto.ejecutar(T.PULSAR, AVISO);
 
-    expect(boleto.sePuede(T.SUBIR_IMPORTE, undefined)).toBe(false);
+    expect(boleto.propiedades).toMatchObject({
+      puedeSubir: false,
+      puedeBajar: false,
+    });
   });
 });
 
 describe("validado", () => {
   const validado = () => {
     const boleto = crearBoleto(vi.fn());
-    alRecibir(boleto, [LOCAL, GOLES]);
+    alRecibir(boleto, datos([LOCAL, GOLES]));
     boleto.ejecutar(T.VALIDAR, AVISO);
     return boleto;
   };
@@ -313,9 +326,9 @@ describe("validado", () => {
     const boleto = validado();
     const antes = boleto.propiedades;
 
-    alRecibir(boleto, []);
-    alRecibir(boleto, [AMBOS]);
-    boleto.ejecutarSiSePuede(T.SUBIR_IMPORTE);
+    alRecibir(boleto, datos([]));
+    alRecibir(boleto, datos([AMBOS]));
+    alRecibir(boleto, datos([AMBOS], 50));
     boleto.ejecutarSiSePuede(T.PULSAR, AVISO);
     boleto.ejecutarSiSePuede(T.VALIDAR, AVISO);
 
@@ -324,57 +337,69 @@ describe("validado", () => {
   });
 
   it("la apuesta es lo que tenía el boleto al validarse", () => {
-    expect(apuestaDe(validado().propiedades)).toEqual({
+    const apuesta = apuestaDe(validado().propiedades);
+
+    expect(apuesta).toMatchObject({
       tipo: "combinada",
       lineas: [LOCAL, GOLES],
       importe: 10,
       cuotaTotal: 3.89,
       totalApostado: 10,
       ganancia: 38.85,
+      textoTipo: "Doble",
+      etiquetaGanancia: "Puedes ganar",
     });
+    // Con sus textos, para quien lo vuelva a enseñar sin rehacer la cuenta.
+    expect(apuesta?.textoGanancia).toMatch(/^38,85\s€$/);
+    expect(apuesta?.textoCuotaTotal).toMatch(/^x\s3,89$/);
   });
 
   it("de un boleto vacío no sale ninguna apuesta", () => {
     expect(apuestaDe(MAQUINA_INICIAL.propiedades)).toBeNull();
   });
 
-  it("al cortarlo queda uno nuevo, vacío y con el importe del principio", () => {
+  it("al cortarlo queda uno nuevo, vacío y con el importe que haya entonces fuera", () => {
     const boleto = crearBoleto(vi.fn());
-    boleto.ejecutar(T.SUBIR_IMPORTE);
-    alRecibir(boleto, [LOCAL]);
+    alRecibir(boleto, datos([LOCAL], 20));
     boleto.ejecutar(T.VALIDAR, AVISO);
 
-    boleto.ejecutar(T.CORTAR, { lineas: [] });
+    boleto.ejecutar(T.CORTAR, cortar([]));
 
     expect(boleto.estado).toBe(E.VACIO);
-    expect(boleto.propiedades).toBe(MAQUINA_INICIAL.propiedades);
+    expect(boleto.propiedades).toEqual({
+      ...MAQUINA_INICIAL.propiedades,
+      cortes: 1,
+    });
+    expect(cortado).toHaveBeenCalledTimes(1);
   });
 
   it("si al cortarlo hay selecciones fuera, el nuevo sigue abierto con ellas", () => {
     const boleto = validado();
 
-    alCortar(boleto, [AMBOS]);
+    alCortar(boleto, cortar([AMBOS]));
 
     expect(boleto.estado).toBe(E.ABIERTO);
     expect(boleto.propiedades.lineas).toEqual([AMBOS]);
     expect(boleto.propiedades.ganancia).toBe(18);
+    expect(boleto.propiedades.cortes).toBe(1);
+    expect(cortado).toHaveBeenCalledTimes(1);
   });
 
   it("si no hay ninguna, queda vacío; y cada forma de cortar pide lo suyo", () => {
     const boleto = validado();
 
-    expect(boleto.sePuede(T.CORTAR, { lineas: [AMBOS] })).toBe(false);
-    expect(boleto.sePuede(T.CORTAR_Y_SEGUIR, { lineas: [] })).toBe(false);
-    alCortar(boleto, []);
+    expect(boleto.sePuede(T.CORTAR, cortar([AMBOS]))).toBe(false);
+    expect(boleto.sePuede(T.CORTAR_Y_SEGUIR, cortar([]))).toBe(false);
+    alCortar(boleto, cortar([]));
 
     expect(boleto.estado).toBe(E.VACIO);
   });
 
   it("solo se corta un boleto validado", () => {
     const boleto = crearBoleto(vi.fn());
-    alRecibir(boleto, [LOCAL]);
+    alRecibir(boleto, datos([LOCAL]));
 
-    expect(boleto.sePuede(T.CORTAR, { lineas: [] })).toBe(false);
+    expect(boleto.sePuede(T.CORTAR, cortar([]))).toBe(false);
   });
 });
 
@@ -382,7 +407,7 @@ describe("DESTRUIR", () => {
   it("para el temporizador: aunque estuviera pulsado, ya no se valida", () => {
     const alCambiar = vi.fn();
     const boleto = crearBoleto(alCambiar);
-    alRecibir(boleto, [LOCAL]);
+    alRecibir(boleto, datos([LOCAL]));
     boleto.ejecutar(T.PULSAR, AVISO);
 
     boleto.ejecutar(T.DESTRUIR);
@@ -400,7 +425,7 @@ describe("DESTRUIR", () => {
     expect(() => {
       boleto.ejecutar(T.DESTRUIR);
     }).toThrow("destruir no se puede hacer desde DESTRUIDO");
-    alRecibir(boleto, [LOCAL]);
+    alRecibir(boleto, datos([LOCAL]));
     expect(boleto.estado).toBe(E.DESTRUIDO);
   });
 });

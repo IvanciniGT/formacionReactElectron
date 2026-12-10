@@ -25,6 +25,7 @@
     "verify": "npm run tipos && npm run lint && npm run format:check && npm run cobertura"
   },
   "devDependencies": {
+    "@apuestas-deportivas/catalogo-servicios-api": "0.0.0",
     "@apuestas-deportivas/configuracion-frontal": "0.0.0",
     "@types/chai": "5.2.3",
     "@types/mocha": "10.0.10",
@@ -38,6 +39,7 @@
     "typescript": "5.9.3"
   },
   "dependencies": {
+    "@apuestas-deportivas/catalogo-estado-bueno": "0.0.0",
     "@reduxjs/toolkit": "2.14.0"
   }
 }

@@ -1,5 +1,5 @@
 // La lógica del boleto: conecta su máquina con React. Le da un sitio donde vivir, le pasa
-// las líneas cuando cambian y las pulsaciones, y saca de sus propiedades lo que se pinta.
+// las líneas y el importe cuando cambian y las pulsaciones, y saca de sus propiedades lo que se pinta.
 // Ni cuentas, ni textos, ni decisiones: todo eso lo deja hecho la máquina.
 import { useEffect, useRef, useState } from "react";
 import {
@@ -7,34 +7,39 @@ import {
   alRecibir,
   crearBoleto,
   EstadoBoleto,
-  importeVecino,
   maquinaCon,
   TransicionBoleto as T,
   type Apuesta,
   type Boleto,
-  type DatosLinea,
+  type ParametrosDatos,
 } from "./Boleto.MaquinaEstados";
 
 export interface AvisosBoleto {
   // Se ha pulsado la × de una línea. El boleto no la quita: la quita quien lleva las
   // selecciones, y se lo devuelve en lineas.
   readonly onQuitar?: ((seleccionId: string) => void) | undefined;
+  // Se ha pulsado + o −. El boleto no cambia el importe: lo cambia quien lo lleva, y se lo
+  // devuelve en importe.
+  readonly onSubirImporte?: (() => void) | undefined;
+  readonly onBajarImporte?: (() => void) | undefined;
   // El boleto se ha validado: esto es lo que se apuesta.
   readonly onValidar?: ((apuesta: Apuesta) => void) | undefined;
+  // El boleto validado se ha cortado: queda uno nuevo, y el cortado hay que guardarlo.
+  readonly onCortar?: (() => void) | undefined;
 }
 
-export function useBoleto(lineas: readonly DatosLinea[], avisos: AvisosBoleto) {
-  // Lo que se pinta. Con las líneas desde el primer render: así no hay un fotograma vacío.
-  const [maquina, setMaquina] = useState(() => maquinaCon(lineas));
+export function useBoleto(datos: ParametrosDatos, avisos: AvisosBoleto) {
+  // Lo que se pinta. Con los datos desde el primer render: así no hay un fotograma vacío.
+  const [maquina, setMaquina] = useState(() => maquinaCon(datos));
   const boletoRef = useRef<Boleto | null>(null);
 
   // Lo último que ha dicho el padre, para cuando lo necesita algo que ocurre más tarde (el
   // temporizador que valida, cortar el boleto).
   const avisosRef = useRef(avisos);
-  const lineasRef = useRef(lineas);
+  const datosRef = useRef(datos);
   useEffect(() => {
     avisosRef.current = avisos;
-    lineasRef.current = lineas;
+    datosRef.current = datos;
   });
 
   // La máquina vive lo que el componente en el DOM, y nace en un efecto y no en un
@@ -49,12 +54,12 @@ export function useBoleto(lineas: readonly DatosLinea[], avisos: AvisosBoleto) {
     };
   }, []);
 
-  // Las líneas, en un texto: el padre puede dar una lista nueva en cada render con lo
+  // Los datos, en un texto: el padre puede dar una lista nueva en cada render con lo
   // mismo, y eso no es un cambio.
-  const clave = JSON.stringify(lineas);
+  const clave = JSON.stringify(datos);
   useEffect(() => {
     if (boletoRef.current !== null) {
-      alRecibir(boletoRef.current, lineasRef.current);
+      alRecibir(boletoRef.current, datosRef.current);
     }
   }, [clave]);
 
@@ -66,9 +71,6 @@ export function useBoleto(lineas: readonly DatosLinea[], avisos: AvisosBoleto) {
   };
 
   const { estado, propiedades } = maquina;
-  const editable =
-    estado === EstadoBoleto.VACIO || estado === EstadoBoleto.ABIERTO;
-
   return {
     estado,
     tipo: propiedades.tipo,
@@ -84,18 +86,19 @@ export function useBoleto(lineas: readonly DatosLinea[], avisos: AvisosBoleto) {
     textoTipo: propiedades.textoTipo,
     cuotaTotal: propiedades.textoCuotaTotal,
     importe: propiedades.textoImporte,
-    puedeBajar: editable && importeVecino(propiedades.importe, -1) !== null,
-    puedeSubir: editable && importeVecino(propiedades.importe, 1) !== null,
+    puedeBajar: propiedades.puedeBajar,
+    puedeSubir: propiedades.puedeSubir,
     alBajar: () => {
-      boletoRef.current?.ejecutarSiSePuede(T.BAJAR_IMPORTE);
+      avisosRef.current.onBajarImporte?.();
     },
     alSubir: () => {
-      boletoRef.current?.ejecutarSiSePuede(T.SUBIR_IMPORTE);
+      avisosRef.current.onSubirImporte?.();
     },
     totalApostado: propiedades.textoTotalApostado,
     etiquetaGanancia: propiedades.etiquetaGanancia,
     ganancia: propiedades.textoGanancia,
     textoValidar: propiedades.textoValidar,
+    cortes: propiedades.cortes,
     // El sello se ve bajando mientras se mantiene pulsado, y puesto cuando está validado.
     sello:
       estado === EstadoBoleto.VALIDANDO
@@ -119,7 +122,12 @@ export function useBoleto(lineas: readonly DatosLinea[], avisos: AvisosBoleto) {
     // Cortar deja un boleto nuevo, y se le dan las selecciones que haya ahora fuera.
     alCortar: () => {
       if (boletoRef.current !== null) {
-        alCortar(boletoRef.current, lineasRef.current);
+        alCortar(boletoRef.current, {
+          ...datosRef.current,
+          alCortar: () => {
+            avisosRef.current.onCortar?.();
+          },
+        });
       }
     },
   };

@@ -6,8 +6,12 @@
 //   nombre   <Boleto>
 //   entradas lineas: las selecciones elegidas, todas las que hay ahora. Se eligen fuera
 //            (en las tarjetas de mercado): el boleto no las añade ni las quita
+//            importe: cuánto se apuesta. Tampoco lo cambia él
 //   salidas  onQuitar(seleccionId): se ha pulsado la × de una línea
+//            onSubirImporte, onBajarImporte: se ha pulsado + o −
 //            onValidar(apuesta): se ha validado, y esto es lo que se apuesta
+//            onCortar: el validado se ha cortado; queda un boleto nuevo
+import { IMPORTE_INICIAL } from "@apuestas-deportivas/boleto-estado";
 import { LineaBoleto } from "../LineaBoleto/LineaBoleto";
 import type { DatosLinea } from "./Boleto.MaquinaEstados";
 import estilos from "./Boleto.module.css";
@@ -15,10 +19,23 @@ import { useBoleto, type AvisosBoleto } from "./useBoleto";
 
 export interface PropsBoleto extends AvisosBoleto {
   readonly lineas: readonly DatosLinea[];
+  // Cuánto se apuesta. Lo lleva quien usa el boleto; sin él, el del principio.
+  readonly importe?: number | undefined;
 }
 
-export function Boleto({ lineas, onQuitar, onValidar }: PropsBoleto) {
-  const boleto = useBoleto(lineas, { onQuitar, onValidar });
+export function Boleto({
+  lineas,
+  importe = IMPORTE_INICIAL,
+  onQuitar,
+  onSubirImporte,
+  onBajarImporte,
+  onValidar,
+  onCortar,
+}: PropsBoleto) {
+  const boleto = useBoleto(
+    { lineas, importe },
+    { onQuitar, onSubirImporte, onBajarImporte, onValidar, onCortar },
+  );
 
   return (
     <article
@@ -29,7 +46,18 @@ export function Boleto({ lineas, onQuitar, onValidar }: PropsBoleto) {
       data-tipo={boleto.tipo ?? "ninguno"}
     >
       <div className={estilos.caida}>
+        {/* Después de un corte: la cuchilla cruza el papel. Con otra key, vuelve a pasar. */}
+        {boleto.cortes > 0 && (
+          <span
+            key={`cuchilla-${boleto.cortes}`}
+            className={estilos.cuchilla}
+            aria-hidden="true"
+          />
+        )}
         <div
+          // Cada corte deja papel nuevo: con otra key, React crea el ticket de nuevo, y
+          // sale de la ranura.
+          key={`papel-${boleto.cortes}`}
           className={estilos.ticket}
           // Cambia con cada línea que entra o sale: el papel da un tirón.
           data-tiron={boleto.lineas.length % 2}

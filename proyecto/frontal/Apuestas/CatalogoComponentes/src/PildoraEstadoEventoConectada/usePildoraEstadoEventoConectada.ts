@@ -5,11 +5,9 @@
 // No pide nada ni se suscribe a nada: eso lo hace quien tiene el listado o el evento abierto.
 // Si los datos cambian en el store, la píldora cambia con ellos.
 import {
-  seleccionarCargaCatalogo,
-  seleccionarCargaEvento,
-  seleccionarCargandoEventos,
   seleccionarDesfaseRelojPorId,
   seleccionarEventoPorId,
+  seleccionarEventosPorSaber,
   type EstadoConCatalogo,
 } from "@apuestas-deportivas/catalogo-estado-bueno";
 import { useSelector } from "react-redux";
@@ -25,12 +23,8 @@ export function usePildoraEstadoEventoConectada(
   const desfaseMs = useSelector((estado: EstadoConCatalogo) =>
     seleccionarDesfaseRelojPorId(estado, eventoId),
   );
-  const cargando = useSelector(seleccionarCargandoEventos);
-  // Sin listado ni evento pedidos, que no esté no dice nada: quien lo va a pedir aún no ha
-  // tenido ocasión. Decir «No disponible» ahí sería un parpadeo falso.
-  const cargaListado = useSelector(seleccionarCargaCatalogo);
-  const cargaEvento = useSelector(seleccionarCargaEvento);
-  const nadaPedido = cargaListado === "inactivo" && cargaEvento === "inactivo";
+  // Mientras se carga, o sin nada pedido, que no esté no dice nada todavía.
+  const porSaber = useSelector(seleccionarEventosPorSaber);
 
   if (evento)
     return {
@@ -39,5 +33,5 @@ export function usePildoraEstadoEventoConectada(
       nuevoComienzo: evento.nuevoComienzo,
       desfaseMs,
     };
-  return cargando || nadaPedido ? null : { estado: "noEncontrado" };
+  return porSaber ? null : { estado: "noEncontrado" };
 }

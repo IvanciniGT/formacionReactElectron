@@ -5,11 +5,8 @@
 // No pide nada ni se suscribe a nada: eso lo hace quien tiene el listado o el evento abierto.
 // El boleto y las apuestas no están en el store todavía: llegan por props.
 import {
-  seleccionarCargaCatalogo,
-  seleccionarCargaEvento,
-  seleccionarCargandoEventos,
-  seleccionarCatalogo,
   seleccionarMercadoPorId,
+  seleccionarMercadosPorSaber,
   type EstadoConCatalogo,
 } from "@apuestas-deportivas/catalogo-estado-bueno";
 import { useSelector } from "react-redux";
@@ -22,18 +19,9 @@ export function useTarjetaMercadoConectada(
   const mercado = useSelector((estado: EstadoConCatalogo) =>
     seleccionarMercadoPorId(estado, mercadoId),
   );
-  const cargando = useSelector(seleccionarCargandoEventos);
-  const cargandoMercados = useSelector(
-    (estado: EstadoConCatalogo) =>
-      seleccionarCatalogo(estado).evento.cargaMercados === "cargando",
-  );
-  // Como en la píldora: sin nada pedido, que no esté no dice nada todavía.
-  const cargaListado = useSelector(seleccionarCargaCatalogo);
-  const cargaEvento = useSelector(seleccionarCargaEvento);
-  const nadaPedido = cargaListado === "inactivo" && cargaEvento === "inactivo";
+  // Como en la píldora: mientras se carga, o sin nada pedido, que no esté no dice nada.
+  const porSaber = useSelector(seleccionarMercadosPorSaber);
 
   if (mercado) return mercado;
-  return cargando || cargandoMercados || nadaPedido
-    ? null
-    : { estado: "noEncontrado" };
+  return porSaber ? null : { estado: "noEncontrado" };
 }

@@ -1,11 +1,14 @@
 // El reducer del slice «boleto».
 import { createReducer } from "@reduxjs/toolkit";
 import {
+  bajarImporte,
   elegirSeleccion,
   quitarSeleccion,
+  subirImporte,
   validarBoleto,
   vaciarBoleto,
 } from "./acciones.js";
+import { IMPORTE_INICIAL, importeVecino } from "./cuenta.js";
 import { inicialBoleto } from "./estado.js";
 
 export const reducerBoleto = createReducer(inicialBoleto, (cuando) =>
@@ -17,21 +20,35 @@ export const reducerBoleto = createReducer(inicialBoleto, (cuando) =>
         estado.lineas.push(linea);
       }
     })
+    // Si no está, no se toca nada: una lista nueva con lo mismo haría rehacer la cuenta y
+    // repintar a quien la lee.
     .addCase(quitarSeleccion, (estado, { payload: seleccionId }) => {
-      estado.lineas = estado.lineas.filter(
-        (l) => l.seleccionId !== seleccionId,
+      const donde = estado.lineas.findIndex(
+        (l) => l.seleccionId === seleccionId,
       );
+      if (donde >= 0) estado.lineas.splice(donde, 1);
     })
     .addCase(vaciarBoleto, (estado) => {
       estado.lineas = [];
     })
-    // Sin repetir: se puede apostar otra vez a algo a lo que ya se apostó.
-    .addCase(validarBoleto, (estado) => {
-      for (const { seleccionId } of estado.lineas) {
-        if (!estado.apostadas.includes(seleccionId)) {
-          estado.apostadas.push(seleccionId);
-        }
-      }
-      estado.lineas = [];
-    }),
+    // En los extremos de la lista, se queda donde está.
+    .addCase(subirImporte, (estado) => {
+      estado.importe = importeVecino(estado.importe, 1) ?? estado.importe;
+    })
+    .addCase(bajarImporte, (estado) => {
+      estado.importe = importeVecino(estado.importe, -1) ?? estado.importe;
+    })
+    // Lo apostado, sin repetir: se puede apostar otra vez a algo a lo que ya se apostó. El
+    // boleto nuevo empieza vacío y con el importe del principio.
+    .addCase(validarBoleto, (estado, { payload: apuesta }) => ({
+      lineas: [],
+      importe: IMPORTE_INICIAL,
+      apostadas: [
+        ...new Set([
+          ...estado.apostadas,
+          ...estado.lineas.map((l) => l.seleccionId),
+        ]),
+      ],
+      guardados: [apuesta, ...estado.guardados],
+    })),
 );

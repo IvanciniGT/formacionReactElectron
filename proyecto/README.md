@@ -20,7 +20,9 @@ explica el README de cada uno.
 | `backend/Apuestas/Dominio` | [`apuestas-dominio`](https://gitlab.ivanosuna.com/apuestas-deportivas/apuestas-dominio) | Modelos del dominio. |
 | `contratos/Apuestas/Catalogo` | | El contrato del catálogo: `openapi.yaml` y `asyncapi.yaml`. |
 | `frontal/Comun/Configuracion` | | ESLint, Prettier, TypeScript, Mocha y c8 comunes a los paquetes del frontal, y las tareas de cobertura y SonarQube. |
-| `frontal/Apuestas/Catalogo*` | | Del catálogo: tipos del servidor, API, implementación, backend fake y TCK. |
+| `frontal/Comun/MaquinaEstados` | | Lo genérico de las máquinas de estados de los componentes: la forma de una transición y la lógica que las ejecuta. |
+| `frontal/Apuestas/Catalogo*` | | Del catálogo: tipos del servidor, API, implementación, backend fake, TCK, el estado (Redux) y sus componentes React. |
+| `frontal/Apuestas/Boleto*` | | Del boleto de apuesta: el estado (el slice «boleto» de Redux) y sus componentes React (el ticket, el panel lateral y la bandeja). |
 | `frontal/` (aplicaciones) | | Los frontales React y Electron, todavía por crear. |
 
 `backend/ApuestasDeportivas.slnx` abre todos los proyectos juntos en el IDE.
