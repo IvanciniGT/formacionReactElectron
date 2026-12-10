@@ -48,6 +48,28 @@ npm install          # todos los paquetes, con un solo package-lock.json aquí
 npm run verify       # construye en orden y pasa el verify de cada paquete
 ```
 
+### Ponerlo en marcha desde cero
+
+Con el repositorio recién clonado, desde esta carpeta (`proyecto/`):
+
+```bash
+npm install          # una vez: instala todo y enlaza los paquetes entre sí
+npm run build        # construye los paquetes en orden: cada uno usa el dist/ de sus vecinos
+npm run app -w @apuestas-deportivas/boleto-componentes
+```
+
+Lo último arranca la app de pruebas del boleto (los mercados y el panel del boleto, con el
+store): abre la dirección que dice Vite, normalmente <http://localhost:5173/>. La del
+catálogo, con una página por componente, es
+`npm run app -w @apuestas-deportivas/catalogo-componentes`.
+
+No hace falta backend ni ninguna credencial: las apps de pruebas llevan sus datos de ejemplo.
+Probado con Node 24 y npm 11.
+
+Si se cambia el código de un paquete del que depende otro (los de estado, la máquina de
+estados), hay que volver a construirlo para que el otro lo vea: `npm run build`, o
+`npm run build -w <paquete>`.
+
 Desde aquí, para uno solo: `npm run test -w frontal/Apuestas/CatalogoServiciosApi`. O
 entrando en su carpeta, como siempre: `npm` sube a buscar los workspaces.
 
