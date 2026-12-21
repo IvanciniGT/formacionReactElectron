@@ -4,14 +4,17 @@
 //   dinamicos.addMiddleware(modulo.middleware);  // dinamicos = createDynamicMiddleware()
 //
 // Sus efectos leen el slice «catalogo»: tiene que estar inyectado en el mismo store.
+import type { ServicioBoletos } from "@apuestas-deportivas/boleto-servicios-api";
 import { crearEfectosBoleto } from "./efectos.js";
 import { reducerBoleto } from "./reducer.js";
 
-export function crearModuloBoleto() {
+// Con un servicio, validar formaliza en el servidor y de él salen el saldo y las apuestas
+// hechas. Sin él, el boleto vive solo en el navegador.
+export function crearModuloBoleto(servicio?: ServicioBoletos) {
   return {
     reducerPath: "boleto" as const,
     reducer: reducerBoleto,
-    middleware: crearEfectosBoleto(),
+    middleware: crearEfectosBoleto(servicio),
   };
 }
 

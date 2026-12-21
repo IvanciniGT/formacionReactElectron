@@ -1,6 +1,11 @@
 // Las operaciones del boleto, nombradas con un verbo en infinitivo, como las del catálogo.
 import { createAction, nanoid } from "@reduxjs/toolkit";
-import type { ApuestaValidada, LineaBoleto } from "./estado.js";
+import type {
+  ApuestaGuardada,
+  ApuestaValidada,
+  JugadorDelBoleto,
+  LineaBoleto,
+} from "./estado.js";
 
 // El jugador pulsa una selección de un mercado del catálogo. Es la intención: un efecto
 // mira en el catálogo si se puede y hace la línea, y entonces emite elegirSeleccion.
@@ -33,3 +38,29 @@ export const validarBoleto = createAction(
     payload: { ...apuesta, id: nanoid(), instanteMs: Date.now() },
   }),
 );
+
+// Lo que viene del servidor. Solo las emiten los efectos, y solo si al módulo se le ha dado
+// un servicio.
+
+export const solicitarJugador = createAction("boleto/solicitarJugador");
+export const recibirJugador = createAction<JugadorDelBoleto>(
+  "boleto/recibirJugador",
+);
+
+// Las apuestas que el jugador ya tenía hechas, al arrancar la aplicación.
+export const solicitarApuestas = createAction("boleto/solicitarApuestas");
+export const recibirApuestas = createAction<readonly ApuestaGuardada[]>(
+  "boleto/recibirApuestas",
+);
+
+// El servidor no ha aceptado una apuesta que aquí ya se había dado por hecha: se deshace.
+// Sus selecciones vuelven al boleto para que el jugador lo arregle y lo intente otra vez;
+// si el motivo fue que una cuota había cambiado, vuelve ya con la de ahora.
+export const rechazarApuesta = createAction<{
+  id: string;
+  aviso: string;
+  cuotaVigente?: { seleccionId: string; cuota: number } | undefined;
+}>("boleto/rechazarApuesta");
+
+export const avisar = createAction<string>("boleto/avisar");
+export const descartarAviso = createAction("boleto/descartarAviso");

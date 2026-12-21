@@ -1,0 +1,24 @@
+# Lo que acompaña al puesto de trabajo. La base de datos es de pruebas y no tiene volumen:
+# cada vez que se recrea el contenedor empieza vacía, y la rellena el servidor al arrancar
+# si lleva los datos de prueba.
+services:
+  puesto:
+    image: mcr.microsoft.com/devcontainers/dotnet:1-10.0
+    volumes:
+      - ..:/workspaces/formacionReact:cached
+    command: sleep infinity
+    environment:
+      # El servidor y las pruebas de integración, apuntando al PostgreSQL de al lado.
+      ConnectionStrings__Apuestas: "Host=bbdd;Port=5432;Database=apuestas;Username=apuestas;Password=apuestas"
+      CADENA_BBDD_PRUEBAS: "Host=bbdd;Port=5432;Username=apuestas;Password=apuestas"
+    depends_on:
+      - bbdd
+
+  bbdd:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: apuestas
+      POSTGRES_USER: apuestas
+      POSTGRES_PASSWORD: apuestas
+    tmpfs:
+      - /var/lib/postgresql/data

@@ -1,0 +1,70 @@
+.volver {
+  align-self: flex-start;
+  color: #1d4ed8;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cabecera h1 {
+  flex-basis: 100%;
+  order: 1;
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.tipo {
+  color: #5b6474;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.vivo {
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: #e7f6ec;
+  color: #14693a;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.grupos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.grupos button {
+  height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: #5b6474;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.grupos button[aria-current="page"] {
+  border-color: #1d4ed8;
+  color: #1d2433;
+}
+
+.nota {
+  margin: 0;
+  color: #5b6474;
+}
+
+.error {
+  margin: 0;
+  color: #b42318;
+  font-weight: 700;
+}

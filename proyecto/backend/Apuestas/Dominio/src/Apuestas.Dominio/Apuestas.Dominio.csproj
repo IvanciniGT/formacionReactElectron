@@ -16,6 +16,28 @@
     <PackageReference Include="Apuestas.Invariantes" Version="[1.0.0-desa.1]" />
   </ItemGroup>
 
+  <!-- Identificador, estado y fecha. Aún sin publicar. -->
+  <PropertyGroup>
+    <FuenteComunInvariantes>$(RaizBackend)Comun/Invariantes/src/Comun.Invariantes/Comun.Invariantes.csproj</FuenteComunInvariantes>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteComunInvariantes)')">
+    <ProjectReference Include="$(FuenteComunInvariantes)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteComunInvariantes)')">
+    <PackageReference Include="Comun.Invariantes" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+
+  <!-- IValidador: el dominio lo recibe como parámetro, nunca por inyección. -->
+  <PropertyGroup>
+    <FuenteComunValidacion>$(RaizBackend)Comun/Validacion/src/Comun.Validacion/Comun.Validacion.csproj</FuenteComunValidacion>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteComunValidacion)')">
+    <ProjectReference Include="$(FuenteComunValidacion)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteComunValidacion)')">
+    <PackageReference Include="Comun.Validacion" Version="[1.0.0-desa.1]" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

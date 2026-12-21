@@ -3,6 +3,7 @@
 import { createSelector } from "@reduxjs/toolkit";
 import { calcularCuenta } from "./cuenta.js";
 import { inicialBoleto, type EstadoBoleto } from "./estado.js";
+import { enEuros } from "./textos.js";
 
 // Lo que tiene que tener un store para usar estos selectores. La clave puede faltar: un
 // slice recién inyectado no aparece en el estado hasta la siguiente acción.
@@ -37,3 +38,15 @@ export const seleccionarCuenta = createSelector(
 // Las apuestas hechas, la última la primera.
 export const seleccionarGuardados = (estado: EstadoConBoleto) =>
   seleccionarBoleto(estado).guardados;
+
+export const seleccionarJugador = (estado: EstadoConBoleto) =>
+  seleccionarBoleto(estado).jugador;
+
+// El saldo como se lee. null mientras no se sabe.
+export const seleccionarTextoSaldo = createSelector(
+  seleccionarJugador,
+  (jugador) => (jugador === null ? null : enEuros(jugador.saldo)),
+);
+
+export const seleccionarAviso = (estado: EstadoConBoleto) =>
+  seleccionarBoleto(estado).aviso;

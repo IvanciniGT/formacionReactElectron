@@ -1,0 +1,42 @@
+{
+  "name": "@apuestas-deportivas/boleto-servicios-impl",
+  "version": "0.0.0",
+  "description": "El ServicioBoletos de verdad: habla con el backend por HTTP (fetch) y convierte sus modelos en los del frontal.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "prettier": "@apuestas-deportivas/configuracion-frontal/prettier",
+  "scripts": {
+    "build": "tsc -p config/tsconfig.build.json",
+    "tipos": "tsc --noEmit",
+    "lint": "eslint -c config/eslint.config.mjs .",
+    "format": "prettier --write \"{src,tests,config}/**/*.{ts,mjs,cjs,json}\" \"*.json\"",
+    "format:check": "prettier --check \"{src,tests,config}/**/*.{ts,mjs,cjs,json}\" \"*.json\"",
+    "verify": "npm run tipos && npm run lint && npm run format:check"
+  },
+  "devDependencies": {
+    "@apuestas-deportivas/configuracion-frontal": "0.0.0",
+    "@types/chai": "5.2.3",
+    "@types/mocha": "10.0.10",
+    "@types/node": "24.19.2",
+    "c8": "12.0.0",
+    "chai": "6.3.0",
+    "eslint": "10.14.0",
+    "mocha": "12.0.3",
+    "prettier": "3.9.10",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@apuestas-deportivas/api-modelos-servidor": "0.0.0",
+    "@apuestas-deportivas/boleto-servicios-api": "0.0.0"
+  }
+}

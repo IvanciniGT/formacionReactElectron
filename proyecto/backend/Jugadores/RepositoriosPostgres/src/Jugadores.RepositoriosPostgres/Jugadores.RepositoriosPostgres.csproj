@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- VersionPrefix solo vale para la primera publicación, cuando aún no hay ninguna
+       versión aprobada: a partir de ahí la calcula el pipeline desde CHANGELOG.md. -->
+  <PropertyGroup>
+    <PackageId>Jugadores.RepositoriosPostgres</PackageId>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <Authors>Iván Osuna Ayuste</Authors>
+    <Description>El repositorio de jugadores sobre PostgreSQL, con Entity Framework Core: el jugador con sus documentos y su cuenta.</Description>
+  </PropertyGroup>
+
+  <!--
+    Los demás componentes se consumen por versión. En local, con el repo padre clonado, se
+    usa su código directamente (ver UsarFuentesLocales en Directory.Build.props); en el CI,
+    siempre el paquete. Entre corchetes: esa versión exacta, no «esa o superior».
+  -->
+  <PropertyGroup>
+    <FuenteJugadoresRepositoriosApi>$(RaizBackend)Jugadores/RepositoriosApi/src/Jugadores.RepositoriosApi/Jugadores.RepositoriosApi.csproj</FuenteJugadoresRepositoriosApi>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteJugadoresRepositoriosApi)')">
+    <ProjectReference Include="$(FuenteJugadoresRepositoriosApi)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteJugadoresRepositoriosApi)')">
+    <PackageReference Include="Jugadores.RepositoriosApi" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FuenteJugadoresDominio>$(RaizBackend)Jugadores/Dominio/src/Jugadores.Dominio/Jugadores.Dominio.csproj</FuenteJugadoresDominio>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteJugadoresDominio)')">
+    <ProjectReference Include="$(FuenteJugadoresDominio)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteJugadoresDominio)')">
+    <PackageReference Include="Jugadores.Dominio" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- La versión de EF, dicha aquí: la herramienta de migraciones (Design, más abajo) compila
+         contra esta, y quien use este componente tiene que recibir la misma, no la mínima
+         que pide el proveedor de PostgreSQL. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+  </ItemGroup>
+
+  <!-- Solo para generar las migraciones (dotnet ef): no viaja con el paquete. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>

@@ -25,6 +25,21 @@ public sealed class Documento : IValidatableObject
         Estado = EstadoDocumento.Pendiente;
     }
 
+    private Documento(Guid id, TipoDocumento tipo, string referencia, DateTimeOffset subidoEn, EstadoDocumento estado, string? motivoRechazo)
+    {
+        Id = id;
+        Tipo = tipo;
+        Referencia = referencia;
+        SubidoEn = subidoEn;
+        Estado = estado;
+        MotivoRechazo = motivoRechazo;
+    }
+
+    // Un documento que ya existe, tal como está guardado. No valida.
+    public static Documento Reconstruir(
+        Guid id, TipoDocumento tipo, string referencia, DateTimeOffset subidoEn, EstadoDocumento estado, string? motivoRechazo) =>
+        new(id, tipo, referencia, subidoEn, estado, motivoRechazo);
+
     internal static Documento Subir(TipoDocumento tipo, string referencia, TimeProvider reloj, IValidador validador)
     {
         var documento = new Documento(tipo, referencia, reloj.GetUtcNow());

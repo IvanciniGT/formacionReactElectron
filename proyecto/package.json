@@ -24,9 +24,13 @@
     "frontal/Apuestas/CatalogoServiciosImpl",
     "frontal/Apuestas/CatalogoEstado",
     "frontal/Apuestas/CatalogoEstadoBueno",
+    "frontal/Apuestas/BoletoModelosServidor",
+    "frontal/Apuestas/BoletoServiciosApi",
+    "frontal/Apuestas/BoletoServiciosImpl",
     "frontal/Apuestas/BoletoEstado",
     "frontal/Apuestas/CatalogoComponentes",
-    "frontal/Apuestas/BoletoComponentes"
+    "frontal/Apuestas/BoletoComponentes",
+    "frontal/Apuestas/AppWeb"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",

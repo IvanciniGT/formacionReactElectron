@@ -1,0 +1,28 @@
+// El puesto de trabajo entero, sin instalar nada en la máquina: .NET 10, Node 24 y un
+// PostgreSQL al lado. Al crearse deja las dependencias bajadas y los paquetes del frontal
+// construidos (preparar.sh).
+{
+  "name": "Apuestas deportivas",
+  "dockerComposeFile": "compose.yaml",
+  "service": "puesto",
+  "workspaceFolder": "/workspaces/formacionReact/proyecto",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "24" },
+    // Docker dentro del puesto, contra el de la máquina: para construir las imágenes y
+    // lanzar las fases (backend/fases/, frontal/fases/) sin salir de aquí.
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+  },
+  "postCreateCommand": "bash /workspaces/formacionReact/.devcontainer/preparar.sh",
+  // 5080 el servidor, 5173 el frontal con vite, 5432 PostgreSQL.
+  "forwardPorts": [5080, 5173, 5432],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csdevkit",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "CucumberOpen.cucumber-official"
+      ]
+    }
+  }
+}

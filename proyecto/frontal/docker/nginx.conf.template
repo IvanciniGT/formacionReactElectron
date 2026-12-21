@@ -1,0 +1,34 @@
+# El navegador solo habla con este nginx: la aplicación le pide el API a su mismo origen y
+# él lo pasa al backend. Así la aplicación no lleva escrita ninguna dirección, y no hay
+# CORS que configurar.
+
+# Para el hub: una conexión que pide pasar a WebSocket lo dice en «Upgrade».
+map $http_upgrade $conexion {
+  default upgrade;
+  ''      close;
+}
+
+server {
+  listen 8080;
+  root /usr/share/nginx/html;
+
+  location /v1/ {
+    proxy_pass ${URL_BACKEND};
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $conexion;
+    # El hub deja la conexión abierta aunque no haya cambios que contar.
+    proxy_read_timeout 1h;
+  }
+
+  # Los ficheros con huella en el nombre no cambian nunca; el index.html, siempre fresco,
+  # que es el que dice qué ficheros toca cargar.
+  location /assets/ {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+  }
+  location / {
+    add_header Cache-Control "no-cache";
+    try_files $uri /index.html;
+  }
+}

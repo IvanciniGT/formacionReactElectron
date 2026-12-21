@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- VersionPrefix solo vale para la primera publicación, cuando aún no hay ninguna
+       versión aprobada: a partir de ahí la calcula el pipeline desde CHANGELOG.md. -->
+  <PropertyGroup>
+    <PackageId>Jugadores.Servicios</PackageId>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <Authors>Iván Osuna Ayuste</Authors>
+    <Description>El servicio de jugadores: registro, documentación y movimientos de la cuenta.</Description>
+  </PropertyGroup>
+
+  <!--
+    Los demás componentes se consumen por versión. En local, con el repo padre clonado, se
+    usa su código directamente (ver UsarFuentesLocales en Directory.Build.props); en el CI,
+    siempre el paquete. Entre corchetes: esa versión exacta, no «esa o superior».
+  -->
+  <PropertyGroup>
+    <FuenteJugadoresServiciosApi>$(RaizBackend)Jugadores/ServiciosApi/src/Jugadores.ServiciosApi/Jugadores.ServiciosApi.csproj</FuenteJugadoresServiciosApi>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteJugadoresServiciosApi)')">
+    <ProjectReference Include="$(FuenteJugadoresServiciosApi)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteJugadoresServiciosApi)')">
+    <PackageReference Include="Jugadores.ServiciosApi" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FuenteJugadoresRepositoriosApi>$(RaizBackend)Jugadores/RepositoriosApi/src/Jugadores.RepositoriosApi/Jugadores.RepositoriosApi.csproj</FuenteJugadoresRepositoriosApi>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteJugadoresRepositoriosApi)')">
+    <ProjectReference Include="$(FuenteJugadoresRepositoriosApi)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteJugadoresRepositoriosApi)')">
+    <PackageReference Include="Jugadores.RepositoriosApi" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FuenteJugadoresDominio>$(RaizBackend)Jugadores/Dominio/src/Jugadores.Dominio/Jugadores.Dominio.csproj</FuenteJugadoresDominio>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteJugadoresDominio)')">
+    <ProjectReference Include="$(FuenteJugadoresDominio)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteJugadoresDominio)')">
+    <PackageReference Include="Jugadores.Dominio" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FuenteComunValidacion>$(RaizBackend)Comun/Validacion/src/Comun.Validacion/Comun.Validacion.csproj</FuenteComunValidacion>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteComunValidacion)')">
+    <ProjectReference Include="$(FuenteComunValidacion)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteComunValidacion)')">
+    <PackageReference Include="Comun.Validacion" Version="[1.0.0-desa.1]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.13" />
+  </ItemGroup>
+
+</Project>

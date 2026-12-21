@@ -17,7 +17,10 @@ import {
 import {
   calcularCuenta,
   IMPORTE_INICIAL,
+  enEuros,
   importeVecino,
+  nombrarCuenta,
+  textosDeCuenta,
   type ApuestaValidada,
   type CuentaBoleto,
   type LineaBoleto,
@@ -93,56 +96,17 @@ export interface ParametrosValidar {
 // Cómo se dice una cuenta. Los números los hace boleto-estado (calcularCuenta): es regla
 // del negocio, y la comparte con quien más la necesite.
 
-const NOMBRES_COMBINADA = ["", "Simple", "Doble", "Triple"];
-
 export function calcular(
   lineas: readonly DatosLinea[],
   importe: number,
 ): Cuenta {
   const cuenta = calcularCuenta(lineas, importe);
-  switch (cuenta.tipo) {
-    case null:
-      return {
-        ...cuenta,
-        textoTipo: "Sin selecciones",
-        etiquetaGanancia: "Puedes ganar",
-      };
-    case "simples":
-      return {
-        ...cuenta,
-        textoTipo: `${lineas.length} simples`,
-        etiquetaGanancia: "Ganas hasta",
-      };
-    case "combinada":
-      return {
-        ...cuenta,
-        textoTipo:
-          NOMBRES_COMBINADA[lineas.length] ?? `Combinada de ${lineas.length}`,
-        etiquetaGanancia: "Puedes ganar",
-      };
-  }
+  return { ...cuenta, ...nombrarCuenta(cuenta, lineas.length) };
 }
 
-// El dinero, como se lee. Con espacio de no separación: que «18,50» y «€» no queden en
-// líneas distintas.
-const formatoDinero = new Intl.NumberFormat("es-ES", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-const enEuros = (euros: number) => `${formatoDinero.format(euros)}\u00a0€`;
-
-// Los textos del ticket que salen de la cuenta y del importe.
-function textosDe(cuenta: Cuenta, importe: number) {
-  return {
-    textoCuotaTotal:
-      cuenta.cuotaTotal === null
-        ? ""
-        : `x\u00a0${formatoDinero.format(cuenta.cuotaTotal)}`,
-    textoImporte: `${importe}\u00a0€`,
-    textoTotalApostado: enEuros(cuenta.totalApostado),
-    textoGanancia: enEuros(cuenta.ganancia),
-  };
-}
+// Cómo se dice una cuenta. Los números y las palabras los hace boleto-estado: son del
+// negocio, y los comparte con las apuestas que llegan del servidor.
+const textosDe = textosDeCuenta;
 
 // Lo que dice el botón de validar con el boleto vacío.
 const TEXTO_SIN_SELECCIONES = "Elige una cuota para jugar";

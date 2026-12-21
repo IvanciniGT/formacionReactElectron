@@ -52,6 +52,17 @@ export interface EstadoBoleto {
   apostadas: string[];
   // Las apuestas hechas: cada boleto validado, entero. La última, la primera.
   guardados: readonly ApuestaGuardada[];
+  // Quién apuesta y cuánto tiene, según el servidor. null hasta que llega (o si no hay
+  // servicio: el slice funciona también solo, como en las pruebas de los componentes).
+  jugador: JugadorDelBoleto | null;
+  // Algo que el jugador tiene que saber: el servidor no ha aceptado su boleto, o no
+  // responde. Se queda hasta que lo descarta.
+  aviso: string | null;
+}
+
+export interface JugadorDelBoleto {
+  readonly nombre: string;
+  readonly saldo: number;
 }
 
 export const inicialBoleto: EstadoBoleto = {
@@ -59,4 +70,6 @@ export const inicialBoleto: EstadoBoleto = {
   importe: IMPORTE_INICIAL,
   apostadas: [],
   guardados: [],
+  jugador: null,
+  aviso: null,
 };

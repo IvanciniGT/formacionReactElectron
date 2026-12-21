@@ -1,0 +1,12 @@
+# El contexto de las imágenes es proyecto/ entero: fuera todo lo que se genera.
+**/node_modules
+**/artifacts
+**/bin
+**/obj
+**/dist
+**/coverage
+**/.git
+**/.gitPaLuego
+
+# Este «bin» no es de compilación: es el ejecutable de la configuración del frontal.
+!frontal/Comun/Configuracion/bin

@@ -15,7 +15,7 @@ namespace Jugadores.Dominio;
 // servicio que la usa.
 public sealed class Jugador : IValidatableObject
 {
-    private readonly List<Documento> documentos = [];
+    private readonly List<Documento> documentos;
 
     [Identificador] public Guid Id { get; }
     [Nombre] public string Nombre { get; }
@@ -27,7 +27,7 @@ public sealed class Jugador : IValidatableObject
     [Motivo] public string? MotivoBloqueo { get; private set; }
 
     public IReadOnlyList<Documento> Documentos => documentos.AsReadOnly();
-    public Cuenta Cuenta { get; } = new();
+    public Cuenta Cuenta { get; }
 
     public bool TieneIdentidadValidada =>
         documentos.Any(d => d.Tipo == TipoDocumento.Identidad && d.Estado == EstadoDocumento.Validado);
@@ -41,7 +41,32 @@ public sealed class Jugador : IValidatableObject
         DocumentoIdentidad = documentoIdentidad;
         FechaNacimiento = fechaNacimiento;
         Estado = EstadoJugador.PendienteVerificacion;
+        documentos = [];
+        Cuenta = new Cuenta();
     }
+
+    private Jugador(
+        Guid id, string nombre, string apellidos, string email, string documentoIdentidad, DateOnly fechaNacimiento,
+        EstadoJugador estado, string? motivoBloqueo, IEnumerable<Documento> documentos, Cuenta cuenta)
+    {
+        Id = id;
+        Nombre = nombre;
+        Apellidos = apellidos;
+        Email = email;
+        DocumentoIdentidad = documentoIdentidad;
+        FechaNacimiento = fechaNacimiento;
+        Estado = estado;
+        MotivoBloqueo = motivoBloqueo;
+        this.documentos = [.. documentos];
+        Cuenta = cuenta;
+    }
+
+    // Un jugador que ya existe, tal como está guardado, con su id. Es para los repositorios:
+    // no valida, porque lo guardado ya pasó por Registrar y por los cambios, que sí validan.
+    public static Jugador Reconstruir(
+        Guid id, string nombre, string apellidos, string email, string documentoIdentidad, DateOnly fechaNacimiento,
+        EstadoJugador estado, string? motivoBloqueo, IEnumerable<Documento> documentos, Cuenta cuenta) =>
+        new(id, nombre, apellidos, email, documentoIdentidad, fechaNacimiento, estado, motivoBloqueo, documentos, cuenta);
 
     /// <exception cref="ObjetoInvalidoException">Si algún dato no es válido.</exception>
     public static Jugador Registrar(
@@ -114,6 +139,19 @@ public sealed class Jugador : IValidatableObject
         ExigirEstado("retirar de la cuenta de", EstadoJugador.Activo);
         Cuenta.Retirar(importe, reloj, validador);
     }
+
+    // Lo que cuesta un boleto. Solo apuesta un jugador activo.
+    /// <exception cref="SaldoInsuficienteException">Si el importe supera el saldo.</exception>
+    public void Apostar(decimal importe, TimeProvider reloj, IValidador validador)
+    {
+        ExigirEstado("cobrar una apuesta a", EstadoJugador.Activo);
+        Cuenta.Apostar(importe, reloj, validador);
+    }
+
+    // Deshace un cobro cuando el boleto no llegó a formalizarse. En cualquier estado: el
+    // dinero es suyo aunque entre medias lo hayan bloqueado.
+    public void DevolverApuesta(decimal importe, TimeProvider reloj, IValidador validador) =>
+        Cuenta.DevolverApuesta(importe, reloj, validador);
 
     private Documento BuscarDocumento(Guid documentoId) =>
         documentos.Find(d => d.Id == documentoId) ?? throw new DocumentoNoEncontradoException(documentoId);

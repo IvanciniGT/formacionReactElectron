@@ -1,0 +1,159 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- VersionPrefix solo vale para la primera publicación, cuando aún no hay ninguna
+       versión aprobada: a partir de ahí la calcula el pipeline desde CHANGELOG.md. -->
+  <PropertyGroup>
+    <PackageId>Apuestas.Servidor</PackageId>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <Authors>Iván Osuna Ayuste</Authors>
+    <Description>El servidor: junta los componentes de apuestas y de jugadores en una aplicación web que se puede arrancar.</Description>
+  </PropertyGroup>
+
+  <!--
+    Los demás componentes se consumen por versión. En local, con el repo padre clonado, se
+    usa su código directamente (ver UsarFuentesLocales en Directory.Build.props); en el CI,
+    siempre el paquete. Entre corchetes: esa versión exacta, no «esa o superior».
+  -->
+  <PropertyGroup>
+    <FuenteApuestasRest>$(RaizBackend)Apuestas/Rest/src/Apuestas.Rest/Apuestas.Rest.csproj</FuenteApuestasRest>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteApuestasRest)')">
+    <ProjectReference Include="$(FuenteApuestasRest)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteApuestasRest)')">
+    <PackageReference Include="Apuestas.Rest" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FuenteApuestasServicios>$(RaizBackend)Apuestas/Servicios/src/Apuestas.Servicios/Apuestas.Servicios.csproj</FuenteApuestasServicios>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteApuestasServicios)')">
+    <ProjectReference Include="$(FuenteApuestasServicios)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteApuestasServicios)')">
+    <PackageReference Include="Apuestas.Servicios" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FuenteApuestasServiciosApi>$(RaizBackend)Apuestas/ServiciosApi/src/Apuestas.ServiciosApi/Apuestas.ServiciosApi.csproj</FuenteApuestasServiciosApi>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteApuestasServiciosApi)')">
+    <ProjectReference Include="$(FuenteApuestasServiciosApi)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteApuestasServiciosApi)')">
+    <PackageReference Include="Apuestas.ServiciosApi" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FuenteApuestasRepositoriosPostgres>$(RaizBackend)Apuestas/RepositoriosPostgres/src/Apuestas.RepositoriosPostgres/Apuestas.RepositoriosPostgres.csproj</FuenteApuestasRepositoriosPostgres>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteApuestasRepositoriosPostgres)')">
+    <ProjectReference Include="$(FuenteApuestasRepositoriosPostgres)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteApuestasRepositoriosPostgres)')">
+    <PackageReference Include="Apuestas.RepositoriosPostgres" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FuenteJugadoresRest>$(RaizBackend)Jugadores/Rest/src/Jugadores.Rest/Jugadores.Rest.csproj</FuenteJugadoresRest>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteJugadoresRest)')">
+    <ProjectReference Include="$(FuenteJugadoresRest)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteJugadoresRest)')">
+    <PackageReference Include="Jugadores.Rest" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FuenteJugadoresServicios>$(RaizBackend)Jugadores/Servicios/src/Jugadores.Servicios/Jugadores.Servicios.csproj</FuenteJugadoresServicios>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteJugadoresServicios)')">
+    <ProjectReference Include="$(FuenteJugadoresServicios)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteJugadoresServicios)')">
+    <PackageReference Include="Jugadores.Servicios" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FuenteJugadoresServiciosApi>$(RaizBackend)Jugadores/ServiciosApi/src/Jugadores.ServiciosApi/Jugadores.ServiciosApi.csproj</FuenteJugadoresServiciosApi>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteJugadoresServiciosApi)')">
+    <ProjectReference Include="$(FuenteJugadoresServiciosApi)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteJugadoresServiciosApi)')">
+    <PackageReference Include="Jugadores.ServiciosApi" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FuenteJugadoresRepositoriosPostgres>$(RaizBackend)Jugadores/RepositoriosPostgres/src/Jugadores.RepositoriosPostgres/Jugadores.RepositoriosPostgres.csproj</FuenteJugadoresRepositoriosPostgres>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteJugadoresRepositoriosPostgres)')">
+    <ProjectReference Include="$(FuenteJugadoresRepositoriosPostgres)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteJugadoresRepositoriosPostgres)')">
+    <PackageReference Include="Jugadores.RepositoriosPostgres" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FuenteJugadoresDominio>$(RaizBackend)Jugadores/Dominio/src/Jugadores.Dominio/Jugadores.Dominio.csproj</FuenteJugadoresDominio>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteJugadoresDominio)')">
+    <ProjectReference Include="$(FuenteJugadoresDominio)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteJugadoresDominio)')">
+    <PackageReference Include="Jugadores.Dominio" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FuenteComunValidacion>$(RaizBackend)Comun/Validacion/src/Comun.Validacion/Comun.Validacion.csproj</FuenteComunValidacion>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteComunValidacion)')">
+    <ProjectReference Include="$(FuenteComunValidacion)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteComunValidacion)')">
+    <PackageReference Include="Comun.Validacion" Version="[1.0.0-desa.1]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.16" />
+  </ItemGroup>
+
+  <!--
+    Dos componentes que no son parte del servidor y se añaden, o no, al construirlo:
+      dotnet build -p:ConDatosDePrueba=true -p:ConSimulador=true
+    Sin ellos, el servidor no lleva ni una línea de su código: no es una opción que se
+    apague en la configuración, es que no están.
+  -->
+  <PropertyGroup Condition="'$(ConDatosDePrueba)' == 'true'">
+    <DefineConstants>$(DefineConstants);DATOS_DE_PRUEBA</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(ConDatosDePrueba)' == 'true'">
+    <ProjectReference Include="$(RaizBackend)Apuestas/DatosDePrueba/src/Apuestas.DatosDePrueba/Apuestas.DatosDePrueba.csproj" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(ConSimulador)' == 'true'">
+    <DefineConstants>$(DefineConstants);SIMULADOR</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(ConSimulador)' == 'true'">
+    <ProjectReference Include="$(RaizBackend)Apuestas/Simulador/src/Apuestas.Simulador/Apuestas.Simulador.csproj" />
+  </ItemGroup>
+
+  <!--
+    El contrato sale de aquí: al compilar, se genera el OpenAPI de lo que el servidor
+    expone de verdad y se deja en contratos/, que es de donde lo coge el frontal para
+    generar sus modelos. No se escribe a mano.
+  -->
+  <PropertyGroup>
+    <OpenApiGenerateDocuments>true</OpenApiGenerateDocuments>
+    <OpenApiDocumentsDirectory>$(RaizBackend)../contratos/Apuestas/Api</OpenApiDocumentsDirectory>
+    <OpenApiGenerateDocumentsOptions>--file-name openapi</OpenApiGenerateDocumentsOptions>
+  </PropertyGroup>
+
+  <!--
+    El generador solo se vuelve a ejecutar si cambia el ensamblado del servidor, y el API
+    vive en otros (Apuestas.Rest, Jugadores.Rest): se cambiaba un modelo y el contrato se
+    quedaba como estaba, sin avisar. Se le quita la marca para que lo genere en cada compilación.
+  -->
+  <Target Name="RegenerarElContratoSiempre" BeforeTargets="GenerateOpenApiDocuments">
+    <Delete Files="$(BaseIntermediateOutputPath)$(MSBuildProjectName).OpenApiFiles.cache" />
+  </Target>
+
+</Project>

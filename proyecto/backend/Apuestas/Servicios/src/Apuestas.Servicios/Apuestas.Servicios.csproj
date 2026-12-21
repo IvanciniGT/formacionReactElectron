@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- VersionPrefix solo vale para la primera publicación, cuando aún no hay ninguna
+       versión aprobada: a partir de ahí la calcula el pipeline desde CHANGELOG.md. -->
+  <PropertyGroup>
+    <PackageId>Apuestas.Servicios</PackageId>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <Authors>Iván Osuna Ayuste</Authors>
+    <Description>Los servicios del microservicio de apuestas: el catálogo que ve el jugador, la operación sobre él y los boletos.</Description>
+  </PropertyGroup>
+
+  <!--
+    Los demás componentes se consumen por versión. En local, con el repo padre clonado, se
+    usa su código directamente (ver UsarFuentesLocales en Directory.Build.props); en el CI,
+    siempre el paquete. Entre corchetes: esa versión exacta, no «esa o superior».
+  -->
+  <PropertyGroup>
+    <FuenteApuestasServiciosApi>$(RaizBackend)Apuestas/ServiciosApi/src/Apuestas.ServiciosApi/Apuestas.ServiciosApi.csproj</FuenteApuestasServiciosApi>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteApuestasServiciosApi)')">
+    <ProjectReference Include="$(FuenteApuestasServiciosApi)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteApuestasServiciosApi)')">
+    <PackageReference Include="Apuestas.ServiciosApi" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FuenteApuestasRepositoriosApi>$(RaizBackend)Apuestas/RepositoriosApi/src/Apuestas.RepositoriosApi/Apuestas.RepositoriosApi.csproj</FuenteApuestasRepositoriosApi>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteApuestasRepositoriosApi)')">
+    <ProjectReference Include="$(FuenteApuestasRepositoriosApi)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteApuestasRepositoriosApi)')">
+    <PackageReference Include="Apuestas.RepositoriosApi" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FuenteApuestasDominio>$(RaizBackend)Apuestas/Dominio/src/Apuestas.Dominio/Apuestas.Dominio.csproj</FuenteApuestasDominio>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteApuestasDominio)')">
+    <ProjectReference Include="$(FuenteApuestasDominio)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteApuestasDominio)')">
+    <PackageReference Include="Apuestas.Dominio" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FuenteComunValidacion>$(RaizBackend)Comun/Validacion/src/Comun.Validacion/Comun.Validacion.csproj</FuenteComunValidacion>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteComunValidacion)')">
+    <ProjectReference Include="$(FuenteComunValidacion)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteComunValidacion)')">
+    <PackageReference Include="Comun.Validacion" Version="[1.0.0-desa.1]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.13" />
+  </ItemGroup>
+
+</Project>

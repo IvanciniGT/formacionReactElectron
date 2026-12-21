@@ -1,15 +1,25 @@
 // El reducer del slice «boleto».
 import { createReducer } from "@reduxjs/toolkit";
 import {
+  avisar,
   bajarImporte,
+  descartarAviso,
   elegirSeleccion,
   quitarSeleccion,
+  rechazarApuesta,
+  recibirApuestas,
+  recibirJugador,
   subirImporte,
   validarBoleto,
   vaciarBoleto,
 } from "./acciones.js";
 import { IMPORTE_INICIAL, importeVecino } from "./cuenta.js";
-import { inicialBoleto } from "./estado.js";
+import { inicialBoleto, type ApuestaGuardada } from "./estado.js";
+
+// Las selecciones apostadas son las de las apuestas hechas, sin repetir.
+const apostadasDe = (guardados: readonly ApuestaGuardada[]) => [
+  ...new Set(guardados.flatMap((g) => g.lineas.map((l) => l.seleccionId))),
+];
 
 export const reducerBoleto = createReducer(inicialBoleto, (cuando) =>
   cuando
@@ -41,6 +51,7 @@ export const reducerBoleto = createReducer(inicialBoleto, (cuando) =>
     // Lo apostado, sin repetir: se puede apostar otra vez a algo a lo que ya se apostó. El
     // boleto nuevo empieza vacío y con el importe del principio.
     .addCase(validarBoleto, (estado, { payload: apuesta }) => ({
+      ...estado,
       lineas: [],
       importe: IMPORTE_INICIAL,
       apostadas: [
@@ -50,5 +61,39 @@ export const reducerBoleto = createReducer(inicialBoleto, (cuando) =>
         ]),
       ],
       guardados: [apuesta, ...estado.guardados],
-    })),
+    }))
+    .addCase(recibirJugador, (estado, { payload: jugador }) => {
+      estado.jugador = jugador;
+    })
+    // Lo que diga el servidor es lo que hay: sustituye a lo que hubiera.
+    .addCase(recibirApuestas, (estado, { payload: guardados }) => ({
+      ...estado,
+      guardados,
+      apostadas: apostadasDe(guardados),
+    }))
+    // Se deshace la apuesta: deja de estar hecha y sus selecciones dejan de estar
+    // apostadas (salvo las que lo estén por otra). Si el jugador no ha empezado otro
+    // boleto, se le devuelve el suyo para que lo arregle; si ya tiene otro a medias, ese
+    // no se le pisa.
+    .addCase(rechazarApuesta, (estado, { payload }) => {
+      const apuesta = estado.guardados.find((g) => g.id === payload.id);
+      estado.aviso = payload.aviso;
+      if (!apuesta) return;
+      estado.guardados = estado.guardados.filter((g) => g.id !== payload.id);
+      estado.apostadas = apostadasDe(estado.guardados);
+      if (estado.lineas.length > 0) return;
+      const vigente = payload.cuotaVigente;
+      estado.lineas = apuesta.lineas.map((linea) =>
+        linea.seleccionId === vigente?.seleccionId
+          ? { ...linea, cuota: vigente.cuota }
+          : { ...linea },
+      );
+      estado.importe = apuesta.importe;
+    })
+    .addCase(avisar, (estado, { payload: aviso }) => {
+      estado.aviso = aviso;
+    })
+    .addCase(descartarAviso, (estado) => {
+      estado.aviso = null;
+    }),
 );

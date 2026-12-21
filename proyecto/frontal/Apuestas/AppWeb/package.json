@@ -1,0 +1,45 @@
+{
+  "name": "@apuestas-deportivas/app-web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "La aplicación web del jugador: junta los componentes del catálogo y del boleto con el estado y con los servicios de verdad, contra el backend. Aquí se crea el store y se decide la configuración; las librerías no saben nada de esto.",
+  "type": "module",
+  "prettier": "@apuestas-deportivas/configuracion-frontal/prettier",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "ver": "vite preview",
+    "tipos": "tsc --noEmit",
+    "lint": "eslint -c config/eslint.config.mjs .",
+    "format": "prettier --write \"{src,config}/**/*.{ts,tsx,css,mjs,json}\" \"*.{json,ts,html}\"",
+    "format:check": "prettier --check \"{src,config}/**/*.{ts,tsx,css,mjs,json}\" \"*.{json,ts,html}\"",
+    "verify": "npm run tipos && npm run lint && npm run format:check"
+  },
+  "dependencies": {
+    "@apuestas-deportivas/boleto-componentes": "0.0.0",
+    "@apuestas-deportivas/boleto-estado": "0.0.0",
+    "@apuestas-deportivas/boleto-servicios-api": "0.0.0",
+    "@apuestas-deportivas/boleto-servicios-impl": "0.0.0",
+    "@apuestas-deportivas/catalogo-componentes": "0.0.0",
+    "@apuestas-deportivas/catalogo-estado-bueno": "0.0.0",
+    "@apuestas-deportivas/catalogo-servicios-api": "0.0.0",
+    "@apuestas-deportivas/catalogo-servicios-impl": "0.0.0",
+    "@reduxjs/toolkit": "2.14.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-redux": "9.3.1",
+    "react-router": "8.5.1",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@apuestas-deportivas/configuracion-frontal": "0.0.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "eslint": "10.14.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "prettier": "3.9.10",
+    "typescript": "5.9.3",
+    "vite": "8.3.8"
+  }
+}

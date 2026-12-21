@@ -18,6 +18,9 @@ public sealed class Movimiento
         Fecha = fecha;
     }
 
+    // Un apunte que ya existe, tal como está guardado. No valida.
+    public static Movimiento Reconstruir(TipoMovimiento tipo, decimal importe, DateTimeOffset fecha) => new(tipo, importe, fecha);
+
     internal static Movimiento Registrar(TipoMovimiento tipo, decimal importe, TimeProvider reloj, IValidador validador)
     {
         var movimiento = new Movimiento(tipo, importe, reloj.GetUtcNow());

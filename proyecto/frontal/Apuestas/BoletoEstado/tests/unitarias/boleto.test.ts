@@ -29,6 +29,9 @@ describe("el slice «boleto»", () => {
       importe: 10,
       apostadas: [],
       guardados: [],
+      // Lo que pone el servidor: hasta que llega, no se sabe.
+      jugador: null,
+      aviso: null,
     });
     expect(seleccionarElegidas(estado())).to.deep.equal([]);
     expect(seleccionarApostadas(estado())).to.deep.equal([]);

@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="tests/Apuestas.Dominio.Pruebas/Apuestas.Dominio.Pruebas.csproj" />
   <Project Path="src/Apuestas.Dominio/Apuestas.Dominio.csproj" />
 </Solution>

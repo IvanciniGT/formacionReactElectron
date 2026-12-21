@@ -1,0 +1,47 @@
+# Las pruebas que necesitan algo al lado. Se suma a compose.yaml: de él coge la base de
+# datos y el servidor, y añade los contenedores que pasan las pruebas.
+#
+# No se usa a mano: lo lanzan las fases (backend/fases/probar-integracion.sh,
+# probar-sistema.sh y frontal/fases/probar-integracion.sh), cada una en un proyecto de
+# compose propio que se tira al acabar.
+
+services:
+  # Sin puertos publicados: así conviven con el sistema que esté arrancado en la máquina.
+  bbdd:
+    ports: !reset []
+  backend:
+    ports: !reset []
+  frontal:
+    ports: !reset []
+
+  backend-integracion:
+    image: "apuestas-backend-pruebas:${VERSION:-local}"
+    pull_policy: never
+    profiles: ["pruebas"]
+    command: ["integracion"]
+    depends_on:
+      bbdd:
+        condition: service_healthy
+    environment:
+      # Sin base de datos en la cadena: cada clase de pruebas crea la suya y la borra.
+      CADENA_BBDD_PRUEBAS: "Host=bbdd;Port=5432;Username=apuestas;Password=apuestas"
+
+  backend-sistema:
+    image: "apuestas-backend-pruebas:${VERSION:-local}"
+    pull_policy: never
+    profiles: ["pruebas"]
+    command: ["sistema"]
+    depends_on:
+      - backend
+    environment:
+      URL_BACKEND: "http://backend:8080"
+
+  frontal-integracion:
+    image: "apuestas-frontal-pruebas:${VERSION:-local}"
+    pull_policy: never
+    profiles: ["pruebas"]
+    command: ["integracion"]
+    depends_on:
+      - backend
+    environment:
+      URL_BACKEND: "http://backend:8080"

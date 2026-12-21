@@ -44,4 +44,30 @@ public static class Limites
         public const int LongitudMinima = 3;
         public const int LongitudMaxima = 500;
     }
+
+    public static class DescripcionSeleccion
+    {
+        // «1», «X», «Sí», «Más de 2,5»: lo que se lee en el botón. La descripción general
+        // pide tres letras, y aquí una sola ya dice lo que hay que decir.
+        public const int LongitudMinima = 1;
+        public const int LongitudMaxima = 100;
+    }
+
+    public static class TipoMercado
+    {
+        // «1X2», «MAS_MENOS»… Lo decide el operador: de momento, solo que no sea eterno.
+        public const int LongitudMinima = 1;
+        public const int LongitudMaxima = 50;
+    }
+
+    public static class ClaveGrupo
+    {
+        public const int LongitudMaxima = 50;
+    }
+
+    public static class NombreGrupo
+    {
+        public const int LongitudMinima = 1;
+        public const int LongitudMaxima = 50;
+    }
 }

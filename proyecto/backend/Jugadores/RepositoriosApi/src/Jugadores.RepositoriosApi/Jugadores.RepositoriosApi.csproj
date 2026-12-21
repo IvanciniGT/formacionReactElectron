@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- VersionPrefix solo vale para la primera publicación, cuando aún no hay ninguna
+       versión aprobada: a partir de ahí la calcula el pipeline desde CHANGELOG.md. -->
+  <PropertyGroup>
+    <PackageId>Jugadores.RepositoriosApi</PackageId>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <Authors>Iván Osuna Ayuste</Authors>
+    <Description>Lo que los servicios de jugadores piden a la persistencia: la interfaz del repositorio, sin ninguna base de datos concreta.</Description>
+  </PropertyGroup>
+
+  <!--
+    Los demás componentes se consumen por versión. En local, con el repo padre clonado, se
+    usa su código directamente (ver UsarFuentesLocales en Directory.Build.props); en el CI,
+    siempre el paquete. Entre corchetes: esa versión exacta, no «esa o superior».
+  -->
+  <PropertyGroup>
+    <FuenteJugadoresDominio>$(RaizBackend)Jugadores/Dominio/src/Jugadores.Dominio/Jugadores.Dominio.csproj</FuenteJugadoresDominio>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteJugadoresDominio)')">
+    <ProjectReference Include="$(FuenteJugadoresDominio)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteJugadoresDominio)')">
+    <PackageReference Include="Jugadores.Dominio" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+
+</Project>

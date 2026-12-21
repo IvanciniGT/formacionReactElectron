@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- VersionPrefix solo vale para la primera publicación, cuando aún no hay ninguna
+       versión aprobada: a partir de ahí la calcula el pipeline desde CHANGELOG.md. -->
+  <PropertyGroup>
+    <PackageId>Apuestas.RepositoriosPostgres</PackageId>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <Authors>Iván Osuna Ayuste</Authors>
+    <Description>Los repositorios de apuestas sobre PostgreSQL, con Entity Framework Core: el catálogo, su registro de cambios y los boletos.</Description>
+  </PropertyGroup>
+
+  <!--
+    Los demás componentes se consumen por versión. En local, con el repo padre clonado, se
+    usa su código directamente (ver UsarFuentesLocales en Directory.Build.props); en el CI,
+    siempre el paquete. Entre corchetes: esa versión exacta, no «esa o superior».
+  -->
+  <PropertyGroup>
+    <FuenteApuestasRepositoriosApi>$(RaizBackend)Apuestas/RepositoriosApi/src/Apuestas.RepositoriosApi/Apuestas.RepositoriosApi.csproj</FuenteApuestasRepositoriosApi>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteApuestasRepositoriosApi)')">
+    <ProjectReference Include="$(FuenteApuestasRepositoriosApi)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteApuestasRepositoriosApi)')">
+    <PackageReference Include="Apuestas.RepositoriosApi" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+  <PropertyGroup>
+    <FuenteApuestasDominio>$(RaizBackend)Apuestas/Dominio/src/Apuestas.Dominio/Apuestas.Dominio.csproj</FuenteApuestasDominio>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' == 'true' And Exists('$(FuenteApuestasDominio)')">
+    <ProjectReference Include="$(FuenteApuestasDominio)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsarFuentesLocales)' != 'true' Or !Exists('$(FuenteApuestasDominio)')">
+    <PackageReference Include="Apuestas.Dominio" Version="[0.1.0-desa.1]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- La versión de EF, dicha aquí: la herramienta de migraciones (Design, más abajo) compila
+         contra esta, y quien use este componente tiene que recibir la misma, no la mínima
+         que pide el proveedor de PostgreSQL. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+  </ItemGroup>
+
+  <!-- Solo para generar las migraciones (dotnet ef): no viaja con el paquete. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>

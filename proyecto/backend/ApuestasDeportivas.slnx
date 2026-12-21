@@ -3,6 +3,17 @@
     <Project Path="Apuestas/Dominio/src/Apuestas.Dominio/Apuestas.Dominio.csproj" />
     <Project Path="Apuestas/Invariantes/tests/Apuestas.Invariantes.Pruebas/Apuestas.Invariantes.Pruebas.csproj" />
     <Project Path="Apuestas/Invariantes/src/Apuestas.Invariantes/Apuestas.Invariantes.csproj" />
+    <Project Path="Apuestas/DatosDePrueba/src/Apuestas.DatosDePrueba/Apuestas.DatosDePrueba.csproj" />
+    <Project Path="Apuestas/Dominio/tests/Apuestas.Dominio.Pruebas/Apuestas.Dominio.Pruebas.csproj" />
+    <Project Path="Apuestas/RepositoriosApi/src/Apuestas.RepositoriosApi/Apuestas.RepositoriosApi.csproj" />
+    <Project Path="Apuestas/RepositoriosPostgres/src/Apuestas.RepositoriosPostgres/Apuestas.RepositoriosPostgres.csproj" />
+    <Project Path="Apuestas/Rest/src/Apuestas.Rest/Apuestas.Rest.csproj" />
+    <Project Path="Apuestas/RestApi/src/Apuestas.RestApi/Apuestas.RestApi.csproj" />
+    <Project Path="Apuestas/Servicios/src/Apuestas.Servicios/Apuestas.Servicios.csproj" />
+    <Project Path="Apuestas/ServiciosApi/src/Apuestas.ServiciosApi/Apuestas.ServiciosApi.csproj" />
+    <Project Path="Apuestas/Servidor/src/Apuestas.Servidor/Apuestas.Servidor.csproj" />
+    <Project Path="Apuestas/Servidor/tests/Apuestas.Servidor.Pruebas.Sistema/Apuestas.Servidor.Pruebas.Sistema.csproj" />
+    <Project Path="Apuestas/Simulador/src/Apuestas.Simulador/Apuestas.Simulador.csproj" />
   </Folder>
   <Folder Name="/Comun/">
     <Project Path="Comun/Invariantes/tests/Comun.Invariantes.Pruebas/Comun.Invariantes.Pruebas.csproj" />
@@ -15,6 +26,12 @@
     <Project Path="Jugadores/Invariantes/tests/Jugadores.Invariantes.Pruebas/Jugadores.Invariantes.Pruebas.csproj" />
     <Project Path="Jugadores/Dominio/tests/Jugadores.Dominio.Pruebas/Jugadores.Dominio.Pruebas.csproj" />
     <Project Path="Jugadores/Invariantes/src/Jugadores.Invariantes/Jugadores.Invariantes.csproj" />
+    <Project Path="Jugadores/RepositoriosApi/src/Jugadores.RepositoriosApi/Jugadores.RepositoriosApi.csproj" />
+    <Project Path="Jugadores/RepositoriosPostgres/src/Jugadores.RepositoriosPostgres/Jugadores.RepositoriosPostgres.csproj" />
+    <Project Path="Jugadores/Rest/src/Jugadores.Rest/Jugadores.Rest.csproj" />
+    <Project Path="Jugadores/RestApi/src/Jugadores.RestApi/Jugadores.RestApi.csproj" />
+    <Project Path="Jugadores/Servicios/src/Jugadores.Servicios/Jugadores.Servicios.csproj" />
+    <Project Path="Jugadores/ServiciosApi/src/Jugadores.ServiciosApi/Jugadores.ServiciosApi.csproj" />
   </Folder>
   <Folder Name="/Operadores/">
     <Project Path="Operadores/Dominio/src/Operadores.Dominio/Operadores.Dominio.csproj" />

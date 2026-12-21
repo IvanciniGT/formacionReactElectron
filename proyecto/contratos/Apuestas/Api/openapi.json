@@ -1,0 +1,1155 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Apuestas.Servidor | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/boletos": {
+      "get": {
+        "tags": [
+          "Boletos"
+        ],
+        "summary": "Los boletos del jugador, el último el primero.",
+        "operationId": "listarBoletos",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BoletoDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Boletos"
+        ],
+        "summary": "Formaliza un boleto: comprueba que todo se puede apostar a la cuota que el jugador vio, le cobra y lo guarda.",
+        "description": "409: algo ha cambiado desde que el jugador hizo el boleto (CuotaCambiada, MercadoNoAdmiteApuestas, SaldoInsuficiente). 422: el boleto no se puede formalizar tal como viene (BoletoNoValido, SeleccionNoEncontrada, SeleccionRepetida, TodasLasSelecciones).",
+        "operationId": "formalizarBoleto",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuevoBoletoDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuevoBoletoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoletoDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemaDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemaDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemaDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemaDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tipos": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Los tipos de evento, para filtrar la lista.",
+        "operationId": "listarTipos",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TipoEventoDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/eventos": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Los eventos, con su mercado principal, ordenados por comienzo.",
+        "description": "Sin desde ni hasta, los que empiezan entre 30 días antes y 30 días después del instante de la respuesta.",
+        "operationId": "listarEventos",
+        "parameters": [
+          {
+            "name": "tipo",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tamano",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaEventosDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemaDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/eventos/{eventoId}": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Un evento, con su mercado principal y sus grupos de mercados.",
+        "operationId": "obtenerEvento",
+        "parameters": [
+          {
+            "name": "eventoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventoDetalleDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemaDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/eventos/{eventoId}/mercados": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Los mercados de un grupo del evento, con sus selecciones y cuotas.",
+        "operationId": "listarMercados",
+        "parameters": [
+          {
+            "name": "eventoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "grupo",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MercadosDeGrupoDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemaDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemaDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/eventos/{eventoId}/cuotas": {
+      "get": {
+        "tags": [
+          "Cuotas"
+        ],
+        "summary": "Lo que ha cambiado en las cuotas y en los mercados desde una marca.",
+        "description": "Sin desde, el estado actual de todo lo pedido. Lo normal es recibir los cambios por el hub; esto es para recuperar lo perdido al reconectar.",
+        "operationId": "obtenerCambiosDeCuotas",
+        "parameters": [
+          {
+            "name": "eventoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mercados",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CambiosDeCuotasDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemaDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemaDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/jugador": {
+      "get": {
+        "tags": [
+          "Jugador"
+        ],
+        "summary": "El jugador que hace la petición: quién es y cuánto saldo tiene.",
+        "operationId": "obtenerJugador",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JugadorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BoletoDto": {
+        "required": [
+          "id",
+          "tipo",
+          "importe",
+          "cuotaTotal",
+          "totalApostado",
+          "gananciaPosible",
+          "formalizadoEn",
+          "lineas"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoApuesta"
+          },
+          "importe": {
+            "type": "number",
+            "format": "double"
+          },
+          "cuotaTotal": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "totalApostado": {
+            "type": "number",
+            "format": "double"
+          },
+          "gananciaPosible": {
+            "type": "number",
+            "format": "double"
+          },
+          "formalizadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lineas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineaBoletoDto"
+            }
+          }
+        }
+      },
+      "CambioDeCuotaDto": {
+        "required": [
+          "seleccionId",
+          "mercadoId",
+          "cuota",
+          "tendencia"
+        ],
+        "type": "object",
+        "properties": {
+          "seleccionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mercadoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cuota": {
+            "type": "number",
+            "format": "double"
+          },
+          "tendencia": {
+            "$ref": "#/components/schemas/Tendencia"
+          }
+        }
+      },
+      "CambioDeMercadoDto": {
+        "required": [
+          "mercadoId",
+          "estado",
+          "resultados"
+        ],
+        "type": "object",
+        "properties": {
+          "mercadoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoMercado"
+          },
+          "resultados": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CambioDeResultadoDto"
+            }
+          }
+        }
+      },
+      "CambioDeResultadoDto": {
+        "required": [
+          "seleccionId",
+          "resultado"
+        ],
+        "type": "object",
+        "properties": {
+          "seleccionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resultado": {
+            "$ref": "#/components/schemas/ResultadoSeleccion"
+          }
+        }
+      },
+      "CambiosDeCuotasDto": {
+        "required": [
+          "marca",
+          "instante",
+          "cuotas",
+          "mercados"
+        ],
+        "type": "object",
+        "properties": {
+          "marca": {
+            "type": "string"
+          },
+          "instante": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cuotas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CambioDeCuotaDto"
+            }
+          },
+          "mercados": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CambioDeMercadoDto"
+            }
+          }
+        }
+      },
+      "ErrorDeCampoDto": {
+        "required": [
+          "campo",
+          "mensaje"
+        ],
+        "type": "object",
+        "properties": {
+          "campo": {
+            "type": "string"
+          },
+          "mensaje": {
+            "type": "string"
+          }
+        }
+      },
+      "EstadoEvento": {
+        "enum": [
+          "programado",
+          "enJuego",
+          "interrumpido",
+          "finalizado",
+          "aplazado",
+          "cancelado"
+        ]
+      },
+      "EstadoJugador": {
+        "enum": [
+          "pendienteVerificacion",
+          "activo",
+          "bloqueado"
+        ]
+      },
+      "EstadoMercado": {
+        "enum": [
+          "abierto",
+          "suspendido",
+          "cerrado",
+          "anulado"
+        ]
+      },
+      "EventoDetalleDto": {
+        "required": [
+          "grupos",
+          "marca",
+          "instante",
+          "id",
+          "nombre",
+          "fechaHora",
+          "tipo",
+          "estado",
+          "nuevaFechaHora",
+          "mercadoPrincipal"
+        ],
+        "type": "object",
+        "properties": {
+          "grupos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GrupoMercadosDto"
+            }
+          },
+          "marca": {
+            "type": "string"
+          },
+          "instante": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "fechaHora": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoEventoDto"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoEvento"
+          },
+          "nuevaFechaHora": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "mercadoPrincipal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MercadoDto"
+              }
+            ]
+          }
+        }
+      },
+      "EventoResumenDto": {
+        "required": [
+          "id",
+          "nombre",
+          "fechaHora",
+          "tipo",
+          "estado",
+          "nuevaFechaHora",
+          "mercadoPrincipal"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "fechaHora": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoEventoDto"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoEvento"
+          },
+          "nuevaFechaHora": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "mercadoPrincipal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MercadoDto"
+              }
+            ]
+          }
+        }
+      },
+      "GrupoMercadosDto": {
+        "required": [
+          "clave",
+          "nombre",
+          "numeroMercados"
+        ],
+        "type": "object",
+        "properties": {
+          "clave": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "numeroMercados": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "JugadorDto": {
+        "required": [
+          "id",
+          "nombre",
+          "apellidos",
+          "estado",
+          "saldo"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "apellidos": {
+            "type": "string"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoJugador"
+          },
+          "saldo": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "LineaBoletoDto": {
+        "required": [
+          "seleccionId",
+          "mercadoId",
+          "eventoId",
+          "descripcion",
+          "evento",
+          "cuota"
+        ],
+        "type": "object",
+        "properties": {
+          "seleccionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mercadoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "evento": {
+            "type": "string"
+          },
+          "cuota": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "MercadoDto": {
+        "required": [
+          "id",
+          "tipo",
+          "grupo",
+          "descripcion",
+          "estado",
+          "selecciones"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "grupo": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoMercado"
+          },
+          "selecciones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeleccionDto"
+            }
+          }
+        }
+      },
+      "MercadosDeGrupoDto": {
+        "required": [
+          "marca",
+          "instante",
+          "mercados"
+        ],
+        "type": "object",
+        "properties": {
+          "marca": {
+            "type": "string"
+          },
+          "instante": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mercados": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MercadoDto"
+            }
+          }
+        }
+      },
+      "NuevaLineaDto": {
+        "required": [
+          "seleccionId",
+          "cuota"
+        ],
+        "type": "object",
+        "properties": {
+          "seleccionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cuota": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "NuevoBoletoDto": {
+        "required": [
+          "importe",
+          "lineas"
+        ],
+        "type": "object",
+        "properties": {
+          "importe": {
+            "type": "number",
+            "format": "double"
+          },
+          "lineas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NuevaLineaDto"
+            }
+          }
+        }
+      },
+      "PaginaEventosDto": {
+        "required": [
+          "elementos",
+          "pagina",
+          "tamano",
+          "total",
+          "marca",
+          "instante"
+        ],
+        "type": "object",
+        "properties": {
+          "elementos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventoResumenDto"
+            }
+          },
+          "pagina": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamano": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "marca": {
+            "type": "string"
+          },
+          "instante": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ProblemaDto": {
+        "required": [
+          "type",
+          "title",
+          "status",
+          "codigo"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "parametro": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "eventoId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mercadoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "seleccionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "cuotaVigente": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "errores": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ErrorDeCampoDto"
+            }
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ResultadoSeleccion": {
+        "enum": [
+          "ganadora",
+          "perdedora",
+          "anulada",
+          null
+        ]
+      },
+      "SeleccionDto": {
+        "required": [
+          "id",
+          "descripcion",
+          "cuota",
+          "cuotaInicial",
+          "tendencia",
+          "resultado"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "cuota": {
+            "type": "number",
+            "format": "double"
+          },
+          "cuotaInicial": {
+            "type": "number",
+            "format": "double"
+          },
+          "tendencia": {
+            "$ref": "#/components/schemas/Tendencia"
+          },
+          "resultado": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ResultadoSeleccion"
+              }
+            ]
+          }
+        }
+      },
+      "Tendencia": {
+        "enum": [
+          "igual",
+          "sube",
+          "baja"
+        ]
+      },
+      "TipoApuesta": {
+        "enum": [
+          "combinada",
+          "simples"
+        ]
+      },
+      "TipoEventoDto": {
+        "required": [
+          "id",
+          "nombre"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nombre": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Boletos"
+    },
+    {
+      "name": "Catálogo"
+    },
+    {
+      "name": "Cuotas"
+    },
+    {
+      "name": "Jugador"
+    }
+  ]
+}
