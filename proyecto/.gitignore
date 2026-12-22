@@ -1,5 +1,8 @@
 # Restos de compilación de la solución que junta los submódulos
 bin/
+# Este «bin» no es de compilación: es el ejecutable de la configuración del frontal, y sin
+# él un clon limpio no puede pasar la cobertura ni construir la imagen.
+!frontal/Comun/Configuracion/bin/
 obj/
 .DS_Store
 

@@ -24,10 +24,10 @@ export function useTarjetaMercadoConBoleto(mercadoId: string) {
   };
 }
 
-// <TarjetaMercadoConectado mercadoId="123" 
+// <TarjetaMercadoConectado mercadoId="123"
 //    onElegir={(seleccionId: string) => {
 //      dispatch(elegirSeleccionDeMercado({ mercadoId, seleccionId }));
-//    }} 
+//    }}
 //    onQuitar={(seleccionId: string) => {
 //      dispatch(quitarSeleccion(seleccionId));
 //    }}

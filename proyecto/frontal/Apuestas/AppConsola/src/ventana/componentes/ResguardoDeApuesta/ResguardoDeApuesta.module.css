@@ -1,0 +1,52 @@
+.resguardo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  max-width: 20rem;
+  margin-top: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  border-left: 4px solid #8a94a6;
+  border-radius: 0.375rem;
+  background: #fff;
+}
+
+.resguardo[data-fase="emitido"] {
+  border-color: #15803d;
+}
+
+.resguardo[data-fase="sinCopia"] {
+  border-color: #b45309;
+}
+
+.resguardo[data-fase="fallido"] {
+  border-color: #b91c1c;
+}
+
+.texto {
+  margin: 0;
+  font-weight: 600;
+}
+
+.copia {
+  margin: 0;
+  color: #5b6474;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.resguardo button {
+  align-self: flex-start;
+  padding: 0.5rem 0.875rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: #1d4ed8;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.resguardo button:disabled {
+  background: #8a94a6;
+  cursor: progress;
+}

@@ -22,8 +22,10 @@ explica el README de cada uno.
 | `frontal/Comun/Configuracion` | | ESLint, Prettier, TypeScript, Mocha y c8 comunes a los paquetes del frontal, y las tareas de cobertura y SonarQube. |
 | `frontal/Comun/MaquinaEstados` | | Lo genérico de las máquinas de estados de los componentes: la forma de una transición y la lógica que las ejecuta. |
 | `frontal/Apuestas/Catalogo*` | | Del catálogo: tipos del servidor, API, implementación, backend fake, TCK, el estado (Redux) y sus componentes React. |
-| `frontal/Apuestas/Boleto*` | | Del boleto de apuesta: el estado (el slice «boleto» de Redux) y sus componentes React (el ticket, el panel lateral y la bandeja). |
-| `frontal/` (aplicaciones) | | Los frontales React y Electron, todavía por crear. |
+| `frontal/Apuestas/Boleto*` | | Del boleto de apuesta: tipos del servidor, API e implementación del servicio, el estado (el slice «boleto» de Redux) y sus componentes React (el ticket, el panel lateral y la bandeja). |
+| `frontal/Apuestas/Resguardos*` | | Del resguardo en papel de una apuesta: la API del servicio, un fake y el estado (el slice «resguardos»). Sin React ni Electron. |
+| `frontal/Apuestas/AppWeb` | | La aplicación web del jugador (React). |
+| `frontal/Apuestas/AppConsola` | | La consola de sala (Electron): los mismos servicios, estado y componentes que la web, más imprimir y guardar el resguardo. Ver su [README](frontal/Apuestas/AppConsola/README.md). |
 
 `backend/ApuestasDeportivas.slnx` abre todos los proyectos juntos en el IDE.
 

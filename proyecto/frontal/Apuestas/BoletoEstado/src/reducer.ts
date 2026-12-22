@@ -3,6 +3,7 @@ import { createReducer } from "@reduxjs/toolkit";
 import {
   avisar,
   bajarImporte,
+  confirmarApuesta,
   descartarAviso,
   elegirSeleccion,
   quitarSeleccion,
@@ -89,6 +90,13 @@ export const reducerBoleto = createReducer(inicialBoleto, (cuando) =>
           : { ...linea },
       );
       estado.importe = apuesta.importe;
+    })
+    // Si ya no está (se rechazó entre medias, o llegó la lista del servidor), no hay nada
+    // que apuntar.
+    .addCase(confirmarApuesta, (estado, { payload }) => {
+      estado.guardados = estado.guardados.map((g) =>
+        g.id === payload.id ? { ...g, localizador: payload.localizador } : g,
+      );
     })
     .addCase(avisar, (estado, { payload: aviso }) => {
       estado.aviso = aviso;

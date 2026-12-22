@@ -3,7 +3,7 @@
   "compilerOptions": {
     "declaration": true,
     "outDir": "dist",
-    "types": ["node"]
+    "types": ["node", "mocha"]
   },
-  "include": ["src"]
+  "include": ["src", "tests"]
 }

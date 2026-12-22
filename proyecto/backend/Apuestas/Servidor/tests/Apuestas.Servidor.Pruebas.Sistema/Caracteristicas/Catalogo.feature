@@ -1,4 +1,9 @@
 # language: es
+# Las etiquetas son los componentes que intervienen: un cambio en cualquiera de ellos
+# pide volver a pasar estos escenarios (backend/fases/probar-sistema.sh --tag=@…).
+@Apuestas.Servidor @Apuestas.DatosDePrueba @Apuestas.Rest @Apuestas.RestApi
+@Apuestas.Servicios @Apuestas.ServiciosApi @Apuestas.RepositoriosPostgres @Apuestas.RepositoriosApi
+@Apuestas.Dominio @Apuestas.Invariantes
 Característica: Consultar el catálogo de eventos
   Lo que un jugador ve antes de apostar: los tipos de evento, los eventos con su mercado
   principal y los mercados de cada evento. Los datos son los de prueba, a las 18:00 del

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Antes de cerrar un merge: las pruebas que exige la rama a la que se sube, y solo las de
+# los componentes que trae el merge.
+#
+#   a develop          unitarias e integración
+#   a release o main   además, las de sistema
+#
+# Si alguna falla, el merge no se cierra. Las pruebas corren en Docker, con las mismas
+# imágenes y los mismos guiones que usa Jenkins.
+#
+# Git solo llama a este hook cuando el merge crea un commit: hay que hacerlo con
+# «git merge --no-ff», que es además lo que deja en el historial qué se integró.
+#
+# Se activa una vez por clon:   git config core.hooksPath .githooks
+# Se salta, si hace falta, con: git merge --no-verify
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+case "$(git rev-parse --abbrev-ref HEAD)" in
+  develop)          tipos=(unitarias integracion) ;;
+  release* | main)  tipos=(unitarias integracion sistema) ;;
+  *) exit 0 ;;      # entre ramas de trabajo no se exige nada
+esac
+
+# Lo que trae la otra rama desde que se separó de esta.
+proyecto/fases/probar-cambios.sh "HEAD...MERGE_HEAD" "${tipos[@]}"

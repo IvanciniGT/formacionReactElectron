@@ -1,0 +1,15 @@
+{
+  "extends": "@apuestas-deportivas/configuracion-frontal/tsconfig.base.json",
+  // Las tres partes las empaqueta Vite, así que quien resuelve los imports es él. Un solo
+  // tsconfig para todas: los tipos del DOM y los de Node conviven, y lo que impide que la
+  // ventana use Node no es el compilador sino Electron (y una regla de ESLint).
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "node"],
+    "noEmit": true
+  },
+  "include": ["src", "tests"]
+}

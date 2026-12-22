@@ -62,5 +62,13 @@ export const rechazarApuesta = createAction<{
   cuotaVigente?: { seleccionId: string; cuota: number } | undefined;
 }>("boleto/rechazarApuesta");
 
+// El servidor ha aceptado la apuesta: ya tiene localizador, el identificador con el que
+// la guarda él. Hasta aquí la apuesta estaba hecha solo «de palabra»: quien tenga que
+// entregar algo por ella (la consola de sala imprime el resguardo) espera a esto.
+export const confirmarApuesta = createAction<{
+  id: string;
+  localizador: string;
+}>("boleto/confirmarApuesta");
+
 export const avisar = createAction<string>("boleto/avisar");
 export const descartarAviso = createAction("boleto/descartarAviso");

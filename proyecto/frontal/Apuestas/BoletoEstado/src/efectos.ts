@@ -1,9 +1,10 @@
 // Los efectos del boleto: escuchan acciones, miran lo que haga falta de otros slices y
 // emiten otras acciones. El reducer no sabe que existen.
 //
-// De momento, uno: convertir «el jugador ha pulsado esta selección de este mercado» en una
-// línea del boleto. Para eso hay que mirar el catálogo, que es otro slice: por eso es un
-// efecto y no el reducer. Cuando validar mande la apuesta al servidor, irá también aquí.
+// El que no necesita servidor: convertir «el jugador ha pulsado esta selección de este
+// mercado» en una línea del boleto. Para eso hay que mirar el catálogo, que es otro slice:
+// por eso es un efecto y no el reducer. Y, si hay servicio, los que hablan con él: quién
+// es el jugador, qué apuestas tenía y formalizar la que valida.
 import {
   seleccionarMercadoPorId,
   seleccionarNombreEventoDeMercado,
@@ -17,6 +18,7 @@ import {
 import { createListenerMiddleware } from "@reduxjs/toolkit";
 import {
   avisar,
+  confirmarApuesta,
   elegirSeleccion,
   elegirSeleccionDeMercado,
   rechazarApuesta,
@@ -71,6 +73,7 @@ export function apuestaDeServidor(boleto: BoletoFormalizado): ApuestaGuardada {
     ...nombrarCuenta(cuenta, boleto.lineas.length),
     ...textosDeCuenta(cuenta, boleto.importe),
     id: boleto.id,
+    localizador: boleto.id,
     instanteMs: boleto.formalizadoEn.getTime(),
     importe: boleto.importe,
     lineas: boleto.lineas.map((l) => ({
@@ -158,13 +161,16 @@ export function crearEfectosBoleto(servicio?: ServicioBoletos) {
     actionCreator: validarBoleto,
     effect: async ({ payload: apuesta }, efecto) => {
       try {
-        await servicio.formalizarBoleto({
+        const formalizado = await servicio.formalizarBoleto({
           importe: apuesta.importe,
           lineas: apuesta.lineas.map((l) => ({
             seleccionId: l.seleccionId,
             cuota: l.cuota,
           })),
         });
+        efecto.dispatch(
+          confirmarApuesta({ id: apuesta.id, localizador: formalizado.id }),
+        );
       } catch (error) {
         if (error instanceof BoletoRechazadoError) {
           const { seleccionId, cuotaVigente } = error.datos;

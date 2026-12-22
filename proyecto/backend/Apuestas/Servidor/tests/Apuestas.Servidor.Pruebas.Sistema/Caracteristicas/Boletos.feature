@@ -1,4 +1,11 @@
 # language: es
+# Las etiquetas son los componentes que intervienen: un cambio en cualquiera de ellos
+# pide volver a pasar estos escenarios (backend/fases/probar-sistema.sh --tag=@…).
+@Apuestas.Servidor @Apuestas.DatosDePrueba @Apuestas.Rest @Apuestas.RestApi
+@Apuestas.Servicios @Apuestas.ServiciosApi @Apuestas.RepositoriosPostgres @Apuestas.RepositoriosApi
+@Apuestas.Dominio @Apuestas.Invariantes @Jugadores.Rest @Jugadores.RestApi
+@Jugadores.Servicios @Jugadores.ServiciosApi @Jugadores.RepositoriosPostgres @Jugadores.RepositoriosApi
+@Jugadores.Dominio @Jugadores.Invariantes
 Característica: Formalizar un boleto
   El jugador elige selecciones, pone un importe y formaliza. El servidor comprueba que
   todo se puede apostar a la cuota que el jugador vio, le cobra y guarda el boleto. Si

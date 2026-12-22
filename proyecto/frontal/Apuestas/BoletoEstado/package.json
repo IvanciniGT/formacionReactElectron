@@ -22,7 +22,8 @@
     "format:check": "prettier --check \"{src,tests,config}/**/*.{ts,mjs,cjs,json}\" \"*.json\"",
     "test": "mocha --config config/mocharc.cjs",
     "cobertura": "configuracion-frontal cobertura",
-    "verify": "npm run tipos && npm run lint && npm run format:check && npm run cobertura"
+    "verify": "npm run tipos && npm run lint && npm run format:check && npm run cobertura",
+    "sonar": "configuracion-frontal sonar"
   },
   "devDependencies": {
     "@apuestas-deportivas/catalogo-servicios-api": "0.0.0",
@@ -30,11 +31,14 @@
     "@types/chai": "5.2.3",
     "@types/mocha": "10.0.10",
     "@types/node": "24.19.2",
+    "@types/sinon": "22.0.2",
     "c8": "12.0.0",
     "chai": "6.3.0",
     "eslint": "10.14.0",
     "mocha": "12.0.3",
     "prettier": "3.9.10",
+    "sinon": "22.1.0",
+    "sonarqube-scanner": "5.0.2",
     "tsx": "4.23.15",
     "typescript": "5.9.3"
   },

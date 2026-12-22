@@ -27,7 +27,8 @@
     "test": "vitest run",
     "cobertura": "vitest run --coverage",
     "app": "vite --config app-pruebas/vite.config.ts",
-    "verify": "npm run tipos && npm run lint && npm run format:check && npm run cobertura"
+    "verify": "npm run tipos && npm run lint && npm run format:check && npm run cobertura",
+    "sonar": "configuracion-frontal sonar"
   },
   "dependencies": {
     "@apuestas-deportivas/boleto-estado": "0.0.0",
@@ -60,6 +61,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-redux": "9.3.1",
+    "sonarqube-scanner": "5.0.2",
     "typescript": "5.9.3",
     "vite": "8.3.8",
     "vitest": "5.1.0"

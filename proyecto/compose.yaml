@@ -46,10 +46,14 @@ services:
       # Autenticación de prueba: todas las peticiones son de este jugador, el de los datos de prueba.
       Autenticacion__JugadorDePrueba: "7b1c0e52-4a3d-4f6e-9a21-5d8c3e9f0a11"
       Simulador__Activo: "${SIMULADOR_ACTIVO:-true}"
-      # Solo para el frontal en desarrollo (vite): el de la imagen pasa por su nginx y
-      # llega desde el mismo origen.
+      # Quién puede llamar desde un navegador que no sea el de la imagen del frontal (ese
+      # pasa por su nginx y llega desde el mismo origen): la web en desarrollo (vite) y la
+      # consola de Electron, que tiene su propio origen (consola://app) y, en desarrollo,
+      # también vite.
       Cors__Origenes__0: "http://localhost:5173"
       Cors__Origenes__1: "http://127.0.0.1:5173"
+      Cors__Origenes__2: "consola://app"
+      Cors__Origenes__3: "http://127.0.0.1:5174"
     ports:
       - "${PUERTO_BACKEND:-5080}:8080"
 

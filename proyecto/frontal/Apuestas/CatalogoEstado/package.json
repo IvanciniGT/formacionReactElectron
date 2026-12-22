@@ -24,7 +24,8 @@
     "test": "mocha --config config/mocharc.cjs",
     "sistema": "mocha --config config/mocharc.sistema.cjs",
     "cobertura": "configuracion-frontal cobertura",
-    "verify": "npm run tipos && npm run lint && npm run format:check && npm run cobertura && npm run sistema"
+    "verify": "npm run tipos && npm run lint && npm run format:check && npm run cobertura && npm run sistema",
+    "sonar": "configuracion-frontal sonar"
   },
   "dependencies": {
     "@apuestas-deportivas/catalogo-servicios-api": "0.0.0",
@@ -45,6 +46,7 @@
     "eslint": "10.14.0",
     "mocha": "12.0.3",
     "prettier": "3.9.10",
+    "sonarqube-scanner": "5.0.2",
     "tsx": "4.23.15",
     "typescript": "5.9.3"
   }

@@ -16,6 +16,9 @@ COPY package.json package-lock.json ./
 COPY --parents contratos/*/*/package.json frontal/*/*/package.json ./
 COPY frontal/Comun/Configuracion/bin frontal/Comun/Configuracion/bin
 RUN npm ci
+# Electron no baja su binario al instalarse: lo deja para la primera vez que se usa. Se
+# baja aquí, para que quede en la capa de las dependencias y las pruebas no necesiten red.
+RUN node node_modules/electron/install.js
 
 # El contrato es lo único que el frontal coge del backend: de él salen sus tipos.
 COPY contratos/ contratos/

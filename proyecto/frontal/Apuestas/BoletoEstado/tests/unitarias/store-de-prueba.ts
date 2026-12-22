@@ -12,10 +12,14 @@ import {
   createDynamicMiddleware,
   isPlain,
 } from "@reduxjs/toolkit";
+import type { ServicioBoletos } from "@apuestas-deportivas/boleto-servicios-api";
 import { crearModuloBoleto, type EstadoConBoleto } from "../../src/index.js";
 import { EVENTOS } from "./datos.js";
 
-export function crearStore({ conCatalogo = true } = {}) {
+export function crearStore({
+  conCatalogo = true,
+  servicio,
+}: { conCatalogo?: boolean; servicio?: ServicioBoletos } = {}) {
   const raiz = combineSlices().withLazyLoadedSlices<
     EstadoConBoleto & EstadoConCatalogo
   >();
@@ -32,7 +36,7 @@ export function crearStore({ conCatalogo = true } = {}) {
       }).prepend(dinamicos.middleware),
   });
 
-  const modulo = crearModuloBoleto();
+  const modulo = crearModuloBoleto(servicio);
   raiz.inject(modulo);
   dinamicos.addMiddleware(modulo.middleware);
   if (conCatalogo) {

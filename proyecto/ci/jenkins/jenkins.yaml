@@ -1,0 +1,31 @@
+# La configuración entera de Jenkins, como código (plugin configuration-as-code).
+jenkins:
+  systemMessage: "Apuestas deportivas · integración continua de formación"
+  # Un trabajo a la vez: las pruebas levantan servicios con nombres fijos.
+  numExecutors: 1
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "${JENKINS_CLAVE:-admin}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+# El trabajo: uno «multibranch», que crea un pipeline por cada rama que tenga Jenkinsfile
+# y lo lanza cuando la rama cambia. El repositorio es la carpeta montada en /repositorio;
+# cada minuto mira si hay commits nuevos.
+jobs:
+  - script: |
+      multibranchPipelineJob('apuestas') {
+        displayName('Apuestas deportivas')
+        branchSources {
+          git {
+            id('apuestas')
+            remote('file:///repositorio')
+          }
+        }
+        orphanedItemStrategy { discardOldItems { numToKeep(5) } }
+        triggers { periodicFolderTrigger { interval('1m') } }
+      }

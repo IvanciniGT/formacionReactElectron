@@ -2,7 +2,7 @@
 # datos y el servidor, y añade los contenedores que pasan las pruebas.
 #
 # No se usa a mano: lo lanzan las fases (backend/fases/probar-integracion.sh,
-# probar-sistema.sh y frontal/fases/probar-integracion.sh), cada una en un proyecto de
+# probar-sistema.sh y frontal/fases/probar-integracion.sh, probar-sistema.sh), cada una en un proyecto de
 # compose propio que se tira al acabar.
 
 services:
@@ -45,3 +45,15 @@ services:
       - backend
     environment:
       URL_BACKEND: "http://backend:8080"
+
+  frontal-sistema:
+    image: "apuestas-frontal-pruebas:${VERSION:-local}"
+    pull_policy: never
+    profiles: ["pruebas"]
+    command: ["sistema"]
+    depends_on:
+      - backend
+    environment:
+      URL_BACKEND: "http://backend:8080"
+    # Chromium (el de Electron) usa /dev/shm, y los 64 MB que da Docker se le quedan cortos.
+    shm_size: "1gb"

@@ -41,6 +41,9 @@ export interface ApuestaValidada {
 export interface ApuestaGuardada extends ApuestaValidada {
   readonly id: string;
   readonly instanteMs: number;
+  // El identificador con el que la tiene el servidor. Falta mientras no la ha confirmado
+  // (y siempre, si el slice trabaja sin servicio).
+  readonly localizador?: string | undefined;
 }
 
 export interface EstadoBoleto {

@@ -1,0 +1,75 @@
+# La integración continua en local: Jenkins, hablando con el Docker de la máquina, y un
+# SonarQube para la calidad. No es parte del sistema: es lo que lo vigila.
+#
+#   proyecto/ci/jenkins/arrancar.sh     lo levanta todo y deja el token de Sonar preparado
+#   http://localhost:8081               Jenkins:   admin / admin (JENKINS_CLAVE)
+#   http://localhost:9000               SonarQube: admin / la clave que dice arrancar.sh
+#   docker compose -f proyecto/ci/jenkins/compose.yaml down        (-v: borra el historial)
+#
+# Lee el repositorio de esta misma carpeta de trabajo (montada, solo lectura): ve los
+# COMMITS de las ramas locales, no los cambios sin commitear. No hace falta subir nada a
+# ningún servidor para verlo trabajar.
+
+name: apuestas-jenkins
+
+services:
+  jenkins:
+    build: .
+    ports:
+      # Solo desde esta máquina: lleva las llaves del Docker de al lado.
+      - "127.0.0.1:${PUERTO_JENKINS:-8081}:8080"
+    environment:
+      JENKINS_CLAVE: "${JENKINS_CLAVE:-admin}"
+      # Para la etapa de calidad: el SonarQube de aquí al lado. El token lo crea
+      # arrancar.sh y lo deja en .env (que git ignora), con otro nombre a propósito: un
+      # SONAR_TOKEN que hubiera en la terminal, de otro servidor, no se cuela aquí.
+      SONAR_TOKEN: "${SONAR_TOKEN_LOCAL:-}"
+      # Las fases analizan desde contenedores que lanza el Docker de la máquina: para
+      # ellos SonarQube no es «sonarqube» ni «localhost», es un puerto de la máquina.
+      SONAR_HOST_URL: "http://host.docker.internal:9000"
+      # Dentro de Jenkins no hay .env que leer: el servidor y el token son estos dos.
+      SONAR_DEL_ENTORNO: "si"
+    volumes:
+      - jenkins:/var/jenkins_home
+      - "${REPOSITORIO:-../../..}:/repositorio:ro"
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  sonarqube:
+    image: sonarqube:community
+    depends_on:
+      bbdd-sonarqube:
+        condition: service_healthy
+    environment:
+      SONAR_JDBC_URL: "jdbc:postgresql://bbdd-sonarqube:5432/sonar"
+      SONAR_JDBC_USERNAME: sonar
+      SONAR_JDBC_PASSWORD: sonar
+      # Lleva un Elasticsearch dentro, que al arrancar exige ajustes del núcleo pensados
+      # para producción. En un portátil no hacen falta.
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    ports:
+      - "127.0.0.1:${PUERTO_SONAR:-9000}:9000"
+    volumes:
+      - sonarqube-datos:/opt/sonarqube/data
+      - sonarqube-extensiones:/opt/sonarqube/extensions
+
+  # A diferencia de la del sistema, esta base de datos SÍ tiene volumen: es el historial
+  # de los análisis, y lo que interesa de él es precisamente que dure.
+  bbdd-sonarqube:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: sonar
+      POSTGRES_USER: sonar
+      POSTGRES_PASSWORD: sonar
+    volumes:
+      - sonarqube-bbdd:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sonar -d sonar"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  jenkins:
+  sonarqube-datos:
+  sonarqube-extensiones:
+  sonarqube-bbdd:

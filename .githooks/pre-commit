@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Antes de cada commit: prettier a los ficheros del frontal que entran en él, para que la
+# apariencia del código no dependa de quién lo escribió ni haya que discutirla.
+#
+# Se activa una vez por clon:   git config core.hooksPath .githooks
+# Se salta, si hace falta, con: git commit --no-verify
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)/proyecto"
+
+ficheros=()
+while IFS= read -r -d '' fichero; do
+  case "${fichero}" in
+    */generado/*) ;;                     # lo generado se formatea al generarlo
+    proyecto/frontal/*.ts | proyecto/frontal/*.tsx | proyecto/frontal/*.css | proyecto/frontal/*.mjs | proyecto/frontal/*.cjs | proyecto/frontal/*.json | proyecto/frontal/*.html | \
+    proyecto/contratos/*.ts | proyecto/contratos/*.json )
+      ficheros+=("${fichero#proyecto/}") ;;
+  esac
+done < <(git diff --cached --name-only --diff-filter=ACM -z)
+[ "${#ficheros[@]}" -gt 0 ] || exit 0
+
+[ -x node_modules/.bin/prettier ] || { echo "pre-commit: falta prettier; lanza «npm ci» en proyecto/."; exit 1; }
+
+# Un fichero con cambios que NO entran en el commit no se puede formatear y volver a
+# añadir sin meterlos también: a esos solo se les mira, y si están mal se avisa.
+limpios=(); a_medias=()
+for fichero in "${ficheros[@]}"; do
+  if git diff --quiet -- "${fichero}"; then limpios+=("${fichero}"); else a_medias+=("${fichero}"); fi
+done
+
+if [ "${#limpios[@]}" -gt 0 ]; then
+  node_modules/.bin/prettier --write --log-level warn --ignore-unknown "${limpios[@]}"
+  git add -- "${limpios[@]}"
+fi
+if [ "${#a_medias[@]}" -gt 0 ]; then
+  node_modules/.bin/prettier --check --ignore-unknown "${a_medias[@]}" || {
+    echo "pre-commit: esos ficheros tienen cambios fuera del commit y no los formateo yo; pásales prettier."
+    exit 1
+  }
+fi

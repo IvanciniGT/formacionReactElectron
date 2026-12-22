@@ -1,0 +1,52 @@
+{
+  "name": "@apuestas-deportivas/resguardos-estado",
+  "version": "0.0.0",
+  "description": "El estado de los resguardos con Redux Toolkit: qué apuestas tienen ya su papel, cuáles están saliendo y cuáles han fallado, y el texto del resguardo. Sin React ni Electron: quien imprime es el servicio que se le inyecta.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "prettier": "@apuestas-deportivas/configuracion-frontal/prettier",
+  "scripts": {
+    "build": "tsc -p config/tsconfig.build.json",
+    "tipos": "tsc --noEmit",
+    "lint": "eslint -c config/eslint.config.mjs .",
+    "format": "prettier --write \"{src,tests,config}/**/*.{ts,mjs,cjs,json}\" \"*.json\"",
+    "format:check": "prettier --check \"{src,tests,config}/**/*.{ts,mjs,cjs,json}\" \"*.json\"",
+    "test": "mocha --config config/mocharc.cjs",
+    "cobertura": "configuracion-frontal cobertura",
+    "verify": "npm run tipos && npm run lint && npm run format:check && npm run cobertura",
+    "sonar": "configuracion-frontal sonar"
+  },
+  "devDependencies": {
+    "@apuestas-deportivas/boleto-servicios-api": "0.0.0",
+    "@apuestas-deportivas/catalogo-estado-bueno": "0.0.0",
+    "@apuestas-deportivas/configuracion-frontal": "0.0.0",
+    "@apuestas-deportivas/resguardos-servicios-fake": "0.0.0",
+    "@types/chai": "5.2.3",
+    "@types/mocha": "10.0.10",
+    "@types/node": "24.19.2",
+    "@types/sinon": "22.0.2",
+    "c8": "12.0.0",
+    "chai": "6.3.0",
+    "eslint": "10.14.0",
+    "mocha": "12.0.3",
+    "prettier": "3.9.10",
+    "sinon": "22.1.0",
+    "sonarqube-scanner": "5.0.2",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@apuestas-deportivas/boleto-estado": "0.0.0",
+    "@apuestas-deportivas/resguardos-servicios-api": "0.0.0",
+    "@reduxjs/toolkit": "2.14.0"
+  }
+}

@@ -62,6 +62,22 @@ Un ejemplo del estado entero, con el catálogo, dos apuestas hechas y un boleto 
 | `subirImporte()`, `bajarImporte()`                     | Al importe vecino de la lista. En los extremos, no hace nada.                                 |
 | `validarBoleto(apuesta)`                               | La apuesta se guarda, lo elegido pasa a `apostadas`, y queda un boleto nuevo: vacío y a 10 €. |
 
+### Con servicio
+
+`crearModuloBoleto(servicio)` recibe un `ServicioBoletos` (`boleto-servicios-api`). Con él,
+validar es formalizar en el servidor, y de él salen el saldo y las apuestas ya hechas. Sin
+él, el boleto vive solo en el navegador: así lo usan las pruebas de los componentes.
+
+| Acción                                  | Qué hace                                                                                                              |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `solicitarJugador()`                    | Pide quién es el jugador y cuánto tiene.                                                                              |
+| `solicitarApuestas()`                   | Pide las apuestas que ya tenía hechas.                                                                                |
+| `confirmarApuesta({ id, localizador })` | El servidor ha aceptado la apuesta: desde aquí tiene `localizador`. La consola de sala imprime entonces su resguardo. |
+| `rechazarApuesta({ id, aviso, … })`     | No la ha aceptado: se deshace, sus selecciones vuelven al boleto y se avisa.                                          |
+| `avisar(texto)`, `descartarAviso()`     | Algo que el jugador tiene que saber, hasta que lo descarta.                                                           |
+
+Las cuatro últimas solo las emiten los efectos.
+
 ## El efecto: de una pulsación a una línea
 
 `elegirSeleccionDeMercado` no la atiende el reducer, sino un efecto, porque hay que mirar

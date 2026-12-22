@@ -29,9 +29,9 @@ export function PildoraEstadoEvento(props: PropsPildoraEstadoEvento) {
       {pildora.fecha === null ? (
         pildora.texto
       ) : (
-        <time dateTime={pildora.fecha}>{pildora.texto}</time> 
+        <time dateTime={pildora.fecha}>{pildora.texto}</time>
       )}
     </span>
   );
 }
-// <time>: Ventajas respecto a accesibilidad 
+// <time>: Ventajas respecto a accesibilidad
