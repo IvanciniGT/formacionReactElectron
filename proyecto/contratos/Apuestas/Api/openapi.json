@@ -481,6 +481,16 @@
             "items": {
               "$ref": "#/components/schemas/LineaBoletoDto"
             }
+          },
+          "canalDeVenta": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CanalDeVenta"
+              }
+            ]
           }
         }
       },
@@ -581,6 +591,13 @@
             }
           }
         }
+      },
+      "CanalDeVenta": {
+        "enum": [
+          "mobile",
+          "web",
+          null
+        ]
       },
       "ErrorDeCampoDto": {
         "required": [
@@ -909,6 +926,16 @@
             "items": {
               "$ref": "#/components/schemas/NuevaLineaDto"
             }
+          },
+          "canalDeVenta": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CanalDeVenta"
+              }
+            ]
           }
         }
       },

@@ -17,12 +17,32 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
     
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
+    [global::Xunit.TraitAttribute("Category", "Apuestas.Servidor")]
+    [global::Xunit.TraitAttribute("Category", "Apuestas.DatosDePrueba")]
+    [global::Xunit.TraitAttribute("Category", "Apuestas.Rest")]
+    [global::Xunit.TraitAttribute("Category", "Apuestas.RestApi")]
+    [global::Xunit.TraitAttribute("Category", "Apuestas.Servicios")]
+    [global::Xunit.TraitAttribute("Category", "Apuestas.ServiciosApi")]
+    [global::Xunit.TraitAttribute("Category", "Apuestas.RepositoriosPostgres")]
+    [global::Xunit.TraitAttribute("Category", "Apuestas.RepositoriosApi")]
+    [global::Xunit.TraitAttribute("Category", "Apuestas.Dominio")]
+    [global::Xunit.TraitAttribute("Category", "Apuestas.Invariantes")]
     public partial class ConsultarElCatalogoDeEventosFeature : object, global::Xunit.IClassFixture<ConsultarElCatalogoDeEventosFeature.FixtureData>, global::Xunit.IAsyncLifetime
     {
         
         private global::Reqnroll.ITestRunner testRunner;
         
-        private static string[] featureTags = ((string[])(null));
+        private static string[] featureTags = new string[] {
+                "Apuestas.Servidor",
+                "Apuestas.DatosDePrueba",
+                "Apuestas.Rest",
+                "Apuestas.RestApi",
+                "Apuestas.Servicios",
+                "Apuestas.ServiciosApi",
+                "Apuestas.RepositoriosPostgres",
+                "Apuestas.RepositoriosApi",
+                "Apuestas.Dominio",
+                "Apuestas.Invariantes"};
         
         private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("es"), "Caracteristicas", "Consultar el catálogo de eventos", "  Lo que un jugador ve antes de apostar: los tipos de evento, los eventos con su " +
                 "mercado\n  principal y los mercados de cada evento. Los datos son los de prueba, " +
@@ -146,7 +166,7 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Los tipos de evento que tienen eventos", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 7
+#line 12
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -156,19 +176,19 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
             else
             {
                 await this.ScenarioStartAsync();
-#line 8
+#line 13
     await testRunner.WhenAsync("pido los tipos de evento", ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
 #line hidden
-#line 9
+#line 14
     await testRunner.ThenAsync("la respuesta es 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
 #line hidden
-#line 10
+#line 15
     await testRunner.AndAsync("la lista tiene 2 elementos", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 11
+#line 16
     await testRunner.AndAsync("aparece el tipo \"Partido de fútbol\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 12
+#line 17
     await testRunner.AndAsync("aparece el tipo \"Partido de baloncesto\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
             }
@@ -186,7 +206,7 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("El listado trae todos los eventos visibles, cada uno con su mercado principal", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 14
+#line 19
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -196,25 +216,25 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
             else
             {
                 await this.ScenarioStartAsync();
-#line 15
+#line 20
     await testRunner.WhenAsync("pido los eventos", ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
 #line hidden
-#line 16
+#line 21
     await testRunner.ThenAsync("la respuesta es 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
 #line hidden
-#line 17
+#line 22
     await testRunner.AndAsync("la lista tiene 4 elementos", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 18
+#line 23
     await testRunner.AndAsync("aparece el evento \"Real Madrid - FC Barcelona\" en estado \"programado\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 19
+#line 24
     await testRunner.AndAsync("aparece el evento \"Valencia CF - Real Betis\" en estado \"finalizado\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 20
+#line 25
     await testRunner.AndAsync("el mercado principal de \"Real Madrid - FC Barcelona\" es \"1X2\" con 3 selecciones", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 21
+#line 26
     await testRunner.AndAsync("el mercado principal de \"Real Madrid Baloncesto - FC Barcelona Basket\" es \"GANADO" +
                         "R\" con 2 selecciones", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
@@ -233,7 +253,7 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("El listado se puede filtrar por estado", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 23
+#line 28
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -243,16 +263,16 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
             else
             {
                 await this.ScenarioStartAsync();
-#line 24
+#line 29
     await testRunner.WhenAsync("pido los eventos en estado \"enJuego\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
 #line hidden
-#line 25
+#line 30
     await testRunner.ThenAsync("la respuesta es 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
 #line hidden
-#line 26
+#line 31
     await testRunner.AndAsync("la lista tiene 1 elementos", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 27
+#line 32
     await testRunner.AndAsync("aparece el evento \"Atlético de Madrid - Sevilla FC\" en estado \"enJuego\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
             }
@@ -270,7 +290,7 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Un estado que no existe es un error de quien pregunta", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 29
+#line 34
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -280,13 +300,13 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
             else
             {
                 await this.ScenarioStartAsync();
-#line 30
+#line 35
     await testRunner.WhenAsync("pido los eventos en estado \"inventado\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
 #line hidden
-#line 31
+#line 36
     await testRunner.ThenAsync("la respuesta es 400", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
 #line hidden
-#line 32
+#line 37
     await testRunner.AndAsync("el código del problema es \"ParametroNoValido\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
             }
@@ -304,7 +324,7 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("El detalle de un evento dice qué grupos de mercados tiene", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 34
+#line 39
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -314,13 +334,13 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
             else
             {
                 await this.ScenarioStartAsync();
-#line 35
+#line 40
     await testRunner.WhenAsync("pido el evento \"Real Madrid - FC Barcelona\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
 #line hidden
-#line 36
+#line 41
     await testRunner.ThenAsync("la respuesta es 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
 #line hidden
-#line 37
+#line 42
     await testRunner.AndAsync("el evento tiene el grupo de mercados \"principales\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
             }
@@ -338,7 +358,7 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Los mercados de un evento se piden por grupo", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 39
+#line 44
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -348,14 +368,14 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
             else
             {
                 await this.ScenarioStartAsync();
-#line 40
+#line 45
     await testRunner.WhenAsync("pido los mercados del grupo \"principales\" del evento \"Real Madrid - FC Barcelona\"" +
                         "", ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
 #line hidden
-#line 41
+#line 46
     await testRunner.ThenAsync("la respuesta es 200", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
 #line hidden
-#line 42
+#line 47
     await testRunner.AndAsync("entre los mercados está \"1X2\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
             }
@@ -373,7 +393,7 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Un evento que no existe no se encuentra", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 44
+#line 49
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -383,13 +403,13 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
             else
             {
                 await this.ScenarioStartAsync();
-#line 45
+#line 50
     await testRunner.WhenAsync("pido el evento con id \"00000000-0000-0000-0000-000000000009\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
 #line hidden
-#line 46
+#line 51
     await testRunner.ThenAsync("la respuesta es 404", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
 #line hidden
-#line 47
+#line 52
     await testRunner.AndAsync("el código del problema es \"EventoNoEncontrado\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
             }
