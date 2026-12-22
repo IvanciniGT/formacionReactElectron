@@ -409,3 +409,5 @@ Necesitamos:
      ^^
      Pruebas dinámicas
      Pruebas estáticas -> SonarQube, Lint...
+
+---
