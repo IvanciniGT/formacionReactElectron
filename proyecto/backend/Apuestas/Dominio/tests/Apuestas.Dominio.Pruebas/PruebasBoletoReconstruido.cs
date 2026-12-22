@@ -14,7 +14,7 @@ public class PruebasBoletoReconstruido
         Guid? id = null, Guid? jugadorId = null, TipoApuesta tipo = TipoApuesta.Combinada, decimal importe = 10m, decimal? cuotaTotal = 3.40m,
         decimal totalApostado = 10m, decimal gananciaPosible = 34m, DateTimeOffset? formalizadoEn = null, IEnumerable<LineaBoleto>? lineas = null) =>
         Boleto.Reconstruir(
-            id ?? Id, jugadorId ?? JugadorId, tipo, importe, cuotaTotal, totalApostado, gananciaPosible, formalizadoEn ?? Fecha, lineas ?? [UnaLinea()]);
+            id ?? Id, jugadorId ?? JugadorId, tipo, importe, cuotaTotal, totalApostado, gananciaPosible, formalizadoEn ?? Fecha, lineas ?? [UnaLinea()], Canal);
 
     [Fact]
     public void Conserva_lo_guardado_sin_recalcular_nada()
@@ -22,7 +22,7 @@ public class PruebasBoletoReconstruido
         var lineas = new[] { UnaLinea("Quién gana · Gana el Madrid", 2.10m), UnaLinea("Quién gana · Empate", 3.40m) };
 
         // A propósito, cifras que Formalizar no daría para estas líneas: lo guardado manda.
-        var boleto = Boleto.Reconstruir(Id, JugadorId, TipoApuesta.Simples, 7.25m, null, 14.50m, 24.65m, Fecha, lineas);
+        var boleto = Boleto.Reconstruir(Id, JugadorId, TipoApuesta.Simples, 7.25m, null, 14.50m, 24.65m, Fecha, lineas, Canal);
 
         Assert.Equal(new Guid("00000000-0000-0000-0000-0000000000b1"), boleto.Id);
         Assert.Equal(new Guid("aaaaaaaa-0000-0000-0000-000000000001"), boleto.JugadorId);
@@ -33,6 +33,7 @@ public class PruebasBoletoReconstruido
         Assert.Equal(24.65m, boleto.GananciaPosible);
         Assert.Equal(new DateTimeOffset(2039, 12, 31, 23, 59, 0, TimeSpan.Zero), boleto.FormalizadoEn);
         Assert.Equal(lineas, boleto.Lineas);
+        Assert.Equal(Apuestas.Invariantes.Enumerados.CanalDeVenta.Web, boleto.CanalDeVenta);
     }
 
     [Fact]
@@ -60,7 +61,7 @@ public class PruebasBoletoReconstruido
     [Fact]
     public void Reconstruir_no_valida()
     {
-        var boleto = Boleto.Reconstruir(Guid.Empty, Guid.Empty, (TipoApuesta)99, -1m, null, 0m, 0m, default, []);
+        var boleto = Boleto.Reconstruir(Guid.Empty, Guid.Empty, (TipoApuesta)99, -1m, null, 0m, 0m, default, [], Canal);
 
         Assert.Equal(-1m, boleto.Importe);
         Assert.Empty(boleto.Lineas);
@@ -101,7 +102,7 @@ public class PruebasBoletoReconstruido
 
     [Fact]
     public void Necesita_la_fecha_en_que_se_formalizo() =>
-        Assert.Equal(["FormalizadoEn"], CamposConError(Boleto.Reconstruir(Id, JugadorId, TipoApuesta.Combinada, 10m, 3.40m, 10m, 34m, default, [UnaLinea()])));
+        Assert.Equal(["FormalizadoEn"], CamposConError(Boleto.Reconstruir(Id, JugadorId, TipoApuesta.Combinada, 10m, 3.40m, 10m, 34m, default, [UnaLinea()], Canal)));
 
     [Fact]
     public void Tiene_al_menos_una_linea()

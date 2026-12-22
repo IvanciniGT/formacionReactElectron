@@ -37,6 +37,7 @@ const BOLETO: BoletoServidor = {
       cuota: 1.85,
     },
   ],
+  canalDeVenta: "web",
 };
 
 const respuesta = (cuerpo: unknown, status = 200) =>
@@ -128,6 +129,7 @@ describe("ServicioBoletosHttp", () => {
           ganancia: 38.85,
           formalizadoEn: new Date("2030-05-11T18:00:00Z"),
           lineas: BOLETO.lineas,
+          canalDeVenta: "web",
         },
       ]);
     });
@@ -140,10 +142,24 @@ describe("ServicioBoletosHttp", () => {
 
       expect(boletos[0]?.cuotaTotal).to.equal(null);
     });
+
+    it("un boleto de antes de que hubiera canal llega sin él y aquí es null", async () => {
+      const { canalDeVenta: _sin, ...antiguo } = BOLETO;
+      pedir.resolves(respuesta([antiguo]));
+
+      const boletos = await crearServicioBoletos(CONFIGURACION).listarBoletos();
+
+      expect(boletos[0]?.canalDeVenta).to.equal(null);
+    });
   });
 
   describe("formalizar un boleto", () => {
     const NUEVO = {
+      importe: 10,
+      lineas: [{ seleccionId: "s-1", cuota: 1.85 }],
+      canalDeVenta: "mobile",
+    } as const;
+    const SIN_CANAL = {
       importe: 10,
       lineas: [{ seleccionId: "s-1", cuota: 1.85 }],
     };
@@ -163,6 +179,16 @@ describe("ServicioBoletosHttp", () => {
       expect(opciones?.body).to.equal(JSON.stringify(NUEVO));
       expect(boleto.id).to.equal("b-1");
       expect(boleto.ganancia).to.equal(38.85);
+    });
+
+    it("quien no informa el canal lo manda como null", async () => {
+      pedir.resolves(respuesta(BOLETO, 201));
+
+      await crearServicioBoletos(CONFIGURACION).formalizarBoleto(SIN_CANAL);
+
+      expect(pedir.firstCall.args[1]?.body).to.equal(
+        JSON.stringify({ ...SIN_CANAL, canalDeVenta: null }),
+      );
     });
 
     it("si la cuota ha cambiado, el rechazo trae cuál y cuánto vale ahora (stub)", async () => {

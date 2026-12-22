@@ -3,6 +3,7 @@ using Apuestas.Dominio.Excepciones;
 using Apuestas.Invariantes.Anotaciones;
 using Comun.Invariantes.Anotaciones;
 using Comun.Validacion;
+using Apuestas.Invariantes.Enumerados;
 
 namespace Apuestas.Dominio;
 
@@ -20,6 +21,7 @@ public sealed class Boleto
     // Solo en una combinada: el producto de las cuotas.
     public decimal? CuotaTotal { get; }
     [Monto] public decimal TotalApostado { get; }
+    public CanalDeVenta CanalDeVenta { get; }
     // Lo que se puede ganar. En simples es lo máximo: de dos líneas del mismo mercado solo
     // puede ganar una, así que cuenta la mejor cuota de cada mercado.
     [Monto] public decimal GananciaPosible { get; }
@@ -29,7 +31,7 @@ public sealed class Boleto
 
     private Boleto(
         Guid id, Guid jugadorId, TipoApuesta tipo, decimal importe, decimal? cuotaTotal, decimal totalApostado, decimal gananciaPosible,
-        DateTimeOffset formalizadoEn, IEnumerable<LineaBoleto> lineas)
+        DateTimeOffset formalizadoEn, IEnumerable<LineaBoleto> lineas, CanalDeVenta canalDeVenta)
     {
         Id = id;
         JugadorId = jugadorId;
@@ -40,13 +42,14 @@ public sealed class Boleto
         GananciaPosible = gananciaPosible;
         FormalizadoEn = formalizadoEn;
         this.lineas = [.. lineas];
+        CanalDeVenta = canalDeVenta;
     }
 
     // yaApostadas: las selecciones a las que el jugador apostó antes, de los mercados que
     // toca este boleto. Cuentan para la regla de «nunca todas».
     public static Boleto Formalizar(
         Guid jugadorId, decimal importe, IReadOnlyList<SeleccionElegida> elegidas, IReadOnlyCollection<Guid> yaApostadas,
-        TimeProvider reloj, IValidador validador)
+        TimeProvider reloj, IValidador validador, CanalDeVenta canalDeVenta)
     {
         ExigirQueSePuedeApostar(elegidas, yaApostadas);
 
@@ -58,11 +61,11 @@ public sealed class Boleto
         var boleto = esCombinada
             ? new Boleto(
                 Guid.NewGuid(), jugadorId, TipoApuesta.Combinada, importe, AlCentimo(cuotaTotal), importe, AlCentimo(cuotaTotal * importe),
-                reloj.GetUtcNow(), elegidas.Select(LineaBoleto.De))
+                reloj.GetUtcNow(), elegidas.Select(LineaBoleto.De), canalDeVenta)
             : new Boleto(
                 Guid.NewGuid(), jugadorId, TipoApuesta.Simples, importe, null, AlCentimo(importe * elegidas.Count),
                 AlCentimo(porMercado.Sum(m => m.Max(e => e.Seleccion.Cuota)) * importe),
-                reloj.GetUtcNow(), elegidas.Select(LineaBoleto.De));
+                reloj.GetUtcNow(), elegidas.Select(LineaBoleto.De), canalDeVenta);
 
         validador.ExigirValido(boleto);
         return boleto;
@@ -70,8 +73,8 @@ public sealed class Boleto
 
     public static Boleto Reconstruir(
         Guid id, Guid jugadorId, TipoApuesta tipo, decimal importe, decimal? cuotaTotal, decimal totalApostado, decimal gananciaPosible,
-        DateTimeOffset formalizadoEn, IEnumerable<LineaBoleto> lineas) =>
-        new(id, jugadorId, tipo, importe, cuotaTotal, totalApostado, gananciaPosible, formalizadoEn, lineas);
+        DateTimeOffset formalizadoEn, IEnumerable<LineaBoleto> lineas, CanalDeVenta canalDeVenta) =>
+        new(id, jugadorId, tipo, importe, cuotaTotal, totalApostado, gananciaPosible, formalizadoEn, lineas, canalDeVenta);
 
     // Lo que no dicen las anotaciones, porque depende de cómo está el catálogo ahora.
     private static void ExigirQueSePuedeApostar(IReadOnlyList<SeleccionElegida> elegidas, IReadOnlyCollection<Guid> yaApostadas)

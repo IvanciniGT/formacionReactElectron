@@ -3,5 +3,6 @@ namespace Apuestas.Invariantes.Enumerados;
 public enum CanalDeVenta
 {
     Mobile,
-    Web
+    Web,
+    NO_INFORMADO
 }

@@ -34,9 +34,11 @@ export const aBoleto = (b: BoletoServidor): BoletoFormalizado => ({
     evento: l.evento,
     cuota: l.cuota,
   })),
+  canalDeVenta: b.canalDeVenta?? null
 });
 
 export const aNuevoBoletoServidor = (n: NuevoBoleto): NuevoBoletoServidor => ({
   importe: n.importe,
   lineas: n.lineas.map((l) => ({ seleccionId: l.seleccionId, cuota: l.cuota })),
+  canalDeVenta: n.canalDeVenta ?? null,
 });

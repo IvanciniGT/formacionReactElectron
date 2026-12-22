@@ -28,7 +28,7 @@ public class PruebasNuncaTodasLasSelecciones
     private SeleccionElegida DeAmbosMarcan(Seleccion seleccion) => Elegir(evento, ambosMarcan, seleccion);
 
     private Boleto Formalizar(Guid[] yaApostadas, params SeleccionElegida[] elegidas) =>
-        Boleto.Formalizar(JugadorId, 10m, elegidas, yaApostadas, Reloj, Validador);
+        Boleto.Formalizar(JugadorId, 10m, elegidas, yaApostadas, Reloj, Validador, Canal);
 
     [Fact]
     public void No_se_puede_apostar_a_las_dos_de_un_mercado_de_dos()

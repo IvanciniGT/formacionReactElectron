@@ -1,4 +1,5 @@
 using Apuestas.Dominio;
+using Apuestas.Invariantes.Enumerados;
 
 namespace Apuestas.Servicios;
 
@@ -23,6 +24,7 @@ public sealed record CuotaDeSeleccion(Guid MercadoId, Seleccion Seleccion);
 public sealed record CambiosDeCuotas(string Marca, DateTimeOffset Instante, IReadOnlyList<CuotaDeSeleccion> Cuotas, IReadOnlyList<Mercado> Mercados);
 
 // Lo que trae el jugador para formalizar: cuánto, y a qué, con la cuota que vio.
-public sealed record NuevoBoleto(decimal Importe, IReadOnlyList<LineaNueva> Lineas);
+public sealed record NuevoBoleto(decimal Importe, IReadOnlyList<LineaNueva> Lineas, CanalDeVenta canalDeVenta);
+
 
 public sealed record LineaNueva(Guid SeleccionId, decimal Cuota);

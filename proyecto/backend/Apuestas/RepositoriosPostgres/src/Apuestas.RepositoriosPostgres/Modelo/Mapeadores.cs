@@ -24,7 +24,8 @@ internal static class Mapeadores
     public static Boleto ADominio(this BoletoBd fila) => Boleto.Reconstruir(
         fila.Clave, fila.JugadorId, fila.Tipo, fila.Importe, fila.CuotaTotal, fila.TotalApostado, fila.GananciaPosible, fila.FormalizadoEn,
         fila.Lineas.OrderBy(l => l.Orden).Select(l =>
-            LineaBoleto.Reconstruir(l.SeleccionId, l.MercadoId, l.EventoId, l.Descripcion, l.Evento, l.CuotaAceptada)));
+            LineaBoleto.Reconstruir(l.SeleccionId, l.MercadoId, l.EventoId, l.Descripcion, l.Evento, l.CuotaAceptada)),
+            fila.CanalDeVenta);
 
     public static BoletoBd AFila(this Boleto boleto) => new()
     {
@@ -36,6 +37,7 @@ internal static class Mapeadores
         TotalApostado = boleto.TotalApostado,
         GananciaPosible = boleto.GananciaPosible,
         FormalizadoEn = boleto.FormalizadoEn,
+        CanalDeVenta = boleto.CanalDeVenta,
         Lineas = [.. boleto.Lineas.Select((linea, orden) => new LineaBoletoBd
         {
             SeleccionId = linea.SeleccionId,

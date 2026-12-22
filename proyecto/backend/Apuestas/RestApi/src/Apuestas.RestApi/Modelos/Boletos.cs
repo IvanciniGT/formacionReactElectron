@@ -1,5 +1,4 @@
 using Apuestas.Dominio;
-using Apuestas.Invariantes.Enumerados;
 
 namespace Apuestas.Rest.Modelos;
 
@@ -12,6 +11,12 @@ public sealed record NuevaLineaDto(Guid SeleccionId, decimal Cuota);
 
 // cuota: la aceptada, la que valía al formalizar.
 public sealed record LineaBoletoDto(Guid SeleccionId, Guid MercadoId, Guid EventoId, string Descripcion, string Evento, decimal Cuota);
+
+public enum CanalDeVenta
+{
+    Mobile,
+    Web
+}
 
 // cuotaTotal: solo en una combinada; en simples, null.
 public sealed record BoletoDto(

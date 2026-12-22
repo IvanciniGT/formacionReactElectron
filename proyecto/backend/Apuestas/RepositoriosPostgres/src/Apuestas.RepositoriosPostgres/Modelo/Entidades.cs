@@ -86,6 +86,7 @@ internal sealed class BoletoBd
     public decimal GananciaPosible { get; set; }
     public DateTimeOffset FormalizadoEn { get; set; }
     public List<LineaBoletoBd> Lineas { get; set; } = [];
+    public Invariantes.Enumerados.CanalDeVenta CanalDeVenta { get; set; }
 }
 
 internal sealed class LineaBoletoBd

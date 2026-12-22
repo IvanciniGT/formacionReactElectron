@@ -18,9 +18,14 @@ export interface LineaNueva {
   readonly cuota: number;
 }
 
+// Por dónde se vende el boleto.
+export type CanalDeVenta = "mobile" | "web";
+
 export interface NuevoBoleto {
   readonly importe: number;
   readonly lineas: readonly LineaNueva[];
+  // Opcional, como en el servidor: quien no lo informa sigue pudiendo formalizar.
+  readonly canalDeVenta?: CanalDeVenta | null;
 }
 
 export type TipoApuesta = "combinada" | "simples";
@@ -44,4 +49,6 @@ export interface BoletoFormalizado {
   readonly ganancia: number;
   readonly formalizadoEn: Date;
   readonly lineas: readonly LineaFormalizada[];
+  // Opcional: los boletos de antes de que existiera el canal no lo traen.
+  readonly canalDeVenta?: CanalDeVenta | null;
 }

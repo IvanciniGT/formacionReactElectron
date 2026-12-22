@@ -1,4 +1,5 @@
 using System.Globalization;
+using Apuestas.Invariantes.Enumerados;
 using Comun.Validacion;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -23,6 +24,10 @@ internal static class Entorno
 
     public static readonly Guid[] NadaApostado = [];
 
+    // Web y no Mobile: Mobile es el valor por defecto del enumerado, y un boleto que se olvidara
+    // de guardar el canal lo daría igual.
+    public const CanalDeVenta Canal = CanalDeVenta.Web;
+
     public static TipoEvento Futbol() => TipoEvento.Reconstruir(Guid.NewGuid(), "Partido de fútbol");
 
     public static Seleccion UnaSeleccion(string descripcion, decimal cuota) =>
@@ -43,7 +48,7 @@ internal static class Entorno
         new(evento, mercado, seleccion, seleccion.Cuota);
 
     public static Boleto Formalizar(decimal importe, params SeleccionElegida[] elegidas) =>
-        Boleto.Formalizar(JugadorId, importe, elegidas, NadaApostado, Reloj, Validador);
+        Boleto.Formalizar(JugadorId, importe, elegidas, NadaApostado, Reloj, Validador, Canal);
 
     // Los campos que el validador da por malos: para comprobar qué invariante lleva cada propiedad.
     public static IEnumerable<string> CamposConError(object objeto) => Validador.Validar(objeto).Select(e => e.Campo);

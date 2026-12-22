@@ -1,4 +1,5 @@
 using Apuestas.Dominio;
+using Apuestas.Invariantes.Enumerados;
 using Apuestas.Repositorios;
 
 namespace Apuestas.RepositoriosPostgres.Pruebas.Integracion;
@@ -12,7 +13,7 @@ public sealed class PruebasRepositorioBoletos(BaseDeDatosDePruebas bd) : IClassF
         mercado.Selecciones[seleccion].Cuota);
 
     private static Boleto UnBoleto(Guid jugador, DateTimeOffset cuando, params LineaBoleto[] lineas) =>
-        Boleto.Reconstruir(Guid.NewGuid(), jugador, TipoApuesta.Combinada, 10m, 2.10m, 10m, 21.00m, cuando, lineas);
+        Boleto.Reconstruir(Guid.NewGuid(), jugador, TipoApuesta.Combinada, 10m, 2.10m, 10m, 21.00m, cuando, lineas, CanalDeVenta.Mobile);
 
     [Fact]
     public async Task Un_boleto_guardado_se_recupera_con_sus_lineas_y_sus_cuentas()
@@ -21,7 +22,9 @@ public sealed class PruebasRepositorioBoletos(BaseDeDatosDePruebas bd) : IClassF
         var jugador = Guid.NewGuid();
         var boleto = Boleto.Reconstruir(
             Guid.NewGuid(), jugador, TipoApuesta.Simples, 5m, null, 10m, 27.50m, Ahora,
-            [Linea(evento, evento.MercadoPrincipal!, 0), Linea(evento, evento.MercadoPrincipal!, 1)]);
+            [Linea(evento, evento.MercadoPrincipal!, 0), Linea(evento, evento.MercadoPrincipal!, 1)],
+            // Web y no Mobile: Mobile es el valor por defecto del enumerado, y lo daría también un mapeador que no copiara el canal.
+            CanalDeVenta.Web);
 
         await bd.Con<IRepositorioBoletos>(b => b.Guardar(boleto));
         var leido = Assert.Single(await bd.Con<IRepositorioBoletos, IReadOnlyList<Boleto>>(b => b.DeJugador(jugador)));
@@ -34,6 +37,7 @@ public sealed class PruebasRepositorioBoletos(BaseDeDatosDePruebas bd) : IClassF
         Assert.Equal(10m, leido.TotalApostado);
         Assert.Equal(27.50m, leido.GananciaPosible);
         Assert.Equal(Ahora, leido.FormalizadoEn);
+        Assert.Equal(CanalDeVenta.Web, leido.CanalDeVenta);
         Assert.Equal(2, leido.Lineas.Count);
         Assert.Equal(evento.MercadoPrincipal!.Selecciones[0].Id, leido.Lineas[0].SeleccionId);
         Assert.Equal(evento.MercadoPrincipal.Id, leido.Lineas[0].MercadoId);

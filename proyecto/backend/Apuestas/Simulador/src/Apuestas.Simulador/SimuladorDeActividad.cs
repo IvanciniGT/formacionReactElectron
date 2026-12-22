@@ -1,3 +1,4 @@
+using Apuestas.Invariantes.Enumerados;
 using Apuestas.Dominio;
 using Apuestas.Servicios;
 using Jugadores.Dominio;
@@ -105,7 +106,7 @@ internal sealed class SimuladorDeActividad(
         try
         {
             var boleto = await servicios.GetRequiredService<IServicioBoletos>()
-                .Formalizar(jugador, new NuevoBoleto(Importes[azar.Next(Importes.Length)], lineas), parada);
+                .Formalizar(jugador, new NuevoBoleto(Importes[azar.Next(Importes.Length)], lineas, CanalDeVenta.Web), parada);
             registro.LogDebug("El simulador ha apostado {Total} en {Lineas} selecciones.", boleto.TotalApostado, boleto.Lineas.Count);
         }
         catch (Exception error) when (error is InvalidOperationException or CobroRechazadoException)

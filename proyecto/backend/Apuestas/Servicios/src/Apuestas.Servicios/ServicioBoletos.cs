@@ -17,7 +17,7 @@ internal sealed class ServicioBoletos(
         var yaApostadas = await boletos.SeleccionesApostadas(jugadorId, [.. elegidas.Select(e => e.Mercado.Id).Distinct()], cancelacion);
 
         // Aquí están las reglas: si algo no se puede, lanza y no se ha tocado nada.
-        var boleto = Boleto.Formalizar(jugadorId, datos.Importe, elegidas, yaApostadas, reloj, validador);
+        var boleto = Boleto.Formalizar(jugadorId, datos.Importe, elegidas, yaApostadas, reloj, validador, datos.canalDeVenta);
 
         // La cuenta del jugador es de otro servicio: no entra en la transacción del boleto.
         // Se cobra primero, y si el boleto no llega a guardarse, se devuelve.

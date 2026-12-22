@@ -208,7 +208,7 @@ public class PruebasReglasDelBoleto
         var evento = UnEvento(mercado);
 
         var error = Assert.Throws<ObjetoInvalidoException>(
-            () => Boleto.Formalizar(Guid.Empty, 10m, [Elegir(evento, mercado, madrid)], NadaApostado, Reloj, Validador));
+            () => Boleto.Formalizar(Guid.Empty, 10m, [Elegir(evento, mercado, madrid)], NadaApostado, Reloj, Validador, Canal));
 
         Assert.Equal("JugadorId", Assert.Single(error.Errores).Campo);
     }

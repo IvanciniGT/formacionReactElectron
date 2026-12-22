@@ -92,6 +92,7 @@ internal sealed class ContextoApuestas(DbContextOptions<ContextoApuestas> opcion
             e.Property(b => b.CuotaTotal).HasPrecision(18, 2);
             e.Property(b => b.TotalApostado).HasPrecision(12, 2);
             e.Property(b => b.GananciaPosible).HasPrecision(18, 2);
+            e.Property(b => b.CanalDeVenta).HasConversion<string>().HasMaxLength(20);
         });
 
         modelo.Entity<LineaBoletoBd>(e =>

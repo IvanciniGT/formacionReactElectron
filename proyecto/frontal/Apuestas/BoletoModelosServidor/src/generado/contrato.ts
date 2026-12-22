@@ -152,6 +152,7 @@ export interface components {
       /** Format: date-time */
       readonly formalizadoEn: string;
       readonly lineas: readonly components["schemas"]["LineaBoletoDto"][];
+      readonly canalDeVenta?: null | components["schemas"]["CanalDeVenta"];
     };
     readonly CambioDeCuotaDto: {
       /** Format: uuid */
@@ -181,6 +182,8 @@ export interface components {
       readonly cuotas: readonly components["schemas"]["CambioDeCuotaDto"][];
       readonly mercados: readonly components["schemas"]["CambioDeMercadoDto"][];
     };
+    /** @enum {unknown} */
+    readonly CanalDeVenta: "mobile" | "web" | null;
     readonly ErrorDeCampoDto: {
       readonly campo: string;
       readonly mensaje: string;
@@ -277,6 +280,7 @@ export interface components {
       /** Format: double */
       readonly importe: number;
       readonly lineas: readonly components["schemas"]["NuevaLineaDto"][];
+      readonly canalDeVenta?: null | components["schemas"]["CanalDeVenta"];
     };
     readonly PaginaEventosDto: {
       readonly elementos: readonly components["schemas"]["EventoResumenDto"][];

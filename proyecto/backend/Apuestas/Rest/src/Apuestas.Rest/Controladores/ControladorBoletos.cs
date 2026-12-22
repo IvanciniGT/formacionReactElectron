@@ -32,7 +32,19 @@ public sealed class ControladorBoletos(IServicioBoletos servicio) : ControllerBa
     [ProducesResponseType<ProblemaDto>(StatusCodes.Status422UnprocessableEntity, CodigosDeProblema.TipoDeContenido)]
     public async Task<BoletoDto> FormalizarBoleto(NuevoBoletoDto nuevo, CancellationToken cancelacion)
     {
-        var datos = new NuevoBoleto(nuevo.Importe, [.. (nuevo.Lineas ?? []).Select(l => new LineaNueva(l.SeleccionId, l.Cuota))]);
+        // MAPEADOR
+        Invariantes.Enumerados.CanalDeVenta canalDeVentaInterno = nuevo.canalDeVenta switch
+        {
+
+            CanalDeVenta.Mobile => Invariantes.Enumerados.CanalDeVenta.Mobile,
+            CanalDeVenta.Web => Invariantes.Enumerados.CanalDeVenta.Web,
+            _ => Invariantes.Enumerados.CanalDeVenta.NO_INFORMADO,
+        };
+        var datos = new NuevoBoleto(nuevo.Importe, [.. (nuevo.Lineas ?? []).Select(l => new LineaNueva(l.SeleccionId, l.Cuota))], canalDeVentaInterno);
+        // FIN MAPEADOR
+        // Todo: Sacar de aqui a un fichero propio
+
+
         var boleto = await servicio.Formalizar(User.Id(), datos, cancelacion);
         // Creado, y dónde está: la firma del API devuelve el boleto, y el status se pone aquí.
         Response.StatusCode = StatusCodes.Status201Created;

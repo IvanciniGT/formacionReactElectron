@@ -35,6 +35,26 @@ public class PruebasBoletoCombinada
         Assert.NotEqual(Guid.Empty, boleto.Id);
     }
 
+    // Las dos ramas de Formalizar construyen el boleto por separado: el canal tiene que llegar por ambas.
+    [Fact]
+    public void El_boleto_guarda_el_canal_por_el_que_se_vendio()
+    {
+        var madrid = UnaSeleccion("Gana el Madrid", 1.85m);
+        var empate = UnaSeleccion("Empate", 3.40m);
+        var mercado = UnMercado(madrid, empate, UnaSeleccion("Gana el Barça", 4.20m));
+        var si = UnaSeleccion("Sí", 1.70m);
+        var ambosMarcan = UnMercado(si, UnaSeleccion("No", 2.05m));
+        var evento = UnEvento(mercado, ambosMarcan);
+
+        var simple = Formalizar(10m, Elegir(evento, mercado, madrid), Elegir(evento, mercado, empate));
+        var combinada = Formalizar(10m, Elegir(evento, mercado, madrid), Elegir(evento, ambosMarcan, si));
+
+        Assert.Equal(TipoApuesta.Simples, simple.Tipo);
+        Assert.Equal(TipoApuesta.Combinada, combinada.Tipo);
+        Assert.Equal(Apuestas.Invariantes.Enumerados.CanalDeVenta.Web, simple.CanalDeVenta);
+        Assert.Equal(Apuestas.Invariantes.Enumerados.CanalDeVenta.Web, combinada.CanalDeVenta);
+    }
+
     [Fact]
     public void Cada_boleto_tiene_su_propio_id()
     {

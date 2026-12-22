@@ -32,6 +32,12 @@ namespace Apuestas.RepositoriosPostgres.Migraciones
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<string>("CanalDeVenta")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("canal_de_venta");
+
                     b.Property<Guid>("Clave")
                         .HasColumnType("uuid")
                         .HasColumnName("clave");
