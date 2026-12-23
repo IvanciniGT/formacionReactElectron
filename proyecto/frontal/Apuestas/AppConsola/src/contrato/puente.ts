@@ -15,7 +15,9 @@ export const NOMBRE_PUENTE = "consola";
 
 export const CANALES = {
   consultarDispositivo: "resguardos:consultar-dispositivo",
+  // Se utiliza al inicio para consultar el estado del dispositivo antes de emitir resguardos.
   emitirResguardo: "resguardos:emitir",
+  // Cada vez que queramos imprimir un resguardo, usamos este canal.
 } as const;
 
 // El proceso principal le dice a la ventana dónde está el backend al crearla, como
@@ -33,7 +35,9 @@ export interface EmitidoPorElPuente {
 }
 
 export type RespuestaEmitir =
-  | { readonly ok: true; readonly emitido: EmitidoPorElPuente }
+  | { 
+      readonly ok: true; 
+      readonly emitido: EmitidoPorElPuente }
   | {
       readonly ok: false;
       readonly motivo: MotivoFallo;
@@ -41,7 +45,7 @@ export type RespuestaEmitir =
     };
 
 export interface PuenteConsola {
-  readonly urlBackend: string;
+  readonly urlBackend: string; // Servidor HTTP REST de mi empresa.. el que persiste los boletos en BBDD
   consultarDispositivo(): Promise<Dispositivo>;
   emitirResguardo(resguardo: Resguardo): Promise<RespuestaEmitir>;
 }

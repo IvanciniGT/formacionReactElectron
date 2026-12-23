@@ -65,7 +65,7 @@ function servirLaVentana(configuracion: ConfiguracionConsola): void {
       headers: cabeceras,
     });
   });
-}
+}// consola://index.html -> CARPETA_VENTANA/index.html
 
 async function arrancar(): Promise<void> {
   await app.whenReady();
@@ -84,6 +84,7 @@ async function arrancar(): Promise<void> {
     ),
     (direccion) => esDelOrigen(direccion, origen),
   );
+  
   if (configuracion.urlVentana === null) servirLaVentana(configuracion);
 
   await abrirVentana({
