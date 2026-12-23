@@ -100,6 +100,40 @@ Con `pdf`, el «papel» es un PDF en la subcarpeta `impresos`, con el tamaño de
 80 mm: para una sala sin impresora de tickets, para el curso y para las pruebas. Con
 `sistema` se imprime sin preguntar en una impresora de verdad.
 
+## El instalador
+
+Para llevarla a un puesto, que no tiene Node, ni npm, ni el repositorio:
+
+```bash
+npm run instalador                      # el del sistema en que se lanza
+npm run instalador -- mac win linux     # los que se pidan
+```
+
+Construye (`npm run build`) y empaqueta con
+[electron-builder](https://www.electron.build/) lo que hay en `dist/` junto con Electron.
+Quedan en `artifacts/instalador/`, que no se sube:
+
+| Sistema | Fichero                                           | Qué es                              |
+| ------- | ------------------------------------------------- | ----------------------------------- |
+| macOS   | `consola-de-sala-<versión>-mac-x64.dmg`           | Imagen de disco: arrastrar y soltar |
+| Windows | `consola-de-sala-<versión>-win-x64.exe`           | Asistente de instalación (NSIS)     |
+| Linux   | `consola-de-sala-<versión>-linux-x86_64.AppImage` | Un ejecutable, sin instalar         |
+
+Cada uno pesa unos 125 MB: lleva dentro su Chromium y su Node. De la aplicación solo van
+`dist/` y el `package.json`; no se copia ningún `node_modules`, porque las tres partes ya
+llevan dentro todo lo que usan.
+
+- **La versión** es la del componente, la que dan sus tags y su CHANGELOG
+  (`proyecto/fases/version.sh`), no el `0.0.0` del `package.json`.
+- **La configuración** sigue yendo por variables de entorno (las de arriba): el
+  instalador no pregunta dónde está el servidor. En un puesto hay que ponerlas en el
+  sistema o en el acceso directo.
+- **No van firmados.** Firmar pide un certificado de Apple o de Windows. Sin él, macOS y
+  Windows avisan al abrirlos de que no saben de quién son.
+- **Sin icono propio**: llevan el de Electron.
+- El guion está en `config/instalador.mjs`. Desde macOS salen los tres, pero cada
+  instalador se prueba en su sistema.
+
 ## Las pruebas
 
 | Tipo        | Qué se prueba                                                     | Cómo                  |
@@ -128,7 +162,7 @@ y `probar-sistema.sh` (esta arranca Electron en una pantalla virtual).
 
 ## Lo que no hace
 
-- **No hay instalador.** `npm run build` deja la aplicación en `dist/`, pero no se
-  empaqueta para Windows, macOS o Linux.
+- **El instalador no va firmado ni se actualiza solo.** Tampoco lo construye la cadena
+  de Jenkins: se hace a mano con `npm run instalador`.
 - **No elige jugador.** El backend tiene una sesión de prueba con un único jugador; la
   consola atiende a ese, igual que la web.

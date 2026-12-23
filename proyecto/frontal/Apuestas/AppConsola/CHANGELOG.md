@@ -14,6 +14,9 @@ Todos los cambios de este paquete, en formato
 
 ## [Unreleased]
 
+### Added
+- Instalador de la consola para macOS (`.dmg`), Windows (`.exe`) y Linux (AppImage), con `npm run instalador`.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added

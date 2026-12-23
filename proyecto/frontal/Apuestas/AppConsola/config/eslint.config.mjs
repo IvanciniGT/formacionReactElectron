@@ -34,8 +34,8 @@ export default [
     },
   },
   {
-    // El guion de desarrollo es de Node: usa process y console.
-    files: ["config/dev.mjs"],
+    // Los guiones de desarrollo y del instalador son de Node: usan process y console.
+    files: ["config/dev.mjs", "config/instalador.mjs"],
     languageOptions: { globals: { process: "readonly", console: "readonly" } },
   },
 ];
