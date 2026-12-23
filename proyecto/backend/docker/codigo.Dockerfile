@@ -11,6 +11,9 @@ FROM entorno
 # compilar: una imagen hecha sin ellos no lleva ni una línea de su código.
 ARG CON_DATOS_DE_PRUEBA=false
 ARG CON_SIMULADOR=false
+# La versión del contrato, que aquí dentro no se puede calcular: la dan las fases, leída
+# del openapi.json del repositorio. Es la que dice el servidor en /openapi/v1.json.
+ARG VERSION_CONTRATO=
 WORKDIR /fuentes
 
 COPY --exclude=**/tests backend/ backend/
@@ -22,4 +25,4 @@ COPY frontal/Apuestas/CatalogoServiciosApiPruebas/datos/catalogo.json frontal/Ap
 RUN dotnet publish backend/Apuestas/Servidor/src/Apuestas.Servidor/Apuestas.Servidor.csproj \
         --configuration Release --output /aplicacion \
         -p:ConDatosDePrueba=${CON_DATOS_DE_PRUEBA} -p:ConSimulador=${CON_SIMULADOR} \
-        -p:OpenApiGenerateDocuments=false
+        -p:OpenApiGenerateDocuments=false -p:VersionDelContrato=${VERSION_CONTRATO}

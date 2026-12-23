@@ -13,5 +13,10 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 
 ## [Unreleased]
 
+### Changed
+- **BREAKING** `NuevoBoleto` lleva el canal de venta.
+
+## [0.1.0] - 2026-12-23
+
 ### Added
 - Lo que el microservicio de apuestas sabe hacer: las interfaces de sus servicios (catálogo, operación y boletos), sus modelos y sus errores.

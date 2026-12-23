@@ -13,5 +13,7 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 - Deja una base de datos vacía lista para probar: el catálogo del TCK y un jugador con saldo. No es parte del servidor: se añade al construirlo, o no.

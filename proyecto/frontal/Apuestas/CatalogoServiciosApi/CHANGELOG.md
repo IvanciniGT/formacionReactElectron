@@ -11,6 +11,8 @@ Todos los cambios de este proyecto, en formato
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 - La interfaz `ServicioEventos`: tipos, eventos, detalle, mercados por grupo y cambios en tiempo real como `Observable`.
 - Los modelos del frontal (`Evento`, `Mercado`, `Seleccion`…), con fechas como `Date` y datos derivados para la pantalla (`enDirecto`, `seAdmitenApuestas`, `hayMas`).

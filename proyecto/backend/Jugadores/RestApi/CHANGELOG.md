@@ -13,5 +13,7 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 - El API HTTP del servicio de jugadores, sin implementación: sus operaciones, sus rutas y sus modelos. De aquí sale el contrato (OpenAPI).

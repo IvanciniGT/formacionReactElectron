@@ -13,6 +13,7 @@
 variable "VERSION" { default = "local" }
 variable "CON_DATOS_DE_PRUEBA" { default = "true" }
 variable "CON_SIMULADOR" { default = "true" }
+variable "VERSION_CONTRATO" { default = "" }
 
 group "default" { targets = ["ejecucion"] }
 
@@ -29,6 +30,7 @@ target "codigo" {
   args = {
     CON_DATOS_DE_PRUEBA = CON_DATOS_DE_PRUEBA
     CON_SIMULADOR       = CON_SIMULADOR
+    VERSION_CONTRATO    = VERSION_CONTRATO
   }
   tags = ["apuestas-backend-codigo:${VERSION}"]
 }

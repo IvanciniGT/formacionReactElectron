@@ -11,6 +11,8 @@ Todos los cambios de este proyecto, en formato
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 - `configuracion-frontal sonar` no marca como redundantes los alias de `modelos/` (`type Id = string`): son nombres del dominio.
 - `configuracionEslint({ raiz, ignorar })`, la configuración de Prettier y `tsconfig.base.json`, sacados de los paquetes del catálogo, donde estaban copiados.

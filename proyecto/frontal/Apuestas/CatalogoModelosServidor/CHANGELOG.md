@@ -12,11 +12,12 @@ contrato que cambie un esquema es una versión nueva de este paquete.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 - Los modelos del servidor del catálogo generados del contrato: los del API REST (`openapi.yaml`) y los mensajes del hub (`asyncapi.yaml`), todo `readonly`.
 - `LIMITES_SERVIDOR`: los límites de cada campo según el contrato, por esquema.
 - `ESQUEMAS_SERVIDOR` (`./esquemas`): los esquemas combinados, para inicializar los modelos del frontal.
-
 - `InstanteServidor`: la hora del servidor que traen las respuestas y los mensajes del hub (contrato: `instante`).
 - `ResultadoSeleccionServidor` y `CambioDeResultadoServidor`: el resultado de cada selección (contrato: `resultado`, `resultados`).
 

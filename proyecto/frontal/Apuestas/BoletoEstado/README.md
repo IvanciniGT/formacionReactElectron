@@ -100,6 +100,9 @@ en la descripción, el nombre del partido y la cuota) y emite `elegirSeleccion`.
 | `seleccionarElegidas`  | Los ids de lo elegido, para marcar los botones de un mercado.       |
 | `seleccionarApostadas` | Los ids de lo ya apostado.                                          |
 | `seleccionarGuardados` | Las apuestas hechas.                                                |
+| `seleccionarJugador`   | Quién apuesta y su saldo, según el servidor; `null` si no hay.      |
+| `seleccionarTextoSaldo`| El saldo ya escrito para pintarlo.                                  |
+| `seleccionarAviso`     | Lo que el jugador tiene que saber (un rechazo, el servidor caído).  |
 
 ## Las cuentas y la regla
 
@@ -126,11 +129,103 @@ src/
 ├── selectores.ts
 ├── cuenta.ts      las cuentas de una apuesta y los importes
 ├── reglas.ts      qué se puede elegir
+├── textos.ts      cómo se dice una cuenta: el nombre de la apuesta y el dinero con formato
 ├── modulo.ts      lo que se inyecta
 └── index.ts
 ```
 
+## Dónde encaja
+
+```mermaid
+flowchart TD
+  web["app-web"]
+  consola["app-consola"]
+  bc["boleto-componentes"]
+  cc["catalogo-componentes"]
+  re["resguardos-estado"]
+  be["boleto-estado<br/>(este paquete)"]
+  bsa["boleto-servicios-api"]
+  ce["catalogo-estado-bueno"]
+  csa["catalogo-servicios-api"]
+  config["configuracion-frontal"]
+
+  web -- dependencies --> be
+  consola -- dependencies --> be
+  bc -- dependencies --> be
+  cc -- dependencies --> be
+  re -- dependencies --> be
+  be -- dependencies --> bsa
+  be -- dependencies --> ce
+  be -. devDependencies .-> csa
+  be -. devDependencies .-> config
+```
+
+- De `boleto-servicios-api` usa la interfaz `ServicioBoletos`, el modelo `BoletoFormalizado`
+  y `BoletoRechazadoError`. **No** depende de `boleto-servicios-impl`: el servicio se lo dan
+  hecho, en `crearModuloBoleto(servicio)`.
+- De `catalogo-estado-bueno`, los selectores con los que sus efectos miran el catálogo.
+- `catalogo-componentes` lo usa por la regla `sePuedeElegir`; `resguardos-estado`, por las
+  apuestas y por `confirmarApuesta`.
+- **El canal de venta no pasa por aquí.** `NuevoBoleto` y `BoletoFormalizado` (de
+  `boleto-servicios-api`) ya tienen `canalDeVenta`, pero el efecto de `validarBoleto`
+  formaliza solo con `importe` y `lineas`, y `apuestaDeServidor` no lo copia a la apuesta
+  guardada: ni se informa ni se guarda.
+
+## Trabajar con él
+
+Se instala desde la raíz del proyecto, una vez para todos los paquetes (ver
+[_El frontal y los contratos_](../../../README.md#el-frontal-y-los-contratos-npm-workspaces)):
+
+```bash
+# En proyecto/
+npm ci                                                    # o npm install
+npm run build                                             # todos, en orden: este necesita el dist/ de sus vecinos
+npm test -w @apuestas-deportivas/boleto-estado            # las unitarias, con tsx
+npm run verify -w @apuestas-deportivas/boleto-estado      # tipos, lint, formato y cobertura
+npm run build -w @apuestas-deportivas/boleto-estado       # solo este, a dist/
+npm run format -w @apuestas-deportivas/boleto-estado
+```
+
+O dentro de esta carpeta, los mismos scripts sin `-w`.
+
+| Script         | Qué hace                                                                                     |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| `build`        | `tsc -p config/tsconfig.build.json`: `src/` a `dist/`, con sus `.d.ts`                       |
+| `tipos`        | `tsc --noEmit`                                                                               |
+| `lint`         | ESLint con `config/eslint.config.mjs`                                                        |
+| `format`       | Prettier, escribiendo                                                                        |
+| `format:check` | Prettier, solo comprobando                                                                   |
+| `test`         | Las unitarias: Mocha con tsx (`tests/unitarias/**/*.test.ts`)                                |
+| `cobertura`    | `configuracion-frontal cobertura`: las unitarias compiladas por tsc, con c8. Umbral, 90 %    |
+| `verify`       | `tipos`, `lint`, `format:check` y `cobertura`: lo que tiene que pasar antes de subir         |
+| `sonar`        | `configuracion-frontal sonar`: SonarQube, después de `cobertura`. El token, en `SONAR_TOKEN` |
+
+Las pruebas están en `tests/unitarias/`: `boleto.test.ts`, `cuenta.test.ts`,
+`reglas.test.ts`, `efectos.test.ts` y `efectos-servicio.test.ts`. La última sustituye el
+`ServicioBoletos` por dobles (dummy, stub y spy): no hay servidor.
+
+En Docker, desde `proyecto/`:
+
+```bash
+frontal/fases/probar-unitarias.sh --tag=@boleto-estado    # su verify, en la imagen de pruebas
+frontal/fases/probar-sistema.sh --tag=@boleto-estado      # npm run sistema de app-consola
+```
+
+La segunda funciona porque este paquete está en la fila de `app-consola` de la tabla
+`SISTEMAS` (`frontal/docker/pruebas.sh`); necesita la imagen del backend
+(`backend/fases/empaquetar.sh`). En `INTEGRACIONES` no está.
+
+**Usa el `dist/` de sus vecinos, y los demás usan el suyo.** Si se cambia un modelo en
+`boleto-servicios-api` o un selector en `catalogo-estado-bueno`, hay que reconstruir ese
+paquete para que este lo vea. Y los componentes, `resguardos-estado` y las dos aplicaciones
+no ven un cambio de aquí hasta que se hace
+`npm run build -w @apuestas-deportivas/boleto-estado`.
+
 ## Lo que todavía no hay
 
-`validarBoleto` no manda nada a ningún servidor: no hay contrato de apuestas. Cuando lo haya,
-el envío irá en `efectos.ts`. Las apuestas hechas solo viven mientras dure la página.
+- **El canal de venta.** El servicio ya admite `canalDeVenta` al formalizar y lo trae en
+  cada boleto, pero el efecto de `validarBoleto` no lo informa y `apuestaDeServidor` no lo
+  recoge: todo boleto hecho desde las aplicaciones sale sin canal, y no se pinta.
+- **Sin servicio**, que es como se usa en las pruebas de los componentes, `validarBoleto`
+  no manda nada a ningún sitio y las apuestas solo viven mientras dure la página. Con
+  servicio, sí: ver [Con servicio](#con-servicio).

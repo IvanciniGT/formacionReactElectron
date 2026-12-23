@@ -44,3 +44,63 @@ usa `crearMaquina`.
 ## Las pruebas
 
 `npm test`: una máquina de juguete (un semáforo) para probar la lógica sin ningún componente.
+
+## Dónde encaja
+
+```mermaid
+flowchart TD
+  cc["catalogo-componentes"]
+  bc["boleto-componentes"]
+  me["maquina-estados<br/>(este paquete)"]
+  config["configuracion-frontal"]
+
+  cc -- dependencies --> me
+  bc -- dependencies --> me
+  me -. devDependencies .-> config
+```
+
+No depende de ningún paquete en ejecución (`dependencies` está vacío): ni de React, ni de
+Redux. Lo usan los dos paquetes de componentes.
+
+## Trabajar con él
+
+Se instala desde la raíz del proyecto, una vez para todos los paquetes (ver
+[_El frontal y los contratos_](../../../README.md#el-frontal-y-los-contratos-npm-workspaces)):
+
+```bash
+# En proyecto/
+npm ci                                                    # o npm install
+npm run build -w @apuestas-deportivas/maquina-estados
+npm test -w @apuestas-deportivas/maquina-estados
+npm run verify -w @apuestas-deportivas/maquina-estados
+npm run format -w @apuestas-deportivas/maquina-estados
+```
+
+O dentro de esta carpeta, los mismos scripts sin `-w`. `npm run build` en `proyecto/`
+construye todos los paquetes en el orden de la lista de workspaces.
+
+| Script         | Qué hace                                                                                  |
+| -------------- | ----------------------------------------------------------------------------------------- |
+| `build`        | `tsc -p config/tsconfig.build.json`: `src/` a `dist/`, con sus `.d.ts`                    |
+| `tipos`        | `tsc --noEmit`                                                                            |
+| `lint`         | ESLint con `config/eslint.config.mjs`                                                     |
+| `format`       | Prettier, escribiendo                                                                     |
+| `format:check` | Prettier, solo comprobando                                                                |
+| `test`         | Las unitarias: Mocha con tsx (`tests/unitarias/**/*.test.ts`)                             |
+| `cobertura`    | `configuracion-frontal cobertura`: las unitarias compiladas por tsc, con c8. Umbral, 90 % |
+| `verify`       | `tipos`, `lint`, `format:check` y `cobertura`: lo que tiene que pasar antes de subir      |
+
+En Docker, desde `proyecto/`:
+
+```bash
+frontal/fases/probar-unitarias.sh --tag=@maquina-estados    # su verify, en la imagen de pruebas
+```
+
+No está en ninguna fila de `INTEGRACIONES` ni de `SISTEMAS` (`frontal/docker/pruebas.sh`):
+`probar-integracion.sh` y `probar-sistema.sh` con esta etiqueta no pasan nada.
+
+**Hay que reconstruirlo para que los componentes vean un cambio.** `catalogo-componentes` y
+`boleto-componentes` no leen `src/`: leen `dist/`, que es a donde apunta `exports` en
+`package.json`. Después de tocarlo, `npm run build -w @apuestas-deportivas/maquina-estados`.
+
+No tiene script `sonar`.

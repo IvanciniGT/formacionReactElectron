@@ -13,5 +13,7 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 - Lo que el servicio de jugadores sabe hacer: la interfaz de su servicio y sus errores.

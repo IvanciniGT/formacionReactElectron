@@ -64,7 +64,16 @@ var origenes = configuracion.GetSection("Cors:Origenes").Get<string[]>() ?? [];
 servicios.AddCors(cors => cors.AddDefaultPolicy(politica => politica.WithOrigins(origenes).AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 
 servicios.AddProblemDetails();
-servicios.AddOpenApi();
+// La versión del contrato es la de Apuestas.RestApi, que es de donde sale el API. La averigua
+// la compilación (ver el .csproj) y llega aquí apuntada en el ensamblado: sin esto, el
+// contrato diría siempre 1.0.0, cambiara lo que cambiara.
+var versionDelContrato = Assembly.GetExecutingAssembly().GetCustomAttributes<AssemblyMetadataAttribute>()
+    .FirstOrDefault(atributo => atributo.Key == "VersionDelContrato")?.Value ?? "0.0.0";
+servicios.AddOpenApi(opciones => opciones.AddDocumentTransformer((documento, _, _) =>
+{
+    documento.Info.Version = versionDelContrato;
+    return Task.CompletedTask;
+}));
 
 var aplicacion = constructor.Build();
 

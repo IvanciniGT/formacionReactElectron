@@ -13,6 +13,8 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 - `Jugador`, raíz del agregado, que solo se crea válido con `Registrar` y valida cada cambio antes de aplicarlo.
 - Estados del jugador (`PendienteVerificacion`, `Activo`, `Bloqueado`) con sus transiciones.

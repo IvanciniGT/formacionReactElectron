@@ -13,5 +13,7 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 - Lo que los servicios de apuestas piden a la persistencia: las interfaces de los repositorios, sin ninguna base de datos concreta.

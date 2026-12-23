@@ -159,7 +159,7 @@ tuyo y no va a ningún repo.
 
 ## Ramas, versiones y publicación
 
-La versión **no la escribe nadie**: el pipeline la calcula con `.gitlab/version.sh` a partir
+La versión **no la escribe nadie**: se calcula con `proyecto/fases/version.sh` a partir
 de la última versión aprobada (el último tag `vX.Y.Z`) y de lo que hay en **Unreleased** en
 [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -185,7 +185,7 @@ de la última versión aprobada (el último tag `vX.Y.Z`) y de lo que hay en **U
   por línea, bajo su epígrafe. Al aceptar una versión, el pipeline pasa a `## [X.Y.Z] -
   fecha` solo las entradas que entraron en esa candidata; las que llegaron a `dev` después
   se quedan en Unreleased.
-- **Para ver en local qué versión va a salir:** `sh .gitlab/version.sh calcular`.
+- **Para ver en local qué versión va a salir:** `sh ../../../fases/version.sh calcular`.
 - **El pipeline necesita la variable `TOKEN_ESCRITURA`** (un token del proyecto o del
   grupo con `api` y `write_repository`) para poner tags, crear la *Release* y formalizar
   el CHANGELOG. El `CI_JOB_TOKEN` no puede escribir en el repo.

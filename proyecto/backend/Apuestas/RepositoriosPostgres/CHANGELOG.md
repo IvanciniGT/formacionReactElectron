@@ -14,4 +14,9 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 ## [Unreleased]
 
 ### Added
+- La columna del canal de venta en los boletos, guardada como texto (migración `CanalDeVentaDelBoleto`).
+
+## [0.1.0] - 2026-12-23
+
+### Added
 - Los repositorios de apuestas sobre PostgreSQL, con Entity Framework Core: el catálogo, su registro de cambios y los boletos.

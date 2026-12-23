@@ -13,5 +13,7 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 - El repositorio de jugadores sobre PostgreSQL, con Entity Framework Core: el jugador con sus documentos y su cuenta.

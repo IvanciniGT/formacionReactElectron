@@ -11,6 +11,8 @@ Todos los cambios de este proyecto, en formato
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 - Backend simulado del catálogo: el API REST de `openapi.yaml` y el hub SignalR de `asyncapi.yaml`, con los datos de `datos/eventos.json`.
 - Control desde las pruebas (`arrancarBackendFake`, `catalogo.cambiarCuota`…) y cuotas que se mueven solas para las pruebas a mano.

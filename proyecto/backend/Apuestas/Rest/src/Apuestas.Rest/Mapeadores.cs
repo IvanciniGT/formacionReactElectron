@@ -1,6 +1,7 @@
 using Apuestas.Dominio;
 using Apuestas.Rest.Modelos;
 using Apuestas.Servicios;
+using CanalInterno = Apuestas.Invariantes.Enumerados.CanalDeVenta;
 
 namespace Apuestas.Rest;
 
@@ -42,5 +43,15 @@ internal static class Mapeadores
 
     public static BoletoDto ADto(this Boleto b) => new(
         b.Id, b.Tipo, b.Importe, b.CuotaTotal, b.TotalApostado, b.GananciaPosible, b.FormalizadoEn.UtcDateTime,
-        [.. b.Lineas.Select(l => new LineaBoletoDto(l.SeleccionId, l.MercadoId, l.EventoId, l.Descripcion, l.Evento, l.CuotaAceptada))]);
+        [.. b.Lineas.Select(l => new LineaBoletoDto(l.SeleccionId, l.MercadoId, l.EventoId, l.Descripcion, l.Evento, l.CuotaAceptada))],
+        b.CanalDeVenta.ADto());
+
+    // El canal interno tiene un valor más que el del contrato: «no informado» es cosa de
+    // dentro, y hacia fuera se dice no diciendo nada (null).
+    public static CanalDeVenta? ADto(this CanalInterno canal) => canal switch
+    {
+        CanalInterno.Mobile => CanalDeVenta.Mobile,
+        CanalInterno.Web => CanalDeVenta.Web,
+        _ => null,
+    };
 }

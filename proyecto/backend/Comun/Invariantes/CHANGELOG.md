@@ -13,6 +13,8 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 - Anotaciones de campos comunes a todos los dominios: `[Nombre]`, `[Apellidos]`, `[Email]`, `[DocumentoIdentidad]` (DNI y NIE), `[Identificador]`, `[Estado<TEnum>]` y `[FechaHora]`.
 - Validadores `FormatoDocumento` y `LetraControl`, del DNI y el NIE.

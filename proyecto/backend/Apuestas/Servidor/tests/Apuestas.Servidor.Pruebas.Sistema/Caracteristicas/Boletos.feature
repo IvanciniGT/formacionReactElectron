@@ -27,6 +27,38 @@ Característica: Formalizar un boleto
     Y se apuestan 10.00 euros y se pueden ganar 21.00
     Y el saldo del jugador baja 10.00 euros
     Y el boleto aparece el primero entre los del jugador
+    # Quien no dice por dónde vende es un cliente de antes de que hubiera canales: sigue
+    # pudiendo formalizar, y el boleto no dice ninguno.
+    Y el boleto no dice por qué canal se vendió
+
+  Esquema del escenario: El boleto recuerda por qué canal se vendió
+    Dado que elijo "Gana el Madrid" de "Real Madrid - FC Barcelona"
+    Cuando formalizo el boleto con 5 euros por el canal "<canal>"
+    Entonces la respuesta es 201
+    Y el boleto se vendió por el canal "<canal>"
+    Y el primero de los boletos del jugador se vendió por el canal "<canal>"
+
+    Ejemplos:
+      | canal  |
+      | web    |
+      | mobile |
+
+  Escenario: Un canal que no existe no llega a ser un boleto
+    Dado que elijo "Gana el Madrid" de "Real Madrid - FC Barcelona"
+    Cuando formalizo el boleto con 5 euros por el canal "telepatia"
+    Entonces la respuesta es 400
+    Y el código del problema es "PeticionNoValida"
+    Y el saldo del jugador no cambia
+    Y el jugador no tiene boletos nuevos
+
+  # «No informado» es un valor de dentro del servidor: no está en el contrato, y por
+  # tanto tampoco se puede mandar.
+  Escenario: El canal «no informado» es interno y no se puede mandar
+    Dado que elijo "Gana el Madrid" de "Real Madrid - FC Barcelona"
+    Cuando formalizo el boleto con 5 euros por el canal "nO_INFORMADO"
+    Entonces la respuesta es 400
+    Y el código del problema es "PeticionNoValida"
+    Y el saldo del jugador no cambia
 
   Escenario: Selecciones de eventos distintos hacen una combinada, y las cuotas se multiplican
     Dado que elijo "Empate" de "Real Madrid - FC Barcelona"

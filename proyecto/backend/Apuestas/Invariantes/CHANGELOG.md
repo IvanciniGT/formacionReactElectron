@@ -14,6 +14,11 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 ## [Unreleased]
 
 ### Added
+- El enumerado `CanalDeVenta` (`Mobile`, `Web`, `NO_INFORMADO`), en `Apuestas.Invariantes.Enumerados`: por dónde se vende un boleto, con un valor para cuando no se sabe.
+
+## [1.0.0] - 2026-12-23
+
+### Added
 - Anotaciones del microservicio de apuestas y su catálogo: `[Cuota]`, `[Monto]`, `[NombreEvento]`, `[NombreTipo]` y `[Descripcion]`.
 
 ### Changed

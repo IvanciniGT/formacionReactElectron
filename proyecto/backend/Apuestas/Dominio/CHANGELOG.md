@@ -14,6 +14,14 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 ## [Unreleased]
 
 ### Added
+- `Boleto.CanalDeVenta`: el canal por el que se vendió.
+
+### Changed
+- **BREAKING** `Boleto.Formalizar` y `Boleto.Reconstruir` piden el canal de venta, como último argumento.
+
+## [0.1.0] - 2026-12-23
+
+### Added
 - Proyecto del dominio de apuestas, todavía sin modelos.
 
 ### Changed

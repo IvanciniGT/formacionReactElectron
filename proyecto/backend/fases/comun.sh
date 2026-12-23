@@ -4,6 +4,12 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.."     # proyecto/: el contexto de las im
 
 export VERSION="${VERSION:-local}"
 
+# La versión del contrato que lleva el servidor es la del openapi.json que hay en el
+# repositorio: es el que la imagen implementa. Dentro de la imagen no se puede calcular
+# (no hay git ni CHANGELOG), así que se le pasa al compilar.
+VERSION_CONTRATO="$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' contratos/Apuestas/Api/openapi.json | head -1)"
+export VERSION_CONTRATO
+
 construir() { docker buildx bake --file backend/docker/docker-bake.hcl "$@"; }
 
 # Las pruebas que necesitan servicios van en un proyecto de compose aparte y sin puertos

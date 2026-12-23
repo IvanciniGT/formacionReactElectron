@@ -34,7 +34,7 @@ export const aBoleto = (b: BoletoServidor): BoletoFormalizado => ({
     evento: l.evento,
     cuota: l.cuota,
   })),
-  canalDeVenta: b.canalDeVenta?? null
+  canalDeVenta: b.canalDeVenta ?? null,
 });
 
 export const aNuevoBoletoServidor = (n: NuevoBoleto): NuevoBoletoServidor => ({

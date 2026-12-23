@@ -152,7 +152,7 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
         
         private static global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages InitializeCucumberMessages()
         {
-            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Caracteristicas/Boletos.feature.ndjson", 11);
+            return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Caracteristicas/Boletos.feature.ndjson", 15);
         }
         
         async global::System.Threading.Tasks.Task global::Xunit.IAsyncLifetime.InitializeAsync()
@@ -225,6 +225,144 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
 #line 29
     await testRunner.AndAsync("el boleto aparece el primero entre los del jugador", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
+#line 32
+    await testRunner.AndAsync("el boleto no dice por qué canal se vendió", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::Xunit.SkippableTheoryAttribute(DisplayName="El boleto recuerda por qué canal se vendió")]
+        [global::Xunit.TraitAttribute("FeatureTitle", "Formalizar un boleto")]
+        [global::Xunit.TraitAttribute("Description", "El boleto recuerda por qué canal se vendió")]
+        [global::Xunit.InlineDataAttribute("web", "1", new string[0])]
+        [global::Xunit.InlineDataAttribute("mobile", "2", new string[0])]
+        public async global::System.Threading.Tasks.Task ElBoletoRecuerdaPorQueCanalSeVendio(string canal, string @__pickleIndex, string[] exampleTags)
+        {
+            string[] tagsOfScenario = exampleTags;
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            argumentsOfScenario.Add("canal", canal);
+            string pickleIndex = @__pickleIndex;
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("El boleto recuerda por qué canal se vendió", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 34
+  this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 19
+  await this.FeatureBackgroundAsync();
+#line hidden
+#line 35
+    await testRunner.GivenAsync("que elijo \"Gana el Madrid\" de \"Real Madrid - FC Barcelona\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
+#line hidden
+#line 36
+    await testRunner.WhenAsync(string.Format("formalizo el boleto con 5 euros por el canal \"{0}\"", canal), ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
+#line hidden
+#line 37
+    await testRunner.ThenAsync("la respuesta es 201", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
+#line hidden
+#line 38
+    await testRunner.AndAsync(string.Format("el boleto se vendió por el canal \"{0}\"", canal), ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
+#line hidden
+#line 39
+    await testRunner.AndAsync(string.Format("el primero de los boletos del jugador se vendió por el canal \"{0}\"", canal), ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::Xunit.SkippableFactAttribute(DisplayName="Un canal que no existe no llega a ser un boleto")]
+        [global::Xunit.TraitAttribute("FeatureTitle", "Formalizar un boleto")]
+        [global::Xunit.TraitAttribute("Description", "Un canal que no existe no llega a ser un boleto")]
+        public async global::System.Threading.Tasks.Task UnCanalQueNoExisteNoLlegaASerUnBoleto()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "3";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Un canal que no existe no llega a ser un boleto", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 46
+  this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 19
+  await this.FeatureBackgroundAsync();
+#line hidden
+#line 47
+    await testRunner.GivenAsync("que elijo \"Gana el Madrid\" de \"Real Madrid - FC Barcelona\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
+#line hidden
+#line 48
+    await testRunner.WhenAsync("formalizo el boleto con 5 euros por el canal \"telepatia\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
+#line hidden
+#line 49
+    await testRunner.ThenAsync("la respuesta es 400", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
+#line hidden
+#line 50
+    await testRunner.AndAsync("el código del problema es \"PeticionNoValida\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
+#line hidden
+#line 51
+    await testRunner.AndAsync("el saldo del jugador no cambia", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
+#line hidden
+#line 52
+    await testRunner.AndAsync("el jugador no tiene boletos nuevos", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
+#line hidden
+            }
+            await this.ScenarioCleanupAsync();
+        }
+        
+        [global::Xunit.SkippableFactAttribute(DisplayName="El canal «no informado» es interno y no se puede mandar")]
+        [global::Xunit.TraitAttribute("FeatureTitle", "Formalizar un boleto")]
+        [global::Xunit.TraitAttribute("Description", "El canal «no informado» es interno y no se puede mandar")]
+        public async global::System.Threading.Tasks.Task ElCanalNoInformadoEsInternoYNoSePuedeMandar()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
+            string pickleIndex = "4";
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("El canal «no informado» es interno y no se puede mandar", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            string[] tagsOfRule = ((string[])(null));
+            global::Reqnroll.RuleInfo ruleInfo = null;
+#line 56
+  this.ScenarioInitialize(scenarioInfo, ruleInfo);
+#line hidden
+            if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                await testRunner.SkipScenarioAsync();
+            }
+            else
+            {
+                await this.ScenarioStartAsync();
+#line 19
+  await this.FeatureBackgroundAsync();
+#line hidden
+#line 57
+    await testRunner.GivenAsync("que elijo \"Gana el Madrid\" de \"Real Madrid - FC Barcelona\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
+#line hidden
+#line 58
+    await testRunner.WhenAsync("formalizo el boleto con 5 euros por el canal \"nO_INFORMADO\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
+#line hidden
+#line 59
+    await testRunner.ThenAsync("la respuesta es 400", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
+#line hidden
+#line 60
+    await testRunner.AndAsync("el código del problema es \"PeticionNoValida\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
+#line hidden
+#line 61
+    await testRunner.AndAsync("el saldo del jugador no cambia", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
+#line hidden
             }
             await this.ScenarioCleanupAsync();
         }
@@ -238,12 +376,12 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "1";
+            string pickleIndex = "5";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Selecciones de eventos distintos hacen una combinada, y las cuotas se multiplican" +
                     "", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 31
+#line 63
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -256,25 +394,25 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
 #line 19
   await this.FeatureBackgroundAsync();
 #line hidden
-#line 32
+#line 64
     await testRunner.GivenAsync("que elijo \"Empate\" de \"Real Madrid - FC Barcelona\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
 #line hidden
-#line 33
+#line 65
     await testRunner.AndAsync("que elijo \"Gana el Barça\" de \"Real Madrid Baloncesto - FC Barcelona Basket\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 34
+#line 66
     await testRunner.WhenAsync("formalizo el boleto con 10 euros", ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
 #line hidden
-#line 35
+#line 67
     await testRunner.ThenAsync("la respuesta es 201", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
 #line hidden
-#line 36
+#line 68
     await testRunner.AndAsync("el boleto es una \"combinada\" con cuota total 6.97", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 37
+#line 69
     await testRunner.AndAsync("se apuestan 10.00 euros y se pueden ganar 69.70", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 38
+#line 70
     await testRunner.AndAsync("el saldo del jugador baja 10.00 euros", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
             }
@@ -288,11 +426,11 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "2";
+            string pickleIndex = "6";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("No se puede apostar a todas las selecciones de un mercado", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 40
+#line 72
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -305,25 +443,25 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
 #line 19
   await this.FeatureBackgroundAsync();
 #line hidden
-#line 41
+#line 73
     await testRunner.GivenAsync("que elijo \"Gana el Madrid\" de \"Real Madrid Baloncesto - FC Barcelona Basket\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
 #line hidden
-#line 42
+#line 74
     await testRunner.AndAsync("que elijo \"Gana el Barça\" de \"Real Madrid Baloncesto - FC Barcelona Basket\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 43
+#line 75
     await testRunner.WhenAsync("formalizo el boleto con 5 euros", ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
 #line hidden
-#line 44
+#line 76
     await testRunner.ThenAsync("la respuesta es 422", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
 #line hidden
-#line 45
+#line 77
     await testRunner.AndAsync("el código del problema es \"TodasLasSelecciones\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 46
+#line 78
     await testRunner.AndAsync("el saldo del jugador no cambia", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 47
+#line 79
     await testRunner.AndAsync("el jugador no tiene boletos nuevos", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
             }
@@ -337,11 +475,11 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "3";
+            string pickleIndex = "7";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Si la cuota ya no es la que el jugador vio, se le dice cuál es ahora", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 49
+#line 81
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -354,25 +492,25 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
 #line 19
   await this.FeatureBackgroundAsync();
 #line hidden
-#line 50
+#line 82
     await testRunner.GivenAsync("que elijo \"Gana el Madrid\" de \"Real Madrid - FC Barcelona\" a una cuota de 9.99", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
 #line hidden
-#line 51
+#line 83
     await testRunner.WhenAsync("formalizo el boleto con 5 euros", ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
 #line hidden
-#line 52
+#line 84
     await testRunner.ThenAsync("la respuesta es 409", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
 #line hidden
-#line 53
+#line 85
     await testRunner.AndAsync("el código del problema es \"CuotaCambiada\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 54
+#line 86
     await testRunner.AndAsync("la cuota vigente que se indica es 2.10", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 55
+#line 87
     await testRunner.AndAsync("el saldo del jugador no cambia", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 56
+#line 88
     await testRunner.AndAsync("el jugador no tiene boletos nuevos", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
             }
@@ -386,11 +524,11 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "4";
+            string pickleIndex = "8";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("A un evento terminado no se puede apostar", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 58
+#line 90
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -403,22 +541,22 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
 #line 19
   await this.FeatureBackgroundAsync();
 #line hidden
-#line 59
+#line 91
     await testRunner.GivenAsync("que elijo \"Gana el Valencia\" de \"Valencia CF - Real Betis\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
 #line hidden
-#line 60
+#line 92
     await testRunner.WhenAsync("formalizo el boleto con 5 euros", ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
 #line hidden
-#line 61
+#line 93
     await testRunner.ThenAsync("la respuesta es 409", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
 #line hidden
-#line 62
+#line 94
     await testRunner.AndAsync("el código del problema es \"MercadoNoAdmiteApuestas\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 63
+#line 95
     await testRunner.AndAsync("el saldo del jugador no cambia", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 64
+#line 96
     await testRunner.AndAsync("el jugador no tiene boletos nuevos", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
             }
@@ -432,11 +570,11 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "5";
+            string pickleIndex = "9";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("No se puede apostar más de lo que hay en la cuenta", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 66
+#line 98
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -449,22 +587,22 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
 #line 19
   await this.FeatureBackgroundAsync();
 #line hidden
-#line 67
+#line 99
     await testRunner.GivenAsync("que elijo \"Gana el Madrid\" de \"Real Madrid - FC Barcelona\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
 #line hidden
-#line 68
+#line 100
     await testRunner.WhenAsync("formalizo el boleto con 5000 euros", ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
 #line hidden
-#line 69
+#line 101
     await testRunner.ThenAsync("la respuesta es 409", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
 #line hidden
-#line 70
+#line 102
     await testRunner.AndAsync("el código del problema es \"SaldoInsuficiente\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 71
+#line 103
     await testRunner.AndAsync("el saldo del jugador no cambia", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 72
+#line 104
     await testRunner.AndAsync("el jugador no tiene boletos nuevos", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
             }
@@ -478,11 +616,11 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "6";
+            string pickleIndex = "10";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Un boleto sin selecciones no es un boleto", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 74
+#line 106
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -495,16 +633,16 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
 #line 19
   await this.FeatureBackgroundAsync();
 #line hidden
-#line 75
+#line 107
     await testRunner.WhenAsync("formalizo el boleto con 5 euros", ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
 #line hidden
-#line 76
+#line 108
     await testRunner.ThenAsync("la respuesta es 422", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
 #line hidden
-#line 77
+#line 109
     await testRunner.AndAsync("el código del problema es \"BoletoNoValido\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 78
+#line 110
     await testRunner.AndAsync("el saldo del jugador no cambia", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
             }
@@ -518,11 +656,11 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "7";
+            string pickleIndex = "11";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Un importe de cero no es una apuesta", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 80
+#line 112
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -535,19 +673,19 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
 #line 19
   await this.FeatureBackgroundAsync();
 #line hidden
-#line 81
+#line 113
     await testRunner.GivenAsync("que elijo \"Gana el Madrid\" de \"Real Madrid - FC Barcelona\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Dado ");
 #line hidden
-#line 82
+#line 114
     await testRunner.WhenAsync("formalizo el boleto con 0 euros", ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
 #line hidden
-#line 83
+#line 115
     await testRunner.ThenAsync("la respuesta es 422", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
 #line hidden
-#line 84
+#line 116
     await testRunner.AndAsync("el código del problema es \"BoletoNoValido\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 85
+#line 117
     await testRunner.AndAsync("el saldo del jugador no cambia", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
             }
@@ -561,11 +699,11 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
-            string pickleIndex = "8";
+            string pickleIndex = "12";
             global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Lo que no se puede leer no llega a ser un boleto", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 87
+#line 119
   this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -578,16 +716,16 @@ namespace Apuestas.Servidor.Pruebas.Sistema.Caracteristicas
 #line 19
   await this.FeatureBackgroundAsync();
 #line hidden
-#line 88
+#line 120
     await testRunner.WhenAsync("envío un boleto ilegible", ((string)(null)), ((global::Reqnroll.Table)(null)), "Cuando ");
 #line hidden
-#line 89
+#line 121
     await testRunner.ThenAsync("la respuesta es 400", ((string)(null)), ((global::Reqnroll.Table)(null)), "Entonces ");
 #line hidden
-#line 90
+#line 122
     await testRunner.AndAsync("el código del problema es \"PeticionNoValida\"", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
-#line 91
+#line 123
     await testRunner.AndAsync("el saldo del jugador no cambia", ((string)(null)), ((global::Reqnroll.Table)(null)), "Y ");
 #line hidden
             }

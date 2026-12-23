@@ -33,6 +33,15 @@ pipeline {
   }
 
   stages {
+    // Informativa: qué componentes tienen cambios sin aceptar y qué versión les tocaría.
+    // Aceptarlas (fases/versionar.sh) es una decisión de una persona, no de este pipeline.
+    stage('Versiones') {
+      steps {
+        sh 'git fetch --quiet --tags origin || true'
+        sh 'proyecto/fases/versiones.sh --pendientes'
+      }
+    }
+
     stage('Unitarias') {
       steps {
         // Jenkins solo se trae la rama que construye; para comparar hacen falta las demás.

@@ -94,6 +94,26 @@ describe("ServicioBoletosHttp contra el backend", () => {
     expect(despues.saldo).to.be.closeTo(antes.saldo - 5, 0.005);
     const lista = await servicio.listarBoletos();
     expect(lista[0]).to.deep.equal(boleto);
+    // Sin canal informado, el servidor no se inventa ninguno.
+    expect(boleto.canalDeVenta).to.equal(null);
+  });
+
+  it("el canal de venta que se informa es el que el servidor guarda y devuelve", async () => {
+    const seleccion = await seleccionAbierta();
+
+    const boleto = await servicio.formalizarBoleto({
+      importe: 5,
+      lineas: [{ seleccionId: seleccion.id, cuota: seleccion.cuota }],
+      // «web» y no «mobile»: mobile es el primer valor del enumerado del servidor, el
+      // que saldría también si se perdiera por el camino.
+      canalDeVenta: "web",
+    });
+
+    expect(boleto.canalDeVenta).to.equal("web");
+    // Y no solo en la respuesta: al volver a pedirlo sigue ahí.
+    const lista = await servicio.listarBoletos();
+    expect(lista[0]?.id).to.equal(boleto.id);
+    expect(lista[0]?.canalDeVenta).to.equal("web");
   });
 
   it("con una cuota que no es la de ahora, lo rechaza y dice cuál es la vigente; no cobra", async () => {
@@ -142,5 +162,7 @@ describe("ServicioBoletosHttp contra el backend", () => {
     );
 
     expect(error).to.be.instanceOf(BoletoRechazadoError);
+    // Por saldo, y no por cualquier otra cosa: con solo la clase, pasaría con cualquier rechazo.
+    expect(error).to.include({ codigo: "SaldoInsuficiente" });
   });
 });

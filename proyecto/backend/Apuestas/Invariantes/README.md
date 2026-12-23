@@ -57,6 +57,10 @@ también la cadena vacía y la que solo tiene espacios.
 | `[NombreEvento]` | Entre 3[^1] y 100[^1] caracteres, cualquier carácter («Madrid x Barça»). | Required, StringLength |
 | `[NombreTipo]` | Entre 2[^1] y 50[^1] caracteres. | Required, StringLength |
 | `[Descripcion]` | Entre 3[^1] y 500[^1] caracteres. | Required, StringLength |
+| `[DescripcionSeleccion]` | Entre 1[^1] y 100[^1] caracteres: lo que se lee en el botón («1», «X», «Sí»). | Required, StringLength |
+| `[TipoMercado]` | Entre 1[^1] y 50[^1] caracteres («1X2», «MAS_MENOS»). | Required, StringLength |
+| `[ClaveGrupo]` | Como mucho 50[^1] caracteres; minúsculas, cifras y guiones, empezando por letra (`^[a-z][a-z0-9-]*$`). | Required, StringLength, RegularExpression |
+| `[NombreGrupo]` | Entre 1[^1] y 50[^1] caracteres. | Required, StringLength |
 
 En la columna **Piezas**, lo que va sin formato es estándar de DataAnnotations
 y lo que va `entre comillas de código` es de `Comun.Validacion`. Se aplican en
@@ -64,12 +68,33 @@ ese orden y se informa del primer fallo.
 
 [^1]: Copia del valor de [`Constantes/Limites.cs`](src/Apuestas.Invariantes/Constantes/Limites.cs) en el momento de escribir este README. Puede haber cambiado: el valor bueno es siempre el de `Limites.cs`.
 
+## Enumerados
+
+Además de anotaciones, el paquete lleva los conjuntos cerrados de valores que tiene que
+conocer más de una capa. En `Enumerados/Enumerados.cs`, espacio de nombres
+`Apuestas.Invariantes.Enumerados`:
+
+| Enumerado | Valores | Qué es |
+|---|---|---|
+| `CanalDeVenta` | `Mobile`, `Web`, `NO_INFORMADO` | Por dónde se vende un boleto. `NO_INFORMADO` es para los que entran sin decirlo |
+
+Tres cosas a saber:
+
+- **No es el del contrato.** El API tiene su propio `CanalDeVenta`
+  (`Apuestas.Rest.Modelos`, solo `Mobile` y `Web`), y la capa `Rest` convierte entre los
+  dos. «No informado» es un estado de dentro: un cliente no lo puede mandar.
+- **El primero es el valor por defecto.** Hoy es `Mobile`: una variable de este tipo a la
+  que nadie asigne nada vale `Mobile`, no `NO_INFORMADO`.
+- **Es el único enumerado que vive aquí.** Los demás del dominio de apuestas
+  (`TipoApuesta`, `EstadoEvento`…) están en `Apuestas.Dominio`, en `Estados.cs`.
+
 ## Organización
 
 | Espacio de nombres | Qué contiene |
 |---|---|
 | `Apuestas.Invariantes.Anotaciones` | Las anotaciones de campo. |
-| `Apuestas.Invariantes.Constantes` | `Limites`, con una clase por campo. |
+| `Apuestas.Invariantes.Constantes` | `Limites`, con una clase por campo, y `Formatos`, con las expresiones regulares. |
+| `Apuestas.Invariantes.Enumerados` | Los conjuntos cerrados de valores: `CanalDeVenta`. |
 | `Apuestas.Invariantes.Mensajes` | Los textos de error, sin cifras. |
 
 ## Decisiones de diseño
@@ -153,7 +178,7 @@ tuyo y no va a ningún repo.
 
 ## Ramas, versiones y publicación
 
-La versión **no la escribe nadie**: el pipeline la calcula con `.gitlab/version.sh` a partir
+La versión **no la escribe nadie**: se calcula con `proyecto/fases/version.sh` a partir
 de la última versión aprobada (el último tag `vX.Y.Z`) y de lo que hay en **Unreleased** en
 [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -179,7 +204,7 @@ de la última versión aprobada (el último tag `vX.Y.Z`) y de lo que hay en **U
   por línea, bajo su epígrafe. Al aceptar una versión, el pipeline pasa a `## [X.Y.Z] -
   fecha` solo las entradas que entraron en esa candidata; las que llegaron a `dev` después
   se quedan en Unreleased.
-- **Para ver en local qué versión va a salir:** `sh .gitlab/version.sh calcular`.
+- **Para ver en local qué versión va a salir:** `sh ../../../fases/version.sh calcular`.
 - **El pipeline necesita la variable `TOKEN_ESCRITURA`** (un token del proyecto o del
   grupo con `api` y `write_repository`) para poner tags, crear la *Release* y formalizar
   el CHANGELOG. El `CI_JOB_TOKEN` no puede escribir en el repo.

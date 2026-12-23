@@ -101,12 +101,34 @@ describe("ServicioBoletosHttp", () => {
       );
     });
 
-    it("la petición lleva el tiempo máximo: si el servidor no contesta, se corta", async () => {
+    it("la petición lleva una señal para poder cortarla (spy)", async () => {
       pedir.resolves(respuesta({}));
 
       await crearServicioBoletos(CONFIGURACION).obtenerJugador();
 
       expect(pedir.firstCall.args[1]?.signal).to.be.instanceOf(AbortSignal);
+    });
+
+    // Un servidor que no contesta nunca: solo termina cuando le cortan, como hace fetch
+    // de verdad. Si el servicio no pusiera tiempo máximo, esta prueba no acabaría.
+    it("si el servidor no contesta en el tiempo máximo, se corta y el servicio no está disponible (stub)", async () => {
+      pedir.callsFake(
+        (_direccion, opciones) =>
+          new Promise<Response>((_resolver, rechazar) => {
+            opciones?.signal?.addEventListener("abort", () => {
+              rechazar(new DOMException("Tiempo agotado", "TimeoutError"));
+            });
+          }),
+      );
+
+      const error = await errorDe(
+        crearServicioBoletos({
+          ...CONFIGURACION,
+          tiempoMaximoPeticionMs: 20,
+        }).obtenerJugador(),
+      );
+
+      expect(error).to.be.instanceOf(ServicioBoletosNoDisponibleError);
     });
   });
 

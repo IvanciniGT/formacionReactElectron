@@ -13,6 +13,8 @@ que exige algo que antes no.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 - Lo que escribe en la consola el código probado durante un escenario se guarda, y solo se enseña (en stderr y adjunto al informe) si el escenario falla. Los avisos esperados de los escenarios que provocan errores ya no ensucian la salida.
 - Escenarios de caja negra de `ServicioEventos`: consultas del catálogo y cambios en tiempo real.

@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "Apuestas.Servidor | v1",
-    "version": "1.0.0"
+    "version": "1.2.0"
   },
   "paths": {
     "/v1/boletos": {

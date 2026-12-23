@@ -146,6 +146,14 @@ public sealed class PasosDelApi
         await LeerCuerpo();
     }
 
+    [When(@"^formalizo el boleto con (\d+(?:\.\d+)?) euros por el canal ""(.*)""$")]
+    public async Task FormalizoElBoletoPorElCanal(string importe, string canal)
+    {
+        respuesta = await Cliente.PostAsJsonAsync(
+            "/v1/boletos", new JsonObject { ["importe"] = Euros(importe), ["lineas"] = lineas, ["canalDeVenta"] = canal });
+        await LeerCuerpo();
+    }
+
     [When(@"^envío un boleto ilegible$")]
     public async Task EnvioUnBoletoIlegible()
     {
@@ -159,6 +167,18 @@ public sealed class PasosDelApi
         Assert.Equal(tipo, cuerpo!["tipo"]!.GetValue<string>());
         Assert.Equal(Euros(cuotaTotal), cuerpo["cuotaTotal"]!.GetValue<decimal>());
     }
+
+    [Then(@"^el boleto se vendió por el canal ""(.*)""$")]
+    public void ElBoletoSeVendioPorElCanal(string canal) => Assert.Equal(canal, cuerpo!["canalDeVenta"]!.GetValue<string>());
+
+    // Ni «web» ni ningún otro: el campo no viene, o viene vacío.
+    [Then(@"^el boleto no dice por qué canal se vendió$")]
+    public void ElBoletoNoDiceElCanal() => Assert.Null(cuerpo!["canalDeVenta"]);
+
+    // Lo que devuelve formalizar podría decirlo sin haberlo guardado: se vuelve a pedir.
+    [Then(@"^el primero de los boletos del jugador se vendió por el canal ""(.*)""$")]
+    public async Task ElPrimeroSeVendioPorElCanal(string canal) =>
+        Assert.Equal(canal, (await Boletos())[0]!["canalDeVenta"]!.GetValue<string>());
 
     [Then(@"^se apuestan (\d+\.\d+) euros y se pueden ganar (\d+\.\d+)$")]
     public void SeApuestanYSePuedenGanar(string apostado, string ganancia)

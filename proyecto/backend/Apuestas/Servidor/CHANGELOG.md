@@ -13,5 +13,7 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 - El servidor: junta los componentes de apuestas y de jugadores en una aplicación web que se puede arrancar.

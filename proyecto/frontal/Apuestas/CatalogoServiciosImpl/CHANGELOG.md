@@ -11,6 +11,8 @@ Todos los cambios de este proyecto, en formato
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 - Prueba de que, al perder la conexión, una suscripción nueva hecha en ese momento (un reintento) no termina con las demás.
 - `ServicioEventosHttp`: implementación de `ServicioEventos` con `fetch` (REST) y SignalR (tiempo real), con reconexión desde la última marca.

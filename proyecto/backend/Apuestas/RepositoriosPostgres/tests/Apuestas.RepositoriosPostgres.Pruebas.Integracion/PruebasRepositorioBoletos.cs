@@ -48,6 +48,25 @@ public sealed class PruebasRepositorioBoletos(BaseDeDatosDePruebas bd) : IClassF
         Assert.Equal(3.40m, leido.Lineas[1].CuotaAceptada);
     }
 
+    // Los tres, uno a uno: el más largo («NO_INFORMADO») es el que diría si la columna se
+    // queda corta, y Mobile, el valor por defecto, solo se distingue de un olvido junto a los otros.
+    [Theory]
+    [InlineData(CanalDeVenta.Mobile)]
+    [InlineData(CanalDeVenta.Web)]
+    [InlineData(CanalDeVenta.NO_INFORMADO)]
+    public async Task El_canal_de_venta_se_guarda_y_se_recupera_sea_cual_sea(CanalDeVenta canal)
+    {
+        var evento = await bd.Guardar(Datos.UnEvento(Datos.UnTipo()));
+        var jugador = Guid.NewGuid();
+        var boleto = Boleto.Reconstruir(
+            Guid.NewGuid(), jugador, TipoApuesta.Combinada, 10m, 2.10m, 10m, 21.00m, Ahora, [Linea(evento, evento.MercadoPrincipal!, 0)], canal);
+
+        await bd.Con<IRepositorioBoletos>(b => b.Guardar(boleto));
+        var leido = Assert.Single(await bd.Con<IRepositorioBoletos, IReadOnlyList<Boleto>>(b => b.DeJugador(jugador)));
+
+        Assert.Equal(canal, leido.CanalDeVenta);
+    }
+
     [Fact]
     public async Task Los_boletos_de_un_jugador_son_solo_los_suyos_y_el_ultimo_va_el_primero()
     {

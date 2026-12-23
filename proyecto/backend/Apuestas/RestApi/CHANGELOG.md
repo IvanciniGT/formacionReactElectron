@@ -14,5 +14,9 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 ## [Unreleased]
 
 ### Added
-- El API HTTP del microservicio de apuestas, sin implementación: las operaciones del catálogo y de los boletos, sus rutas, sus modelos y los códigos con que se dicen los errores. De aquí sale el contrato (OpenAPI).
 - Se añade el campo `canalDeVenta` en los modelos de boletos, representando el canal por el que se realiza la apuesta (Mobile o Web).
+
+## [1.1.1] - 2026-12-23
+
+### Added
+- El API HTTP del microservicio de apuestas, sin implementación: las operaciones del catálogo y de los boletos, sus rutas, sus modelos y los códigos con que se dicen los errores. De aquí sale el contrato (OpenAPI).

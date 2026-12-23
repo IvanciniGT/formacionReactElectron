@@ -156,4 +156,40 @@
     <Delete Files="$(BaseIntermediateOutputPath)$(MSBuildProjectName).OpenApiFiles.cache" />
   </Target>
 
+  <!--
+    La versión del contrato (info.version) es la de Apuestas.RestApi, que es de donde sale
+    el API: nadie la escribe. Se averigua aquí, al compilar, y se apunta en el ensamblado,
+    que es de donde la lee Program.cs. Por orden:
+
+      1. La que se dé desde fuera: -p:VersionDelContrato=1.2.0. Así compila la imagen de
+         Docker, donde no hay ni git ni guiones.
+      2. La que calcula fases/version.sh con el CHANGELOG de RestApi y los tags de git:
+         la última aceptada más lo que haya pendiente. Es lo normal al desarrollar, y por
+         eso anotar un cambio en ese CHANGELOG ya mueve la versión del contrato.
+      3. Si no se puede calcular (un Windows sin sh, una copia sin git), la que ya dice
+         el contrato que hay en el repositorio: mejor dejarla como está que inventarla.
+  -->
+  <PropertyGroup>
+    <GuionDeVersiones>$(RaizBackend)../fases/version.sh</GuionDeVersiones>
+    <ContratoGenerado>$(OpenApiDocumentsDirectory)/openapi.json</ContratoGenerado>
+  </PropertyGroup>
+  <Target Name="AveriguarLaVersionDelContrato" BeforeTargets="GetAssemblyAttributes">
+    <Exec Condition="'$(VersionDelContrato)' == '' And Exists('$(GuionDeVersiones)')"
+          Command="sh &quot;$(GuionDeVersiones)&quot; -C &quot;$(RaizBackend)Apuestas/RestApi&quot; calcular"
+          ConsoleToMSBuild="true" IgnoreExitCode="true" ContinueOnError="true"
+          StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="VersionCalculada" />
+    </Exec>
+    <PropertyGroup>
+      <!-- Solo si lo que ha salido es una versión: si falló, ahí habrá un mensaje de error. -->
+      <VersionDelContrato Condition="'$(VersionDelContrato)' == '' And $([System.Text.RegularExpressions.Regex]::IsMatch('$(VersionCalculada)', '^\d+\.\d+\.\d+$'))">$(VersionCalculada)</VersionDelContrato>
+      <VersionDelContrato Condition="'$(VersionDelContrato)' == '' And Exists('$(ContratoGenerado)')">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(ContratoGenerado)')), '"version":\s*"([^"]+)"').Groups.get_Item(1).Value)</VersionDelContrato>
+      <VersionDelContrato Condition="'$(VersionDelContrato)' == ''">0.0.0</VersionDelContrato>
+    </PropertyGroup>
+    <ItemGroup>
+      <AssemblyMetadata Include="VersionDelContrato" Value="$(VersionDelContrato)" />
+    </ItemGroup>
+    <Message Importance="high" Text="Contrato: versión $(VersionDelContrato)" />
+  </Target>
+
 </Project>

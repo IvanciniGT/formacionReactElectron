@@ -13,5 +13,10 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 
 ## [Unreleased]
 
+### Changed
+- Los boletos del simulador se venden por el canal web.
+
+## [0.1.0] - 2026-12-23
+
 ### Added
 - Da vida a un servidor de pruebas: mueve las cuotas y suspende mercados como haría un operador, y hace apuestas como harían otros jugadores. No es parte del servidor: se añade al construirlo, o no.

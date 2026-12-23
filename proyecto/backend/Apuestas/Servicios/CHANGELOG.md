@@ -13,5 +13,10 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 
 ## [Unreleased]
 
+### Changed
+- Formalizar un boleto le pasa al dominio el canal de venta que trae.
+
+## [0.1.0] - 2026-12-23
+
 ### Added
 - Los servicios del microservicio de apuestas: el catálogo que ve el jugador, la operación sobre él y los boletos.

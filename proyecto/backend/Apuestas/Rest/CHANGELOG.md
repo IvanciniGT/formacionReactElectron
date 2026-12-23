@@ -14,4 +14,9 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 ## [Unreleased]
 
 ### Added
+- El canal de venta de los boletos: al formalizar se lee de la petición (sin él, queda como no informado) y al devolver un boleto se dice, salvo que no se informara. El canal del contrato y el interno son tipos distintos, y aquí se convierten.
+
+## [0.1.0] - 2026-12-23
+
+### Added
 - La cara HTTP del microservicio de apuestas: los puntos de entrada del catálogo y de los boletos, el hub de tiempo real, y cómo se dicen los errores.

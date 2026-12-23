@@ -7,6 +7,11 @@ se vea en pantalla.
 Es un cambio pequeño a propósito: un campo. Lo que se practica es el camino entero, capa a
 capa, y pasar en cada una las pruebas que le tocan.
 
+> **Esta guía es una solución posible, no la que hay en el código.** En clase se hizo con
+> otras decisiones, y esa es la que está en el repositorio. Las diferencias, en
+> [Cómo quedó en clase](#cómo-quedó-en-clase), al final. El recorrido por capas, las
+> pruebas de cada una y los comandos son los mismos.
+
 - [Qué vamos a construir](#qué-vamos-a-construir)
 - [Antes de empezar](#antes-de-empezar)
 - **Backend**: [dominio](#1-dominio) · [servicios](#2-servicios) · [base de datos](#3-base-de-datos) · [REST](#4-rest) · [contrato](#5-el-contrato-se-regenera-solo) · [sistema](#6-pruebas-de-sistema-del-backend) · [changelog](#7-changelog)
@@ -858,6 +863,38 @@ En Jenkins (http://localhost:8081), según la rama:
 | 13 | `npm run verify` | termina sin error |
 | 14 | `frontal/fases/probar-integracion.sh` | termina sin error |
 | 14 | `frontal/fases/probar-sistema.sh` | 11 pasan |
+
+## Cómo quedó en clase
+
+Lo que hay en el repositorio sigue el mismo camino, con estas decisiones distintas:
+
+| | En esta guía | En el repositorio |
+|---|---|---|
+| Orden | De dentro afuera: dominio primero | **El contrato primero**: `RestApi`, compilar, liberar el `openapi.json`, y con él el frontal arranca en paralelo |
+| Nombre del campo | `canal` | `canalDeVenta` |
+| Valores en el contrato | `web`, `sala` | `mobile`, `web` |
+| Dónde vive el enumerado | `Apuestas.Dominio` | `Apuestas.Invariantes.Enumerados` |
+| Cuántos enumerados | Uno, compartido por todas las capas | **Dos**: el del contrato (`Apuestas.Rest.Modelos.CanalDeVenta`: `Mobile`, `Web`) y el interno (`Mobile`, `Web`, `NO_INFORMADO`) |
+| Quien no informa el canal | Es la web | Queda como `NO_INFORMADO` dentro, y hacia fuera el campo no dice nada (`null`) |
+| En la respuesta | Obligatorio | Opcional |
+| Quién traduce | Nadie: es el mismo tipo | Los mapeadores de `Rest`: el controlador al entrar y `Mapeadores.cs` al salir |
+| La migración | `defaultValue: "Web"` para las filas que ya existían | `CanalDeVentaDelBoleto`: revisar igualmente el valor por defecto que genera EF |
+| En el frontal | El canal va en la configuración del servicio; cada aplicación dice el suyo | El canal va en cada `NuevoBoleto`, opcional. Hecho hasta los mappers; el estado, los componentes y las aplicaciones todavía no lo usan |
+
+Por qué dos enumerados: el contrato es lo que se le promete a quien llama, y «no
+informado» no es algo que un cliente deba poder mandar. Es un estado de dentro, para los
+boletos que entran sin canal. Con un tipo para cada lado, cambiar uno no arrastra al otro;
+el precio es un mapeador más.
+
+Las pruebas que lo cubren en el repositorio:
+
+| Nivel | Dónde | Qué comprueba |
+|---|---|---|
+| Unitarias | `Apuestas.Dominio.Pruebas` | El boleto guarda el canal, por las dos ramas de `Formalizar` y en `Reconstruir` |
+| Integración | `PruebasRepositorioBoletos.cs` | Los tres valores se guardan y se leen; el más largo cabe en la columna |
+| Sistema | `Boletos.feature` | Con `web` y con `mobile`, el canal vuelve en la respuesta y al pedir la lista; sin canal, el boleto no dice ninguno; un canal inventado, o `NO_INFORMADO`, es un 400 |
+| Unitarias del frontal | `BoletoServiciosImpl/tests/unitarias` | El mapper lo copia en los dos sentidos, y sin él queda `null` |
+| Integración del frontal | `BoletoServiciosImpl/tests/integracion` | El canal que se manda es el que el servidor guarda y devuelve |
 
 ## Para pensar después
 

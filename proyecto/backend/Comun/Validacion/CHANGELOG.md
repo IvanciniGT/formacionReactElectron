@@ -13,6 +13,8 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-23
+
 ### Added
 - `IValidador`, con `Validar` y `ExigirValido`, que se registra con `AgregarValidacion()` y se inyecta en cualquier capa.
 - `ErrorValidacion` y `ObjetoInvalidoException`.

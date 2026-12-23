@@ -1,4 +1,4 @@
-# Poner el frontal en marcha
+# Ponerlo en marcha
 
 Cómo dejar funcionando en tu máquina todo el frontal del curso, desde el repositorio recién
 descargado: los paquetes, sus pruebas y las dos aplicaciones de pruebas donde se ven los
@@ -6,6 +6,10 @@ componentes.
 
 No hace falta backend, ni base de datos, ni ninguna credencial. Todo lo que se ve usa datos
 de ejemplo que van en el propio código.
+
+Eso es la primera parte. La segunda, más abajo, es [el sistema completo](#el-sistema-completo-backend-web-y-consola):
+el servidor con su base de datos, la aplicación web y la consola de sala. Para esa sí hace
+falta Docker.
 
 ## Qué necesitas
 
@@ -138,6 +142,129 @@ está en `notas/estado-global-ejemplo.json`, en la raíz del repositorio.
 
   O `npm run build`, que los construye todos.
 
+## El sistema completo: backend, web y consola
+
+Lo anterior son los componentes sueltos, con datos de ejemplo. Esto es la aplicación de
+verdad: un servidor .NET con su PostgreSQL, la web del jugador y la consola de sala en
+Electron, hablándose.
+
+### Qué necesitas además
+
+| Herramienta | Para qué | Cómo comprobarla |
+| ----------- | -------- | ---------------- |
+| Docker, con `buildx` y `compose` | Construir y arrancar el servidor, la base de datos y la web; pasar las pruebas como Jenkins | `docker version` y `docker compose version` |
+| SDK de .NET 10 | Solo si vas a tocar el backend | `dotnet --version` |
+
+Para arrancar el sistema y verlo no hace falta .NET: se compila dentro de Docker.
+
+### Arrancarlo
+
+Desde la raíz del repositorio (la carpeta que contiene `proyecto/`):
+
+```bash
+# 1. Construir las dos imágenes. La primera vez tarda unos minutos; después reutiliza capas.
+proyecto/backend/fases/empaquetar.sh
+proyecto/frontal/fases/empaquetar.sh
+
+# 2. Arrancar la base de datos, el servidor y la web
+cd proyecto
+docker compose up -d
+
+# 3. Comprobar que está arriba
+docker compose ps
+curl -s http://localhost:5080/salud
+```
+
+| Qué | Dirección |
+| --- | --------- |
+| La aplicación web | <http://localhost:8080> |
+| El API del servidor | <http://localhost:5080/v1/eventos> |
+| El contrato del API | <http://localhost:5080/openapi/v1.json> |
+
+La base de datos empieza vacía en cada arranque y el servidor la rellena con datos de
+prueba. Un simulador mueve las cuotas y hace apuestas de otros jugadores, para que se vea
+vida. No hay inicio de sesión: eres siempre el mismo jugador de prueba.
+
+Para pararlo y borrarlo todo:
+
+```bash
+docker compose down
+```
+
+En Windows, los guiones `.sh` se lanzan desde Git Bash o desde WSL.
+
+### La consola de sala
+
+Con el sistema arrancado, desde `proyecto/`:
+
+```bash
+npm ci
+npm run build
+npm run arrancar -w @apuestas-deportivas/app-consola
+```
+
+Se abre una ventana de escritorio con los mismos eventos que la web. Al validar un boleto,
+cuando el servidor lo confirma, la consola genera el resguardo en PDF y guarda una copia.
+Dónde, y cómo cambiarlo, lo dice su [README](frontal/Apuestas/AppConsola/README.md).
+
+### Trabajar con recarga, sin reconstruir imágenes
+
+Cada cosa en una terminal:
+
+```bash
+# La base de datos, en Docker
+cd proyecto && docker compose up -d bbdd
+
+# El servidor, con dotnet (escucha en http://localhost:5080)
+cd proyecto/backend && dotnet run --project Apuestas/Servidor/src/Apuestas.Servidor
+
+# La web, con Vite (http://localhost:5173)
+cd proyecto && npm run dev -w @apuestas-deportivas/app-web
+
+# O la consola
+cd proyecto && npm run dev -w @apuestas-deportivas/app-consola
+```
+
+Si ya tienes arriba el sistema entero con `docker compose up -d`, el servidor de Docker
+ocupa el puerto 5080: para usar el de `dotnet run`, para antes el del contenedor con
+`docker compose stop backend`.
+
+### Las pruebas, como las pasa Jenkins
+
+Desde la raíz del repositorio. Todo corre en contenedores:
+
+```bash
+proyecto/backend/fases/probar-unitarias.sh
+proyecto/backend/fases/probar-integracion.sh
+proyecto/backend/fases/probar-sistema.sh
+
+proyecto/frontal/fases/probar-unitarias.sh
+proyecto/frontal/fases/probar-integracion.sh
+proyecto/frontal/fases/probar-sistema.sh
+```
+
+Para pasar solo las de un componente, `--tag=@Apuestas.Dominio` o `--tag=@boleto-estado`.
+Está explicado en [fases/README.md](fases/README.md).
+
+### Antes de tu primer commit
+
+```bash
+git config core.hooksPath .githooks
+```
+
+Activa el formateo automático al hacer commit. Sin él, un fichero sin formato pasa en tu
+máquina y rompe el pipeline.
+
+### Dónde seguir leyendo
+
+| Quiero saber… | Está en |
+| ------------- | ------- |
+| Cómo está montado todo y todos los comandos | [README.md](README.md) |
+| Las capas del backend, migraciones, contrato | [backend/README.md](backend/README.md) |
+| Los paquetes del frontal y cómo se prueban | [frontal/README.md](frontal/README.md) |
+| Jenkins y SonarQube | [ci/jenkins/README.md](ci/jenkins/README.md) |
+| Un cambio completo, de la base de datos a la pantalla | [El ejercicio del canal de venta](../notas/ejercicio-canal-de-venta.md) |
+
 ## Si algo falla
 
 | Qué pasa                                                         | Por qué                                                     | Qué hacer                                                                   |
@@ -148,6 +275,11 @@ está en `notas/estado-global-ejemplo.json`, en la raíz del repositorio.
 | El puerto no es el 5173                                          | Estaba ocupado y Vite ha cogido el siguiente.               | Usa la dirección que escribe Vite en la terminal.                           |
 | Errores raros después de cambiar de rama                         | Dependencias o `dist/` de otra rama.                        | `npm install` y `npm run build` otra vez.                                   |
 | No aparece la carpeta `BoletoComponentes`                        | Estás en la rama `main`.                                    | `git switch boleto`.                                                        |
+| `docker compose up` no encuentra `apuestas-backend:local`        | Compose no construye las imágenes: las hacen las fases.     | `proyecto/backend/fases/empaquetar.sh` y `proyecto/frontal/fases/empaquetar.sh`. |
+| La web carga pero no salen eventos                               | El servidor no ha terminado de arrancar, o está caído.      | `docker compose ps` y `docker compose logs backend`.                        |
+| La consola se abre pero no conecta                               | El backend no está en `http://localhost:5080`.              | Arranca el sistema, o indica otro con `CONSOLA_URL_BACKEND`.                |
+| Un puerto está ocupado al arrancar                               | Otro programa usa el 8080, el 5080 o el 5432.               | `PUERTO_FRONTAL=8090 docker compose up -d` (también `PUERTO_BACKEND` y `PUERTO_BBDD`). |
+| Jenkins falla con «Code style issues found»                      | Un fichero sin formato de Prettier.                         | `npm run format` desde `proyecto/`, y activa los hooks.                     |
 
 El caso de `localhost`, entero:
 

@@ -13,6 +13,8 @@ a partir de lo que hay aquí (`.gitlab/version.sh`).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 - `[FechaNacimientoJugador]`: mayor de edad, entre 18 y 120 años.
 - `[Importe]`, `[Saldo]`, `[Motivo]` y `[ReferenciaDocumento]`.

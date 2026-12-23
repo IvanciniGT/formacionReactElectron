@@ -68,3 +68,54 @@ servidor, `SONAR_HOST_URL`.
 
 No tiene código que construir ni probar por sí mismo. Se comprueba con el `verify` de los
 paquetes que lo usan: desde la raíz del proyecto, `npm run verify`.
+
+No tiene scripts en su `package.json`: ni `build`, ni `test`, ni `verify`. Lo que se lanza
+son los scripts de los paquetes, que es donde se usa. Desde `proyecto/`:
+
+```bash
+npm ci                                                           # o npm install: enlaza el ejecutable configuracion-frontal
+npm run verify                                                   # construye y pasa el verify de todos
+npm run verify -w @apuestas-deportivas/boleto-estado             # el de uno
+npm run cobertura -w @apuestas-deportivas/boleto-estado          # configuracion-frontal cobertura, en ese paquete
+SONAR_TOKEN=… npm run sonar -w @apuestas-deportivas/boleto-estado    # configuracion-frontal sonar, después de cobertura
+npm run format                                                   # Prettier en todos, con prettier.mjs
+```
+
+Un cambio aquí **se ve en el momento**, sin construir nada: los paquetes leen estos ficheros
+directamente (`exports` apunta a los fuentes, no a un `dist/`). Por eso mismo un cambio en
+una regla puede romper el `verify` de cualquiera: hay que pasarlos todos.
+
+En Docker, desde `proyecto/`:
+
+```bash
+frontal/fases/probar-unitarias.sh     # el verify de todos los paquetes, en la imagen de pruebas
+frontal/fases/analizar.sh             # SonarQube de los que tienen script sonar, en el SonarQube local
+```
+
+Sin `--tag`: la etiqueta `@configuracion-frontal` no pasa nada, porque este paquete no tiene
+`verify`. `frontal/docker/codigo.Dockerfile` copia `bin/` antes de `npm ci`, para que npm
+pueda enlazar el ejecutable.
+
+## Dónde encaja
+
+```mermaid
+flowchart BT
+  config["configuracion-frontal<br/>(este paquete)"]
+  comun["maquina-estados"]
+  catalogo["catalogo-modelos-servidor · catalogo-servicios-api<br/>catalogo-servicios-api-pruebas · catalogo-backend-fake<br/>catalogo-servicios-impl · catalogo-estado · catalogo-estado-bueno<br/>catalogo-componentes"]
+  boleto["api-modelos-servidor · boleto-servicios-api<br/>boleto-servicios-impl · boleto-estado · boleto-componentes"]
+  resguardos["resguardos-servicios-api · resguardos-servicios-fake<br/>resguardos-estado"]
+  apps["app-web · app-consola"]
+
+  comun -. devDependencies .-> config
+  catalogo -. devDependencies .-> config
+  boleto -. devDependencies .-> config
+  resguardos -. devDependencies .-> config
+  apps -. devDependencies .-> config
+```
+
+Todos los paquetes del frontal lo tienen en `devDependencies`; ninguno en `dependencies`: no
+va en nada de lo que se construye. El único workspace que no lo usa es el contrato del
+catálogo (`contratos/Apuestas/Catalogo`). Él no depende de ningún paquete del proyecto: sus
+`dependencies` son los plugins de ESLint, y las herramientas, `peerDependencies`. Por eso es
+el primero de la lista de workspaces.

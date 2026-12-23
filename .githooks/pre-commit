@@ -11,6 +11,9 @@ ficheros=()
 while IFS= read -r -d '' fichero; do
   case "${fichero}" in
     */generado/*) ;;                     # lo generado se formatea al generarlo
+    # El contrato lo escribe el backend al compilar, a su manera: si aquí se le diera
+    # formato, cada compilación lo dejaría como cambiado sin que haya cambiado el API.
+    proyecto/contratos/Apuestas/Api/*) ;;
     proyecto/frontal/*.ts | proyecto/frontal/*.tsx | proyecto/frontal/*.css | proyecto/frontal/*.mjs | proyecto/frontal/*.cjs | proyecto/frontal/*.json | proyecto/frontal/*.html | \
     proyecto/contratos/*.ts | proyecto/contratos/*.json )
       ficheros+=("${fichero#proyecto/}") ;;
